@@ -1,4 +1,4 @@
-"""Original stroked capitals and numerals for Canadian notes. SPDX-License-Identifier: CC0-1.0"""
+"""Original stroked capitals and numerals for currency artwork. SPDX-License-Identifier: CC0-1.0"""
 import math
 from functools import lru_cache
 
@@ -25,6 +25,7 @@ GLYPHS = {
     'N': [[(0,10),(0,0),(6,10),(6,0)]],
     'O': [[(3,0),(6,0,6,5),(6,10,3,10),(0,10,0,5),(0,0,3,0)]],
     'P': [[(0,10),(0,0),(3,0),(6,0,6,3),(6,5.5,3,5.5),(0,5.5)]],
+    'Q': [[(3,0),(6,0,6,5),(6,9,3,9),(0,9,0,5),(0,0,3,0)], [(3.5,6.5),(6,10)]],
     'R': [[(0,10),(0,0),(3,0),(6,0,6,3),(6,5.5,3,5.5),(0,5.5)], [(3,5.5),(6,10)]],
     'S': [[(6,1),(4,-.5,2,.3),(-2,2.5,2,4.5),(3,5),(8,7,5,9.5),(3,11,0,9)]],
     'T': [[(0,0),(6,0)], [(3,0),(3,10)]],
@@ -77,7 +78,7 @@ def glyph_mask(char, width, height):
             if (count := sum(mask[(y*4+dy)*w+x*4+dx] for dy in range(4) for dx in range(4)))]
 
 
-def lettering(paper, label, x, y, ink, scale, spacing, max_width=None):
+def lettering(paper, label, x, y, ink, scale, spacing, max_width=None, *, edge_contrast=1.0):
     width = lettering_width(label, scale, spacing)
     ratio = min(1, max_width / width) if max_width else 1
     cursor = 0
@@ -87,6 +88,7 @@ def lettering(paper, label, x, y, ink, scale, spacing, max_width=None):
         if char != ' ':
             glyph_width = round((cursor + advance) * ratio) - left
             for dx, dy, coverage in glyph_mask(char, glyph_width, scale * 7):
+                coverage = min(1, max(0, .5 + (coverage - .5) * edge_contrast))
                 px, py = x + left + dx, y + dy
                 paper.pixel(px, py, blend(paper.p[py * paper.w + px], ink, coverage))
         cursor += advance + spacing

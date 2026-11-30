@@ -126,6 +126,28 @@ def engraving(code, dark, ink, accent, light):
     return c
 
 
+def edge_ovals(paper, base, pale):
+    w, h = paper.w, paper.h
+    # Frontiers-style edge marks are pale half-ovals clipped at the cut edge.
+    # Integrate the curved boundary over each pixel to soften the engraving.
+    arc_fill = blend(base, pale, .74)
+    arc_line = blend(base, pale, .42)
+    margin = round(h * .20)
+    half_height = h / 2 - margin
+    for y in range(margin, h - margin):
+        widths = [16 * math.sqrt(1 - ((y + offset - h / 2) / half_height) ** 2)
+                  for offset in (.125, .375, .625, .875)]
+        for dx in range(16):
+            coverage = sum(min(1, max(0, width - dx)) for width in widths) / 4
+            if coverage:
+                tint = arc_fill
+                if abs(y + .5 - h / 2) < half_height * .58:
+                    if (y + dx // 2) % 5 == 0 or (y - dx // 2) % 5 == 0:
+                        tint = arc_line
+                for x in (dx, w - 1 - dx):
+                    paper.pixel(x, y, blend(paper.p[y * w + x], tint, coverage))
+
+
 def window(canvas, x, y, width, height, base):
     # Narrow holographic strip, inset plies and staggered reflective lozenges.
     tint = blend(base, '#DDF4ED', .74)

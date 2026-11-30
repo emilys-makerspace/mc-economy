@@ -4,7 +4,8 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'banking-assets'))
-from art import Canvas, color, lettering_width, shade
+from art import Canvas, color, shade
+from coins import inscription
 
 
 def beaver(c, dark, mid, bright):
@@ -165,30 +166,6 @@ DIES = {
 }
 
 
-def inscription(face, legend, radius, metal, *, top=False, banded=False):
-    # Unwrap each destination pixel into straight lettering; the baseline and
-    # individual strokes then follow the same arc without gaps between pixels.
-    width = lettering_width(legend)
-    letters = Canvas(width, 7)
-    letters.lettering(legend, 0, 0, '#FFFFFF')
-    outer = radius - (5.5 if banded else 6)
-    scale = min(1.85, outer * 1.75 / width)
-    # On the Toonie, leave a clear silver margin before the inner bevel
-    # while retaining the full arc length and spacing of the letters.
-    radial_scale = min(scale, 1.42) if banded else scale
-    rows = range(64 - radius, 64) if top else range(64, 64 + radius)
-    ink = shade(metal, -104)
-    for y in rows:
-        for x in range(64 - radius, 65 + radius):
-            dx, dy = x - 64, y - 64
-            depth = outer - math.hypot(dx, dy)
-            angle = math.atan2(dx, -dy if top else dy)
-            gx = math.floor(width / 2 + angle * outer / scale)
-            gy = math.floor(depth / radial_scale if top else 7 - depth / radial_scale)
-            if 0 <= gx < width and 0 <= gy < 7 and letters.p[gy * width + gx][3]:
-                face.pixel(x, y, ink)
-
-
 def canadian_coin(value):
     radius, legend, draw = DIES[value]
     silver, gold = color('#B9C7CB'), color('#D8B45E')
@@ -217,7 +194,10 @@ def canadian_coin(value):
             face.pixel(x,y,shade(material,tone))
     motif = Canvas(80,60)
     draw(motif,shade(metal,-88),shade(metal,-31),shade(metal,49))
-    motif_width = min(80, int(radius*1.48))
+    # The schooner, antlers and shield need extra room at the ends of the legends.
+    # Fit the bear and ice floe to the gold field inside the silver bevel.
+    width_limit = {10: 59, 25: 73, 50: 75, 200: 64}.get(value, 80)
+    motif_width = min(width_limit, int(radius * 1.48))
     motif_height = round(motif_width*.75)
     face.blit(motif,64-motif_width//2,64-motif_height//2,motif_width,motif_height)
     inscription(face, 'CANADA', radius, rim, top=True, banded=value == 200)

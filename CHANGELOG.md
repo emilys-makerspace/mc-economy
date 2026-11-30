@@ -4,9 +4,11 @@ Completed features, gameplay changes and notable fixes, grouped by date and phas
 
 ## 2026-11-30
 
+- Australian notes feature paired portraits on the $10 through $100 and Queen Elizabeth II with Parliament House on the $5. The notes grow longer with denomination and feature a large right-hand portrait, a curved translucent window with native birds and wattle, and smooth dark lettering. Australian coins have six new 128×128 designs with curved inscriptions, including the twelve-sided 50-cent piece.
+
 - Canadian bills have new portrait and denomination layouts in both orientations, with a clear maple leaf under CANADA. Horizontal notes have lighter semicircles spanning the middle 60% of each short edge, with smooth half-oval edges and extra space between the large value and the portrait. Canadian note lettering uses solid dark ink and smoothly curved strokes for denominations, titles and portrait names. The two-pixel borders match each denomination’s base colour, and wider polymer strips run edge to edge in both orientations.
 
-- Banknote values and portrait names are printed directly on the engraved paper in a darker shade of each note’s base colour. Portrait captions are smaller, and the Toonie’s curved inscriptions have more clearance from its gold centre.
+- Banknote values and portrait names are printed directly on the engraved paper in a darker shade of each note’s base colour. Canadian coins use smaller, smoothly curved lettering with clearance around each motif. The Toonie’s bear and ice floe fit inside the gold centre. Portrait captions are smaller, and the Toonie’s curved inscriptions have more clearance from its gold centre.
 
 ## 2026-11-24
 

@@ -9,6 +9,8 @@ HERE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(HERE.parent / 'banking-assets'))
 from art import ASSETS, Canvas, PAPER
+from australian_coins import australian_coin
+from australian_notes import australian_note
 from canadian_coins import canadian_coin
 from canadian_notes import canadian_note
 from coins import DENOMINATIONS, coin
@@ -31,17 +33,23 @@ def catalog_rows(currency):
     for code in sorted(PALETTES):
         if currency and code != currency:
             continue
-        for horizontal in ([False, True] if code == 'cad' else [False]):
-            suffix = '_horizontal' if horizontal else ''
-            items = [
-                (f'{code}_bill_{value}{suffix}', canadian_note(value, horizontal) if code == 'cad' else note(code, value))
-                for value in sorted(PALETTES[code])]
-            if horizontal:
-                items.insert(2, ('cad_bill_10_horizontal_four_portraits', canadian_note(10, True, True)))
-            yield code.upper() + (' H' if horizontal else ''), 'notes', items
-        yield code.upper(), 'coins', [
-            (f'{code}_coin_{value}', canadian_coin(value) if code == 'cad' else coin(code, value))
-            for value in sorted(DENOMINATIONS[code])]
+        values = sorted(PALETTES[code])
+        coins = sorted(DENOMINATIONS[code])
+        if code == 'aud':
+            notes = [australian_note(v) for v in values]
+            faces = [australian_coin(v) for v in coins]
+        elif code == 'cad':
+            notes = [canadian_note(v) for v in values]
+            faces = [canadian_coin(v) for v in coins]
+        else:
+            notes = [note(code, v) for v in values]
+            faces = [coin(code, v) for v in coins]
+        yield code.upper(), 'notes', [(f'{code}_bill_{v}', sprite) for v, sprite in zip(values, notes)]
+        if code == 'cad':
+            items = [(f'cad_bill_{v}_horizontal', canadian_note(v, True)) for v in values]
+            items.insert(2, ('cad_bill_10_horizontal_four_portraits', canadian_note(10, True, True)))
+            yield 'CAD H', 'notes', items
+        yield code.upper(), 'coins', [(f'{code}_coin_{v}', sprite) for v, sprite in zip(coins, faces)]
 
 
 def preview(rows, path):
@@ -78,10 +86,11 @@ def generate(currency=None):
         for key, sprite in items:
             save_item(key, sprite)
         rows[kind].append((label, items))
-    if currency in (None, 'cad'):
-        cad_rows = [(label, items) for entries in rows.values() for label, items in entries
-                    if label.startswith('CAD')]
-        preview(cad_rows, HERE / 'canadian.png')
+    for code, filename in (('aud', 'australian.png'), ('cad', 'canadian.png')):
+        if currency in (None, code):
+            country_rows = [(label, items) for entries in rows.values() for label, items in entries
+                            if label.split()[0] == code.upper()]
+            preview(country_rows, HERE / filename)
     if currency is None:
         for kind, entries in rows.items():
             preview(entries, HERE / (kind + '.png'))

@@ -5,6 +5,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'banking-assets'))
 from art import Canvas, color, lettering_width, shade
+from note_type import lettering
+from notes import blend
 
 # In filename units. The sequence follows the project's original die sizes.
 DENOMINATIONS = {
@@ -150,3 +152,37 @@ def coin(code, value):
                 left = 32 - lettering_width(unit) // 2
                 face.line(left, 47, left + 4, 41, shade(base, -108))
     return face
+
+
+def inscription(face, legend, radius, metal, *, top=False, banded=False):
+    # Unwrap each destination pixel into straight lettering; the baseline and
+    # individual strokes then follow the same arc without gaps between pixels.
+    width = lettering_width(legend)
+    # Keep subpixel detail when bending the shared banknote type around the rim.
+    samples = 4
+    letters = Canvas(width * samples, 7 * samples, '#000000')
+    lettering(letters, legend, 0, 0, '#FFFFFF', samples, samples)
+    outer = radius - (5.5 if banded else 6)
+    scale = .90 * min(1.85, outer * 1.75 / width)
+    # On the Toonie, leave a clear silver margin before the inner bevel
+    # while retaining the full arc length and spacing of the letters.
+    radial_scale = min(scale, 1.28) if banded else scale
+    rows = range(64 - radius, 64) if top else range(64, 64 + radius)
+    ink = shade(metal, -104)
+    for y in rows:
+        for x in range(64 - radius, 65 + radius):
+            dx, dy = x - 64, y - 64
+            depth = outer - math.hypot(dx, dy)
+            if depth < -1 or depth > 7 * radial_scale + 1:
+                continue
+            coverage = 0
+            for sx, sy in ((-.25, -.25), (.25, -.25), (-.25, .25), (.25, .25)):
+                offset_y = dy + sy
+                angle = math.atan2(dx + sx, -offset_y if top else offset_y)
+                row = (outer - math.hypot(dx + sx, offset_y)) / radial_scale
+                gx = math.floor((width / 2 + angle * outer / scale) * samples)
+                gy = math.floor((row if top else 7 - row) * samples)
+                if 0 <= gx < letters.w and 0 <= gy < letters.h:
+                    coverage += letters.p[gy * letters.w + gx][0]
+            if coverage:
+                face.pixel(x, y, blend(face.p[y * face.w + x], ink, coverage / (4 * 255)))
