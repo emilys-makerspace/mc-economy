@@ -4,6 +4,8 @@ Completed features, gameplay changes and notable fixes, grouped by date and phas
 
 ## 2026-11-30
 
+- The four Danish notes now pair their bridges with archaeological finds, and six Danish coins have new 128×128 artwork in their circulation metals.
+
 - Swiss francs have six vertical Series 9-inspired note designs with globes, hand gestures and a particle-collision diagram on the 200-franc note, and seven 128×128 coin engravings in their circulation colours and relative sizes.
 
 - Australian notes feature paired portraits on the $10 through $100 and Queen Elizabeth II with Parliament House on the $5. The notes grow longer with denomination and feature a large right-hand portrait, a curved translucent window with native birds and wattle, and smooth dark lettering. Australian coins have six new 128×128 designs with curved inscriptions, including the twelve-sided 50-cent piece.

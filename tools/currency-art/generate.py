@@ -15,6 +15,8 @@ from canadian_coins import canadian_coin
 from canadian_notes import canadian_note
 from coins import DENOMINATIONS, coin
 from notes import PALETTES, note
+from danish_coins import danish_coin
+from danish_notes import danish_note
 from swiss_coins import swiss_coin
 from swiss_notes import swiss_note
 
@@ -46,6 +48,9 @@ def catalog_rows(currency):
         elif code == 'chf':
             notes = [swiss_note(v) for v in values]
             faces = [swiss_coin(v) for v in coins]
+        elif code == 'dkk':
+            notes = [danish_note(v) for v in values]
+            faces = [danish_coin(v) for v in coins]
         else:
             notes = [note(code, v) for v in values]
             faces = [coin(code, v) for v in coins]
@@ -91,7 +96,8 @@ def generate(currency=None):
         for key, sprite in items:
             save_item(key, sprite)
         rows[kind].append((label, items))
-    for code, filename in (('aud', 'australian.png'), ('cad', 'canadian.png'), ('chf', 'swiss.png')):
+    for code, filename in (('aud', 'australian.png'), ('cad', 'canadian.png'), ('chf', 'swiss.png'),
+                           ('dkk', 'danish.png')):
         if currency in (None, code):
             country_rows = [(label, items) for entries in rows.values() for label, items in entries
                             if label.split()[0] == code.upper()]
