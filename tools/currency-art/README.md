@@ -1,10 +1,12 @@
 # Currency artwork
 
-Every bill uses a 256×256 RGBA texture. Australian and Canadian coins use 128×128 textures. The other nine coin sets currently use 64×64 textures, with 128×128 planned for their individual redesigns.
+Every bill uses a 256×256 RGBA texture. Australian, Canadian and Swiss coins use 128×128 textures. The other eight coin sets currently use 64×64 textures, with 128×128 planned for their individual redesigns.
 
 Run `python3 tools/currency-art/generate.py --currency cad` to rebuild the [Canadian notes and coins](canadian.png) and their item models. The four-portrait horizontal $10 shares its registered item and face value with the Macdonald horizontal $10. Its alternate model uses the same translucent polymer rendering as the other Canadian notes.
 
 Run `python3 tools/currency-art/generate.py --currency aud` to rebuild the [Australian notes and coins](australian.png). The notes bring both sitters together on one face where the reference series has two portraits. The $5 pairs Queen Elizabeth II with Parliament House. The six coin designs use the standard circulating reverse motifs. [Reserve Bank of Australia](https://banknotes.rba.gov.au/australias-banknotes/next-generation-banknotes-program/) · [Royal Australian Mint](https://www.ramint.gov.au/collect/national-coin-collection/circulating-coins)
+
+Run `python3 tools/currency-art/generate.py --currency chf` to rebuild the [Swiss notes and coins](swiss.png). The vertical notes follow Series 9 colours, gestures and proportions. Coin faces use the circulating denomination designs. [SNB banknotes](https://www.snb.ch/en/the-snb/mandates-goals/cash/series-9) · [SNB coins](https://www.snb.ch/en/the-snb/mandates-goals/cash/coins)
 
 Run the generator without arguments to rebuild every currency and both collection previews. The original pixel art and generators are CC0-1.0.
 
