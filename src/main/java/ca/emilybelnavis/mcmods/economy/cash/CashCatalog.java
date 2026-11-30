@@ -94,7 +94,7 @@ public final class CashCatalog {
     register(cash, "cad_bill_50", EconomyCurrency.CAD, 5000L, true);
     register(cash, "cad_bill_100", EconomyCurrency.CAD, 10000L, true);
     register(cash, "cad_bill_5_horizontal", EconomyCurrency.CAD, 500L, true);
-    register(cash, "cad_bill_10_horizontal", EconomyCurrency.CAD, 1000L, true);
+    register(cash, CanadianTenNote.ID, EconomyCurrency.CAD, 1000L, true);
     register(cash, "cad_bill_20_horizontal", EconomyCurrency.CAD, 2000L, true);
     register(cash, "cad_bill_50_horizontal", EconomyCurrency.CAD, 5000L, true);
     register(cash, "cad_bill_100_horizontal", EconomyCurrency.CAD, 10000L, true);
@@ -190,7 +190,7 @@ public final class CashCatalog {
                                   .get());
                           output.accept(
                               ca.emilybelnavis.mcmods.economy.banker.desk.DeskCatalog.ITEM.get());
-                          CASH.values().forEach(value -> output.accept(value.item().get()));
+                          CASH.values().forEach(value -> addCashDesigns(output, value));
                           CardCatalog.collectibles()
                               .forEach(value -> output.accept(value.item().get()));
                         })
@@ -271,8 +271,21 @@ public final class CashCatalog {
       long minorUnits,
       boolean bill) {
     DeferredItem<Item> item =
-        ITEMS.register(id, () -> new Item(new Item.Properties().stacksTo(64)));
+        ITEMS.register(
+            id,
+            () -> {
+              var properties = new Item.Properties().stacksTo(64);
+              return id.equals(CanadianTenNote.ID)
+                  ? new CanadianTenNote(properties)
+                  : new Item(properties);
+            });
     cash.put(id, new Denomination(id, currency, minorUnits, bill, item));
+  }
+
+  private static void addCashDesigns(CreativeModeTab.Output output, Denomination denomination) {
+    var item = denomination.item().get();
+    output.accept(item);
+    if (item instanceof CanadianTenNote note) note.addFourPortraitCollectible(output);
   }
 
   private static DeferredHolder<CreativeModeTab, CreativeModeTab> currencyTab(
@@ -291,7 +304,7 @@ public final class CashCatalog {
                     (parameters, output) ->
                         CASH.values().stream()
                             .filter(value -> value.currency() == currency)
-                            .forEach(value -> output.accept(value.item().get())))
+                            .forEach(value -> addCashDesigns(output, value)))
                 .build());
   }
 }

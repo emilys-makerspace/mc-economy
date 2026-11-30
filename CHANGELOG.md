@@ -2,7 +2,19 @@
 
 Completed features, gameplay changes and notable fixes, grouped by date and phase/task. Newest dates appear first. Internal housekeeping, version-only changes and verification logs are omitted.
 
+## 2026-11-30
+
+- Canadian bills have new portrait and denomination layouts in both orientations, with a clear maple leaf under CANADA. Horizontal notes have lighter semicircles spanning the middle 60% of each short edge, with smooth half-oval edges and extra space between the large value and the portrait. Canadian note lettering uses solid dark ink and smoothly curved strokes for denominations, titles and portrait names. The two-pixel borders match each denomination’s base colour, and wider polymer strips run edge to edge in both orientations.
+
+- Banknote values and portrait names are printed directly on the engraved paper in a darker shade of each note’s base colour. Portrait captions are smaller, and the Toonie’s curved inscriptions have more clearance from its gold centre.
+
 ## 2026-11-24
+
+- Every bill now uses 256×256 artwork with finer engraving, wider letter spacing and more room around names and denominations.
+
+- Canadian cash now uses double-resolution portraits and coin engravings. Both horizontal $10 designs circulate, including the four-portrait edition. The $1 and $2 coins are named Loonie and Toonie. All six coins carry CANADA along the upper rim, and the Toonie has a wider silver ring.
+
+- Notes and coins across all 11 currencies have new pixel artwork and clearer denomination lettering. The clear windows on Australian, Canadian and New Zealand notes now show a tint over the background.
 
 - Bank names, card labels and terminal lettering use a larger pixel alphabet with clearer letter shapes.
 

@@ -1,0 +1,12 @@
+{
+  "parent": "neoforge:item/default",
+  "textures": {
+    "layer0": "economy:item/cad_bill_10_horizontal_four_portraits"
+  },
+  "loader": "neoforge:item_layers",
+  "render_types": {
+    "minecraft:translucent": [
+      0
+    ]
+  }
+}

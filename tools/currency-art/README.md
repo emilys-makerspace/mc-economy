@@ -1,0 +1,20 @@
+# Currency artwork
+
+Every bill uses a 256×256 RGBA texture. Canadian coins use 128×128 textures. The other ten coin sets currently use 64×64 textures, with 128×128 planned for their individual redesigns.
+
+Run `python3 tools/currency-art/generate.py --currency cad` to rebuild the [Canadian notes and coins](canadian.png) and their item models. The four-portrait horizontal $10 shares its registered item and face value with the Macdonald horizontal $10. Its alternate model uses the same translucent polymer rendering as the other Canadian notes.
+
+Run the generator without arguments to rebuild every currency and both collection previews. The original pixel art and generators are CC0-1.0.
+
+## Note palette references
+
+The pixel palettes approximate the dominant and secondary inks in issuing authorities’ specimen notes. The RGB swatches are artistic choices. The Canadian designs pair the mod’s selected portraits with the established denomination colours. [Bank of Canada Museum](https://www.bankofcanadamuseum.ca/2020/11/exploring-coins-and-bank-notes/)
+
+| Currencies | Reference galleries |
+| --- | --- |
+| AUD, NZD | [Reserve Bank of Australia](https://banknotes.rba.gov.au/australias-banknotes/) · [Reserve Bank of New Zealand](https://www.rbnz.govt.nz/money-and-cash/banknotes-and-coins/banknotes-in-circulation) |
+| CHF, DKK | [Swiss National Bank, ninth series](https://www.snb.ch/en/the-snb/mandates-goals/cash/series-9) · [Danmarks Nationalbank](https://www.nationalbanken.dk/en/what-we-do/notes-and-coins/danish-banknotes-today) |
+| EUR, GBP | [European Central Bank](https://www.ecb.europa.eu/euro/banknotes/current/html/index.en.html) · [Bank of England](https://www.bankofengland.co.uk/banknotes/current-banknotes) |
+| CNY, JPY | [People’s Bank of China](https://www.pbc.gov.cn/rmyh/2019rmb/RMB2019.pdf) · [Bank of Japan](https://www.boj.or.jp/en/note_tfjgs/note/valid/issue.htm) |
+| HKD | [Hong Kong Monetary Authority, banknote colours](https://www.hkma.gov.hk/media/eng/publication-and-research/quarterly-bulletin/qb200409/fa3.pdf) · [Ten-dollar note](https://www.hkma.gov.hk/media/eng/doc/key-functions/monetary-stability/notes-and-coins/Leaflet_e_ten-dollar-paper.pdf) |
+| USD | [U.S. Currency Education Program](https://www.uscurrency.gov/denominations/index.html) |

@@ -39,8 +39,9 @@ LETTERS = {letter: bytes.fromhex(rows) for letter, rows in LETTER_ROWS.items()}
 LETTER_WIDTHS = {letter: max(3, max(rows).bit_length()) for letter, rows in LETTERS.items()}
 
 
-def lettering_width(label, scale=1):
-    return max(0, sum(LETTER_WIDTHS[ch] + 1 for ch in label.upper()) - 1) * scale
+def lettering_width(label, scale=1, spacing=None):
+    gap = scale if spacing is None else spacing
+    return sum(LETTER_WIDTHS[ch] for ch in label.upper()) * scale + max(0, len(label) - 1) * gap
 
 
 def color(c):
@@ -85,7 +86,8 @@ class Canvas:
                 for gx in range(3):
                     if glyph[gy*3+gx]=='1':self.rect(x+gx*scale,y+gy*scale,x+(gx+1)*scale,y+(gy+1)*scale,c)
             x+=4*scale
-    def lettering(self, label, x, y, c, scale=1):
+    def lettering(self, label, x, y, c, scale=1, spacing=None):
+        gap = scale if spacing is None else spacing
         for ch in label.upper():
             width = LETTER_WIDTHS[ch]
             for row, bits in enumerate(LETTERS[ch]):
@@ -93,7 +95,7 @@ class Canvas:
                     if bits & (1 << (width - col - 1)):
                         left, top = x + col * scale, y + row * scale
                         self.rect(left, top, left + scale, top + scale, c)
-            x += (width + 1) * scale
+            x += width * scale + gap
 
     def blit(self,source,x,y,width=None,height=None):
         width=width or source.w;height=height or source.h

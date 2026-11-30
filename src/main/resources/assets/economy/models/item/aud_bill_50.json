@@ -1,6 +1,12 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "neoforge:item/default",
   "textures": {
     "layer0": "economy:item/aud_bill_50"
+  },
+  "loader": "neoforge:item_layers",
+  "render_types": {
+    "minecraft:translucent": [
+      0
+    ]
   }
 }

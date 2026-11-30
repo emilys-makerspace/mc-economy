@@ -49,11 +49,12 @@ class ChfAssetsTest {
       Path image = ASSETS.resolve("textures/item/" + id + ".png");
       var png = ImageIO.read(image.toFile());
       assertNotNull(png, id);
-      assertEquals(64, png.getWidth(), id);
-      assertEquals(64, png.getHeight(), id);
+      int size = id.contains("_bill_") ? 256 : 64;
+      assertEquals(size, png.getWidth(), id);
+      assertEquals(size, png.getHeight(), id);
       assertTrue(png.getColorModel().hasAlpha(), id);
       assertEquals(0, png.getRGB(0, 0) >>> 24, id);
-      assertTrue((png.getRGB(32, 32) >>> 24) > 0, id);
+      assertTrue((png.getRGB(size / 2, size / 2) >>> 24) > 0, id);
       assertTrue(
           hashes.add(
               HexFormat.of()
