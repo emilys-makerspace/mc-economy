@@ -16,6 +16,8 @@ from british_coins import british_coin
 from canadian_coins import canadian_coin
 from canadian_notes import canadian_note
 from coins import DENOMINATIONS, coin
+from hong_kong_coins import hong_kong_coin
+from hong_kong_notes import hong_kong_note
 from notes import PALETTES, note
 from chinese_notes import chinese_note
 from chinese_coins import chinese_coin
@@ -34,6 +36,10 @@ CNY_EDITIONS = {
 }
 
 
+HKD_ISSUERS = ('hsbc', 'bochk', 'scbhk')
+HKD_BANK_NOTES = tuple(value for value in sorted(PALETTES['hkd']) if value != 10)
+
+
 def save_item(key, sprite):
     sprite.save(ASSETS / 'textures/item' / (key + '.png'))
     model = {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'economy:item/' + key}}
@@ -49,6 +55,11 @@ def save_item(key, sprite):
              'model': f'economy:item/{key}_{edition}'}
             for index, edition in enumerate(CNY_EDITIONS[key], start=1)
         ]
+    if key in {f'hkd_bill_{v}' for v in HKD_BANK_NOTES}:
+        model['overrides'] = [
+            {'predicate': {'economy:hkd_issuer': index}, 'model': f'economy:item/{key}_{issuer}'}
+            for index, issuer in enumerate(HKD_ISSUERS[1:], start=1)
+        ]
     (ASSETS / 'models/item' / (key + '.json')).write_text(json.dumps(model, indent=2) + '\n')
 
 
@@ -58,6 +69,15 @@ def catalog_rows(currency):
             continue
         values = sorted(PALETTES[code])
         coins = sorted(DENOMINATIONS[code])
+        if code == 'hkd':
+            yield 'HKD GOV', 'notes', [('hkd_bill_10', hong_kong_note(10, 'government'))]
+            for issuer in HKD_ISSUERS:
+                suffix = '' if issuer == 'hsbc' else '_' + issuer
+                yield 'HKD ' + issuer.upper(), 'notes', [
+                    (f'hkd_bill_{v}{suffix}', hong_kong_note(v, issuer)) for v in HKD_BANK_NOTES
+                ]
+            yield 'HKD', 'coins', [(f'hkd_coin_{v}', hong_kong_coin(v)) for v in coins]
+            continue
         if code == 'aud':
             notes = [australian_note(v) for v in values]
             faces = [australian_coin(v) for v in coins]
@@ -102,7 +122,10 @@ def preview(rows, path):
     sheet = Canvas(width, height, '#26323B')
     top = 0
     for label, items in rows:
-        sheet.lettering(label, 5, top + 29, PAPER)
+        # Keep issuer names inside the label gutter on the Hong Kong rows.
+        labels = label.split() if label.startswith('HKD ') else [label]
+        for line, caption in enumerate(labels):
+            sheet.lettering(caption, 5, top + 29 + 10*line, PAPER)
         left = 54
         for _, sprite in items:
             for y in range(sprite.h):
@@ -131,7 +154,7 @@ def generate(currency=None):
         rows[kind].append((label, items))
     for code, filename in (('aud', 'australian.png'), ('cad', 'canadian.png'), ('chf', 'swiss.png'),
                            ('cny', 'chinese.png'), ('dkk', 'danish.png'), ('eur', 'euro.png'),
-                           ('gbp', 'british.png')):
+                           ('gbp', 'british.png'), ('hkd', 'hong_kong.png')):
         if currency in (None, code):
             country_rows = [(label, items) for entries in rows.values() for label, items in entries
                             if label.split()[0] == code.upper()]

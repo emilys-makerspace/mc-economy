@@ -3,7 +3,7 @@ package ca.emilybelnavis.mcmods.economy.client;
 import ca.emilybelnavis.mcmods.economy.Economy;
 import ca.emilybelnavis.mcmods.economy.cash.CanadianTenNote;
 import ca.emilybelnavis.mcmods.economy.cash.CashCatalog;
-import ca.emilybelnavis.mcmods.economy.cash.ChineseCommemorativeNote;
+import ca.emilybelnavis.mcmods.economy.cash.NoteDesignItem;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
@@ -33,11 +33,12 @@ public final class EconomyClient {
               CashCatalog.byId(CanadianTenNote.ID).orElseThrow().item().get(),
               ResourceLocation.fromNamespaceAndPath(Economy.MOD_ID, "four_portraits"),
               (stack, level, holder, seed) -> CanadianTenNote.fourPortraits(stack) ? 1F : 0F);
-          var property = ResourceLocation.fromNamespaceAndPath(Economy.MOD_ID, "cny_commemorative");
           for (var denomination : CashCatalog.all()) {
-            if (denomination.item().get() instanceof ChineseCommemorativeNote note) {
+            if (denomination.item().get() instanceof NoteDesignItem note) {
               ItemProperties.register(
-                  note, property, (stack, level, holder, seed) -> note.design(stack));
+                  note,
+                  ResourceLocation.fromNamespaceAndPath(Economy.MOD_ID, note.modelProperty()),
+                  (stack, level, holder, seed) -> note.design(stack));
             }
           }
         });

@@ -4,6 +4,8 @@ Completed features, gameplay changes and notable fixes, grouped by date and phas
 
 ## 2026-11-30
 
+- Hong Kong cash now features all three 2018-series banknote issuers, the government $10 note and seven bauhinia coins. Each bank design appears in the HKD creative tab and can circulate at its denomination’s face value.
+
 - The four sterling notes pair Charles III with Churchill, Austen, Turner and Turing and feature translucent polymer windows. Eight 128×128 coins carry six Royal Shield fragments, the Nations of the Crown £1 and the Britannia £2 and numeral-only values.
 
 - The six euro notes feature Europa-series architectural styles, with translucent portrait windows on €20 and above. Eight 128×128 coins show the French national designs, from Marianne on the copper cents to the oak-and-olive tree on €1 and €2. The copper coins carry a small cent value beneath the RF monogram.

@@ -1,6 +1,6 @@
 # Currency artwork
 
-Every bill uses a 256×256 RGBA texture. Australian, British, Canadian, Chinese, Danish, euro and Swiss coins use 128×128 textures. The other four coin sets currently use 64×64 textures, with 128×128 planned for their individual redesigns.
+Every bill uses a 256×256 RGBA texture. Australian, British, Canadian, Chinese, Danish, euro, Hong Kong and Swiss coins use 128×128 textures. The other three coin sets currently use 64×64 textures, with 128×128 planned for their individual redesigns.
 
 Run `python3 tools/currency-art/generate.py --currency cad` to rebuild the [Canadian notes and coins](canadian.png) and their item models. The four-portrait horizontal $10 shares its registered item and face value with the Macdonald horizontal $10. Its alternate model uses the same translucent polymer rendering as the other Canadian notes.
 
@@ -15,6 +15,8 @@ Run `python3 tools/currency-art/generate.py --currency cny` to rebuild the [Chin
 Run `python3 tools/currency-art/generate.py --currency eur` to rebuild the [euro notes and coins](euro.png). The six notes depict Europa-series architectural periods at a shared 228×112 size. The eight coins use the French national sides, including the 2024 portraits and the 2022 oak-and-olive tree. [ECB banknote designs](https://www.ecb.europa.eu/euro/banknotes/current/design/html/index.en.html) · [ECB coin designs](https://www.ecb.europa.eu/euro/coins/html/fr.en.html)
 
 Run `python3 tools/currency-art/generate.py --currency gbp` to rebuild the [British notes and coins](british.png). The four notes pair Charles III with the reverse-side sitter on a shared 228×112 footprint. The eight coins use six sections of a shared Royal Shield, the Nations of the Crown £1 and the Britannia £2 with numeral-only denominations. [Bank of England notes](https://www.bankofengland.co.uk/banknotes/current-banknotes) · [Royal Mint designs](https://www.royalmint.com/collect/collector-resources/designs-and-specifications/)
+
+Run `python3 tools/currency-art/generate.py --currency hkd` to rebuild the [Hong Kong cash designs](hong_kong.png). HSBC, BOCHK and SCBHK each have five 2018-series designs. The government issues the polymer $10 note. [HKMA 2018 series](https://www.hkma.gov.hk/eng/key-functions/money/hong-kong-currency/notes/design-and-security-features-of-currency-notes/) · [HKMA coins](https://www.hkma.gov.hk/eng/key-functions/money/hong-kong-currency/coins/)
 
 Run the generator without arguments to rebuild every currency and both collection previews. The original pixel art and generators are CC0-1.0.
 

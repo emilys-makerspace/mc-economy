@@ -279,6 +279,12 @@ public final class CashCatalog {
                 case CanadianTenNote.ID -> new CanadianTenNote(properties);
                 case "cny_bill_20" -> new ChineseCommemorativeNote(properties, "skating", "skiing");
                 case "cny_bill_100" -> new ChineseCommemorativeNote(properties, "aerospace");
+                case "hkd_bill_20",
+                    "hkd_bill_50",
+                    "hkd_bill_100",
+                    "hkd_bill_500",
+                    "hkd_bill_1000" ->
+                    new HongKongNote(properties);
                 default -> new Item(properties);
               };
             });
@@ -289,7 +295,7 @@ public final class CashCatalog {
     var item = denomination.item().get();
     output.accept(item);
     if (item instanceof CanadianTenNote note) note.addFourPortraitCollectible(output);
-    if (item instanceof ChineseCommemorativeNote note) note.addCollectibles(output);
+    if (item instanceof NoteDesignItem note) note.addCollectibles(output);
   }
 
   private static DeferredHolder<CreativeModeTab, CreativeModeTab> currencyTab(
