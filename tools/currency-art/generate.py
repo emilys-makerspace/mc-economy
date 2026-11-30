@@ -11,6 +11,8 @@ sys.path.insert(0, str(HERE.parent / 'banking-assets'))
 from art import ASSETS, Canvas, PAPER
 from australian_coins import australian_coin
 from australian_notes import australian_note
+from british_notes import british_note
+from british_coins import british_coin
 from canadian_coins import canadian_coin
 from canadian_notes import canadian_note
 from coins import DENOMINATIONS, coin
@@ -74,6 +76,9 @@ def catalog_rows(currency):
         elif code == 'eur':
             notes = [euro_note(v) for v in values]
             faces = [euro_coin(v) for v in coins]
+        elif code == 'gbp':
+            notes = [british_note(v) for v in values]
+            faces = [british_coin(v) for v in coins]
         else:
             notes = [note(code, v) for v in values]
             faces = [coin(code, v) for v in coins]
@@ -125,7 +130,8 @@ def generate(currency=None):
             save_item(key, sprite)
         rows[kind].append((label, items))
     for code, filename in (('aud', 'australian.png'), ('cad', 'canadian.png'), ('chf', 'swiss.png'),
-                           ('cny', 'chinese.png'), ('dkk', 'danish.png'), ('eur', 'euro.png')):
+                           ('cny', 'chinese.png'), ('dkk', 'danish.png'), ('eur', 'euro.png'),
+                           ('gbp', 'british.png')):
         if currency in (None, code):
             country_rows = [(label, items) for entries in rows.values() for label, items in entries
                             if label.split()[0] == code.upper()]

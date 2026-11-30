@@ -4,6 +4,8 @@ Completed features, gameplay changes and notable fixes, grouped by date and phas
 
 ## 2026-11-30
 
+- The four sterling notes pair Charles III with Churchill, Austen, Turner and Turing and feature translucent polymer windows. Eight 128×128 coins carry six Royal Shield fragments, the Nations of the Crown £1 and the Britannia £2 and numeral-only values.
+
 - The six euro notes feature Europa-series architectural styles, with translucent portrait windows on €20 and above. Eight 128×128 coins show the French national designs, from Marianne on the copper cents to the oak-and-olive tree on €1 and €2. The copper coins carry a small cent value beneath the RF monogram.
 
 - The six regular renminbi notes share one Mao Zedong engraving and pair it with fifth-series landscapes and Chinese lettering. The aerospace 100 yuan and Beijing 2022 skating and skiing 20 yuan are collectible designs. All nine bills have the same visible dimensions. Three new 128×128 coin designs feature denomination-specific flowers.
