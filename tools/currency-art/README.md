@@ -1,6 +1,6 @@
 # Currency artwork
 
-Every bill uses a 256×256 RGBA texture. Australian, British, Canadian, Chinese, Danish, euro, Hong Kong and Swiss coins use 128×128 textures. The other three coin sets currently use 64×64 textures, with 128×128 planned for their individual redesigns.
+Every bill uses a 256×256 RGBA texture. Every illustrated coin uses a 128×128 texture.
 
 Run `python3 tools/currency-art/generate.py --currency cad` to rebuild the [Canadian notes and coins](canadian.png) and their item models. The four-portrait horizontal $10 shares its registered item and face value with the Macdonald horizontal $10. Its alternate model uses the same translucent polymer rendering as the other Canadian notes.
 
@@ -17,6 +17,12 @@ Run `python3 tools/currency-art/generate.py --currency eur` to rebuild the [euro
 Run `python3 tools/currency-art/generate.py --currency gbp` to rebuild the [British notes and coins](british.png). The four notes pair Charles III with the reverse-side sitter on a shared 228×112 footprint. The eight coins use six sections of a shared Royal Shield, the Nations of the Crown £1 and the Britannia £2 with numeral-only denominations. [Bank of England notes](https://www.bankofengland.co.uk/banknotes/current-banknotes) · [Royal Mint designs](https://www.royalmint.com/collect/collector-resources/designs-and-specifications/)
 
 Run `python3 tools/currency-art/generate.py --currency hkd` to rebuild the [Hong Kong cash designs](hong_kong.png). HSBC, BOCHK and SCBHK each have five 2018-series designs. The government issues the polymer $10 note. [HKMA 2018 series](https://www.hkma.gov.hk/eng/key-functions/money/hong-kong-currency/notes/design-and-security-features-of-currency-notes/) · [HKMA coins](https://www.hkma.gov.hk/eng/key-functions/money/hong-kong-currency/coins/)
+
+Run `python3 tools/currency-art/generate.py --currency jpy` to rebuild the [Japanese notes and coins](japanese.png). The ¥1,000, ¥5,000 and ¥10,000 notes follow the 2024 series. The ¥2,000 note features Shureimon Gate. The six coins include the pierced ¥5 and ¥50 and the bicolour ¥500. [Bank of Japan notes and coins](https://www.boj.or.jp/en/note_tfjgs/note/valid/issue.htm)
+
+Run `python3 tools/currency-art/generate.py --currency nzd` to rebuild the [New Zealand notes and coins](new_zealand.png). The five Series 7 notes pair portraits with native birds in translucent windows. The five coins feature local carvings, the Endeavour, the kiwi and the kōtuku. [Reserve Bank banknotes](https://www.rbnz.govt.nz/money-and-cash/banknotes-and-coins/banknotes-in-circulation) · [Reserve Bank coin designs](https://www.rbnz.govt.nz/money-and-cash/banknotes-and-coins/coins-in-circulation/coin-specifications-and-images-by-denomination)
+
+Run `python3 tools/currency-art/generate.py --currency usd` to rebuild the [U.S. notes and coins](american.png). The seven paper notes feature their current portraits. Five coins use familiar circulating reverse designs. The artwork excludes the penny. [U.S. Currency Education Program](https://www.uscurrency.gov/denominations) · [U.S. Mint coins](https://www.usmint.gov/learn/coins-and-medals/circulating-coins)
 
 Run the generator without arguments to rebuild every currency and both collection previews. The original pixel art and generators are CC0-1.0.
 

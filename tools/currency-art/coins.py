@@ -20,14 +20,14 @@ DENOMINATIONS = {
     'hkd': (10, 20, 50, 100, 200, 500, 1000),
     'jpy': (1, 5, 10, 50, 100, 500),
     'nzd': (10, 20, 50, 100, 200),
-    'usd': (1, 5, 10, 25, 50, 100),
+    'usd': (5, 10, 25, 50, 100),
 }
 
 # Each entry selects the face alloy. Two-metal denominations have a separate rim.
 ALLOYS = {
     'aud': 'SSSSGG', 'cny': 'SGS', 'dkk': 'CSSSBB',
     'eur': 'CCCGGGSG', 'gbp': 'CCCSSSSS', 'hkd': 'SSSSSSS',
-    'jpy': 'SBCSSB', 'nzd': 'SSSGG', 'usd': 'CCSSSG',
+    'jpy': 'SBCSSB', 'nzd': 'SSSGG', 'usd': 'SSSSG',
 }
 METALS = {'S': '#B9C8CF', 'C': '#C88A62', 'G': '#D9B75E', 'B': '#CCB477'}
 SWISS_METALS = ('#D69E66', '#BAC5CF', '#D5BF6F', '#A8C4D4',

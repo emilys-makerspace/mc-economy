@@ -9,16 +9,22 @@ HERE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(HERE.parent / 'banking-assets'))
 from art import ASSETS, Canvas, PAPER
+from american_coins import american_coin
+from american_notes import american_note
 from australian_coins import australian_coin
 from australian_notes import australian_note
 from british_notes import british_note
 from british_coins import british_coin
 from canadian_coins import canadian_coin
 from canadian_notes import canadian_note
-from coins import DENOMINATIONS, coin
+from coins import DENOMINATIONS
 from hong_kong_coins import hong_kong_coin
 from hong_kong_notes import hong_kong_note
-from notes import PALETTES, note
+from japanese_coins import japanese_coin
+from japanese_notes import japanese_note
+from new_zealand_coins import new_zealand_coin
+from new_zealand_notes import new_zealand_note
+from notes import PALETTES
 from chinese_notes import chinese_note
 from chinese_coins import chinese_coin
 from chinese_commemoratives import aerospace_note, olympic_note
@@ -99,9 +105,17 @@ def catalog_rows(currency):
         elif code == 'gbp':
             notes = [british_note(v) for v in values]
             faces = [british_coin(v) for v in coins]
+        elif code == 'jpy':
+            notes = [japanese_note(v) for v in values]
+            faces = [japanese_coin(v) for v in coins]
+        elif code == 'nzd':
+            notes = [new_zealand_note(v) for v in values]
+            faces = [new_zealand_coin(v) for v in coins]
+        elif code == 'usd':
+            notes = [american_note(v) for v in values]
+            faces = [american_coin(v) for v in coins]
         else:
-            notes = [note(code, v) for v in values]
-            faces = [coin(code, v) for v in coins]
+            raise ValueError(f'No currency artwork for {code}')
         yield code.upper(), 'notes', [(f'{code}_bill_{v}', sprite) for v, sprite in zip(values, notes)]
         if code == 'cny':
             editions = [('cny_bill_100_aerospace', aerospace_note())]
@@ -154,7 +168,8 @@ def generate(currency=None):
         rows[kind].append((label, items))
     for code, filename in (('aud', 'australian.png'), ('cad', 'canadian.png'), ('chf', 'swiss.png'),
                            ('cny', 'chinese.png'), ('dkk', 'danish.png'), ('eur', 'euro.png'),
-                           ('gbp', 'british.png'), ('hkd', 'hong_kong.png')):
+                           ('gbp', 'british.png'), ('hkd', 'hong_kong.png'), ('jpy', 'japanese.png'),
+                           ('nzd', 'new_zealand.png'), ('usd', 'american.png')):
         if currency in (None, code):
             country_rows = [(label, items) for entries in rows.values() for label, items in entries
                             if label.split()[0] == code.upper()]

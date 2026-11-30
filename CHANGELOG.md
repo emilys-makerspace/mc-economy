@@ -4,6 +4,12 @@ Completed features, gameplay changes and notable fixes, grouped by date and phas
 
 ## 2026-11-30
 
+- U.S. dollars feature seven portrait notes and five redesigned coins from the nickel through the dollar. Penny artwork has been removed.
+
+- New Zealand dollars feature five Series 7-inspired polymer notes with native bird windows and five 128×128 circulating coin designs.
+
+- Japanese yen now features three 2024-series portrait notes, the ¥2,000 Shureimon Gate note and six 128×128 circulating coin designs.
+
 - Hong Kong cash now features all three 2018-series banknote issuers, the government $10 note and seven bauhinia coins. Each bank design appears in the HKD creative tab and can circulate at its denomination’s face value.
 
 - The four sterling notes pair Charles III with Churchill, Austen, Turner and Turing and feature translucent polymer windows. Eight 128×128 coins carry six Royal Shield fragments, the Nations of the Crown £1 and the Britannia £2 and numeral-only values.
