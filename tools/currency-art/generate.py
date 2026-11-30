@@ -15,10 +15,19 @@ from canadian_coins import canadian_coin
 from canadian_notes import canadian_note
 from coins import DENOMINATIONS, coin
 from notes import PALETTES, note
+from chinese_notes import chinese_note
+from chinese_coins import chinese_coin
+from chinese_commemoratives import aerospace_note, olympic_note
 from danish_coins import danish_coin
 from danish_notes import danish_note
 from swiss_coins import swiss_coin
 from swiss_notes import swiss_note
+
+
+CNY_EDITIONS = {
+    'cny_bill_20': ('skating', 'skiing'),
+    'cny_bill_100': ('aerospace',),
+}
 
 
 def save_item(key, sprite):
@@ -30,6 +39,12 @@ def save_item(key, sprite):
     if key == 'cad_bill_10_horizontal':
         model['overrides'] = [{'predicate': {'economy:four_portraits': 1},
                                'model': 'economy:item/cad_bill_10_horizontal_four_portraits'}]
+    if key in CNY_EDITIONS:
+        model['overrides'] = [
+            {'predicate': {'economy:cny_commemorative': index},
+             'model': f'economy:item/{key}_{edition}'}
+            for index, edition in enumerate(CNY_EDITIONS[key], start=1)
+        ]
     (ASSETS / 'models/item' / (key + '.json')).write_text(json.dumps(model, indent=2) + '\n')
 
 
@@ -48,6 +63,9 @@ def catalog_rows(currency):
         elif code == 'chf':
             notes = [swiss_note(v) for v in values]
             faces = [swiss_coin(v) for v in coins]
+        elif code == 'cny':
+            notes = [chinese_note(v) for v in values]
+            faces = [chinese_coin(v) for v in coins]
         elif code == 'dkk':
             notes = [danish_note(v) for v in values]
             faces = [danish_coin(v) for v in coins]
@@ -55,6 +73,11 @@ def catalog_rows(currency):
             notes = [note(code, v) for v in values]
             faces = [coin(code, v) for v in coins]
         yield code.upper(), 'notes', [(f'{code}_bill_{v}', sprite) for v, sprite in zip(values, notes)]
+        if code == 'cny':
+            editions = [('cny_bill_100_aerospace', aerospace_note())]
+            editions.extend((f'cny_bill_20_{sport}', olympic_note(sport))
+                            for sport in CNY_EDITIONS['cny_bill_20'])
+            yield 'CNY LTD', 'notes', editions
         if code == 'cad':
             items = [(f'cad_bill_{v}_horizontal', canadian_note(v, True)) for v in values]
             items.insert(2, ('cad_bill_10_horizontal_four_portraits', canadian_note(10, True, True)))
@@ -97,7 +120,7 @@ def generate(currency=None):
             save_item(key, sprite)
         rows[kind].append((label, items))
     for code, filename in (('aud', 'australian.png'), ('cad', 'canadian.png'), ('chf', 'swiss.png'),
-                           ('dkk', 'danish.png')):
+                           ('cny', 'chinese.png'), ('dkk', 'danish.png')):
         if currency in (None, code):
             country_rows = [(label, items) for entries in rows.values() for label, items in entries
                             if label.split()[0] == code.upper()]

@@ -2,5 +2,19 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "economy:item/cny_bill_20"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "economy:cny_commemorative": 1
+      },
+      "model": "economy:item/cny_bill_20_skating"
+    },
+    {
+      "predicate": {
+        "economy:cny_commemorative": 2
+      },
+      "model": "economy:item/cny_bill_20_skiing"
+    }
+  ]
 }

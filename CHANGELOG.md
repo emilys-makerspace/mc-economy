@@ -4,6 +4,8 @@ Completed features, gameplay changes and notable fixes, grouped by date and phas
 
 ## 2026-11-30
 
+- The six regular renminbi notes share one Mao Zedong engraving and pair it with fifth-series landscapes and Chinese lettering. The aerospace 100 yuan and Beijing 2022 skating and skiing 20 yuan are collectible designs. All nine bills have the same visible dimensions. Three new 128×128 coin designs feature denomination-specific flowers.
+
 - The four Danish notes now pair their bridges with archaeological finds, and six Danish coins have new 128×128 artwork in their circulation metals.
 
 - Swiss francs have six vertical Series 9-inspired note designs with globes, hand gestures and a particle-collision diagram on the 200-franc note, and seven 128×128 coin engravings in their circulation colours and relative sizes.

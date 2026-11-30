@@ -275,9 +275,12 @@ public final class CashCatalog {
             id,
             () -> {
               var properties = new Item.Properties().stacksTo(64);
-              return id.equals(CanadianTenNote.ID)
-                  ? new CanadianTenNote(properties)
-                  : new Item(properties);
+              return switch (id) {
+                case CanadianTenNote.ID -> new CanadianTenNote(properties);
+                case "cny_bill_20" -> new ChineseCommemorativeNote(properties, "skating", "skiing");
+                case "cny_bill_100" -> new ChineseCommemorativeNote(properties, "aerospace");
+                default -> new Item(properties);
+              };
             });
     cash.put(id, new Denomination(id, currency, minorUnits, bill, item));
   }
@@ -286,6 +289,7 @@ public final class CashCatalog {
     var item = denomination.item().get();
     output.accept(item);
     if (item instanceof CanadianTenNote note) note.addFourPortraitCollectible(output);
+    if (item instanceof ChineseCommemorativeNote note) note.addCollectibles(output);
   }
 
   private static DeferredHolder<CreativeModeTab, CreativeModeTab> currencyTab(

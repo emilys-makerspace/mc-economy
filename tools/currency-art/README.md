@@ -1,6 +1,6 @@
 # Currency artwork
 
-Every bill uses a 256×256 RGBA texture. Australian, Canadian, Danish and Swiss coins use 128×128 textures. The other seven coin sets currently use 64×64 textures, with 128×128 planned for their individual redesigns.
+Every bill uses a 256×256 RGBA texture. Australian, Canadian, Chinese, Danish and Swiss coins use 128×128 textures. The other six coin sets currently use 64×64 textures, with 128×128 planned for their individual redesigns.
 
 Run `python3 tools/currency-art/generate.py --currency cad` to rebuild the [Canadian notes and coins](canadian.png) and their item models. The four-portrait horizontal $10 shares its registered item and face value with the Macdonald horizontal $10. Its alternate model uses the same translucent polymer rendering as the other Canadian notes.
 
@@ -9,6 +9,8 @@ Run `python3 tools/currency-art/generate.py --currency aud` to rebuild the [Aust
 Run `python3 tools/currency-art/generate.py --currency chf` to rebuild the [Swiss notes and coins](swiss.png). The vertical notes follow Series 9 colours, gestures and proportions. Coin faces use the circulating denomination designs. [SNB banknotes](https://www.snb.ch/en/the-snb/mandates-goals/cash/series-9) · [SNB coins](https://www.snb.ch/en/the-snb/mandates-goals/cash/coins)
 
 Run `python3 tools/currency-art/generate.py --currency dkk` to rebuild the [Danish notes and coins](danish.png). The four notes pair bridges and archaeological finds from the 2009/2009A series. [Danmarks Nationalbank notes](https://www.nationalbanken.dk/en/what-we-do/notes-and-coins/danish-banknotes-today) · [Danmarks Nationalbank coins](https://www.nationalbanken.dk/en/what-we-do/notes-and-coins/danish-coins-today)
+
+Run `python3 tools/currency-art/generate.py --currency cny` to rebuild the [Chinese notes and coins](chinese.png). All CNY notes use the same 228×112 footprint, rotated for vertical designs. The six standard notes share one Mao portrait engraving. The CNY creative tab also includes the aerospace 100 yuan and both Beijing 2022 winter sports 20-yuan designs. [People’s Bank of China](https://www.pbc.gov.cn/rmyh/2019rmb/RMB2019.pdf)
 
 Run the generator without arguments to rebuild every currency and both collection previews. The original pixel art and generators are CC0-1.0.
 
