@@ -90,8 +90,16 @@ class RunnerContracts(unittest.TestCase):
                     ET.ElementTree(suite).write(node / 'junit' / (name + '.xml'))
                 (node / 'batches').mkdir()
                 (node / 'batches/jacoco.exec').write_bytes(b'fixture')
+            (root / 'client').mkdir()
+            for name in ('corporate-workflow', 'banking-dashboard', 'trader-custody'):
+                (root / 'client' / f'{name}.exec').write_bytes(b'fixture')
             with contextlib.redirect_stdout(io.StringIO()):
                 coverage.verify(root)
+            client_report = root / 'client/corporate-workflow.exec'
+            client_report.write_bytes(b'')
+            with self.assertRaisesRegex(ValueError, 'Minecraft client execution data'):
+                coverage.verify(root)
+            client_report.write_bytes(b'fixture')
             (root / 'node-0/batches/jacoco.exec').unlink()
             with self.assertRaisesRegex(ValueError, 'JUnit execution data'):
                 coverage.verify(root)

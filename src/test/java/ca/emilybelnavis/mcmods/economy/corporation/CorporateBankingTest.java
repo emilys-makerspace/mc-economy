@@ -160,6 +160,92 @@ class CorporateBankingTest {
   }
 
   @Test
+  void foreignCurrencyClosureHonorsReviewedFeeAndLeavesUnpayableBalanceUntouched()
+      throws Exception {
+    store.initialize(path.toRealPath());
+    try {
+      seed(bank(CAD));
+      var opened = openOutcome(USD);
+      var usd = new AccountId(UUID.fromString(opened.result().payload()));
+      var owner = new PartyRef(world(), new PartyRef.Organization(new OrganizationId(company)));
+      var source = endpoint(owner, usd, USD, 1);
+      var target = endpoint(new PartyRef(world(), new PartyRef.Player(founder)), personal, CAD, 0);
+      var close =
+          new CorporateAccounts.Close(company, 1, 0, bank(USD).id(), usd, 1, 1, personal, 1L);
+      store.transaction(
+          tx -> {
+            LedgerProjection.write(tx, usd.value(), USD, 201);
+            return null;
+          });
+      var reviewed =
+          store.transaction(
+              tx ->
+                  CorporatePayments.quote(
+                          tx::query, founder, source, target, 0, 201, true, NOW.toEpochMilli())
+                      .orElseThrow());
+      assertEquals(200, reviewed.principal());
+      assertEquals(1, reviewed.fee());
+      var drain = new CorporatePayments.Payment(source, target, 0, true, reviewed);
+      var fields = new HashMap<>(close.fields());
+      fields.putAll(drain.fields());
+      JournalEngine.Handler closeHandler =
+          (intent, reads) ->
+              CorporateAccounts.prepare(
+                  intent,
+                  reads,
+                  close,
+                  (original, view, from, to, revision, full) ->
+                      CorporatePayments.prepare(original, view, drain, NOW.toEpochMilli()));
+
+      // 202 cents falls between 200+1 and 201+2. The closure may not discard the remainder.
+      store.transaction(
+          tx -> {
+            LedgerProjection.write(tx, usd.value(), USD, 202);
+            assertTrue(
+                CorporatePayments.quote(
+                        tx::query, founder, source, target, 0, 202, true, NOW.toEpochMilli())
+                    .isEmpty());
+            return null;
+          });
+      var refused = submit(intent(founder, CLOSE, fields), closeHandler);
+      assertEquals("CORPORATE_FX_DRAIN_AMOUNT", refused.result().code());
+      assertEquals(202, balance(usd, USD));
+      assertEquals(20_000, balance(personal, CAD));
+      assertTrue(
+          store
+              .transaction(
+                  tx ->
+                      ca.emilybelnavis.mcmods.economy.card.CorporateCards.resolve(
+                          tx::query, world(), opened.operationId().value(), founder))
+              .isPresent());
+
+      store.transaction(
+          tx -> {
+            LedgerProjection.write(tx, usd.value(), USD, 201);
+            return null;
+          });
+      var confirmation = intent(founder, CLOSE, fields);
+      var settled = submit(confirmation, closeHandler);
+      assertEquals("CORPORATE_BANK_CLOSED", settled.result().code());
+      assertEquals(settled, submit(confirmation, closeHandler));
+      assertEquals(0, balance(usd, USD));
+      assertEquals(20_000 + reviewed.credit(), balance(personal, CAD));
+      assertTrue(
+          store
+              .transaction(
+                  tx ->
+                      ca.emilybelnavis.mcmods.economy.card.CorporateCards.resolve(
+                          tx::query, world(), opened.operationId().value(), founder))
+              .isEmpty());
+      var bankCash =
+          FinancialAccounts.account(world(), bank(USD).id(), FinancialAccounts.Role.CASH, USD);
+      assertEquals(1, balance(new AccountId(bankCash.id()), USD));
+    } finally {
+      store.close();
+    }
+  }
+
+  @Test
   void initialContributionMustExactlyCoverIssuedSharesAndCardUsesCurrentAccountMembership()
       throws Exception {
     store.initialize(path.toRealPath());
@@ -374,6 +460,22 @@ class CorporateBankingTest {
                   (i, reads) -> CorporateAccounts.prepare(i, reads, closeAccount, null))
               .result()
               .code());
+      assertEquals(
+          "CORPORATION_WINDING_DOWN", lifecycle(Corporations.Action.WIND_DOWN, 1).result().code());
+      var additionalDraw =
+          new CorporateCredit.Request(
+              CorporateCredit.Action.BORROW,
+              company,
+              2,
+              0,
+              account,
+              1,
+              network,
+              100,
+              2,
+              CorporateCredit.day(now));
+      assertEquals("CORPORATION_UNAVAILABLE", credit(founder, additionalDraw, now).result().code());
+      assertEquals(6_000, balance(account, CAD));
       long later = now + 28 * ca.emilybelnavis.mcmods.economy.credit.CreditFacilities.DAY;
       var line =
           store.transaction(tx -> CorporateCredit.find(tx::query, account, later)).orElseThrow();
@@ -382,7 +484,7 @@ class CorporateBankingTest {
           new CorporateCredit.Request(
               CorporateCredit.Action.CLOSE,
               company,
-              1,
+              2,
               0,
               account,
               1,
@@ -395,7 +497,7 @@ class CorporateBankingTest {
           new CorporateCredit.Request(
               CorporateCredit.Action.REPAY,
               company,
-              1,
+              2,
               0,
               account,
               1,
@@ -409,7 +511,7 @@ class CorporateBankingTest {
           new CorporateCredit.Request(
               CorporateCredit.Action.CLOSE,
               company,
-              1,
+              2,
               0,
               account,
               1,
@@ -436,6 +538,41 @@ class CorporateBankingTest {
                       ca.emilybelnavis.mcmods.economy.card.CorporateCards.resolve(
                           tx::query, world, opened.operationId().value(), founder))
               .isEmpty());
+      assertEquals("CORPORATION_ACTIVE", lifecycle(Corporations.Action.CANCEL, 2).result().code());
+      var reapply =
+          new CorporateCredit.Request(
+              CorporateCredit.Action.APPLY,
+              company,
+              3,
+              0,
+              account,
+              1,
+              network,
+              1_000,
+              0,
+              CorporateCredit.day(later));
+      var reopened = credit(founder, reapply, later);
+      assertEquals("CORPORATE_CREDIT_APPLY", reopened.result().code());
+      assertEquals(
+          5,
+          store
+              .transaction(tx -> CorporateCredit.find(tx::query, account, later))
+              .orElseThrow()
+              .revision());
+      assertTrue(
+          store
+              .transaction(
+                  tx ->
+                      ca.emilybelnavis.mcmods.economy.card.CorporateCards.resolve(
+                          tx::query, world, opened.operationId().value(), founder))
+              .isEmpty());
+      assertTrue(
+          store
+              .transaction(
+                  tx ->
+                      ca.emilybelnavis.mcmods.economy.card.CorporateCards.resolve(
+                          tx::query, world, reopened.operationId().value(), founder))
+              .isPresent());
       var catalog = ca.emilybelnavis.mcmods.economy.recovery.RecordCatalog.core();
       store.transaction(
           tx -> {
@@ -453,6 +590,23 @@ class CorporateBankingTest {
     } finally {
       store.close();
     }
+  }
+
+  private Journal.Outcome lifecycle(Corporations.Action action, long revision) {
+    var change = new Corporations.Change(company, revision, action, "");
+    var fields = new HashMap<>(change.fields());
+    fields.put("economy:owner", Journal.actorKey(founder));
+    var intent =
+        new Journal.Intent(
+            new OperationId(UUID.randomUUID()),
+            new RequestId(UUID.randomUUID()),
+            founder,
+            Corporations.KIND,
+            new Journal.CanonicalRequest(1, fields),
+            null,
+            null);
+    var party = new PartyRef(world(), new PartyRef.Player(founder));
+    return submit(intent, Corporations.handler(party, change, NOW::toEpochMilli).handler());
   }
 
   private Journal.Outcome credit(PlayerId actor, CorporateCredit.Request request, long now) {

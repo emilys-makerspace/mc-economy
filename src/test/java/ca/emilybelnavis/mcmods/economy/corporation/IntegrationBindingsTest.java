@@ -162,6 +162,128 @@ class IntegrationBindingsTest {
     }
   }
 
+  @Test
+  void scopedAccountReadsAndPaymentQuotesExpireWhenProviderOrMandateChanges() throws Exception {
+    var store = new SqliteStorage();
+    try {
+      store.initialize(path.toRealPath());
+      var world = store.snapshot().worldId();
+      seed(store, world);
+      var key = new IntegrationBindings.Key("fixture_primary:api", "read-and-pay");
+      var registration =
+          new Corporations.Register(
+              "Trade Studio", new Corporations.Fee(funding, 1, CAD, 50_000, null));
+      var created = binding(store, new IntegrationBindings.Create(key, registration));
+      var company = UUID.fromString(created.result().payload());
+      fundCorporate(store, company);
+      var second = new AccountId(UUID.randomUUID());
+      store.transaction(
+          tx -> {
+            tx.execute(
+                "INSERT INTO account_catalog VALUES(?,?,'BANK','USD','OPEN',1,0)",
+                List.of(second.value().toString(), "organization:" + company));
+            tx.execute(
+                "INSERT INTO bank_account_providers VALUES(?,?,0,1,0)",
+                List.of(second.value().toString(), "economy:bank/crosswind"));
+            return null;
+          });
+
+      var both = Set.of(Capability.ACCOUNTS, Capability.PAYMENTS);
+      assertEquals(
+          "INTEGRATION_ACCOUNT_UNAVAILABLE",
+          binding(store, new IntegrationBindings.Approve(key, company, 1, 0, both, Set.of(funding)))
+              .result()
+              .code());
+      var grant = new IntegrationBindings.Approve(key, company, 1, 0, both, Set.of(corporate));
+      assertEquals("INTEGRATION_APPROVED", binding(store, grant).result().code());
+      var access = access(key, world, company);
+      var views =
+          store.transaction(
+              tx -> IntegrationBanking.accounts(tx::query, access, () -> true).orElseThrow());
+      assertEquals(List.of(corporate), views.stream().map(v -> v.account().id()).toList());
+      assertEquals(1_000, views.getFirst().funds().availableMinorUnits());
+      assertEquals(BANK.id().key(), views.getFirst().provider().bankKey());
+
+      var payment = payment(world, company);
+      var quote =
+          store.transaction(
+              tx ->
+                  IntegrationBanking.quote(
+                      tx::query, access, () -> true, payment.source(), payment.target(), 100, NOW));
+      assertEquals(Optional.of(payment.terms()), quote);
+      var otherAccount =
+          new CorporatePayments.Endpoint(
+              payment.source().owner(), second, 1, "economy:bank/crosswind", 1, 1);
+      assertTrue(
+          store
+              .transaction(
+                  tx ->
+                      IntegrationBanking.quote(
+                          tx::query, access, () -> true, payment.source(), otherAccount, 100, NOW))
+              .isEmpty());
+      // A provider may shut down between admission and publication, including during a payment.
+      var running = new java.util.concurrent.atomic.AtomicBoolean(true);
+      assertTrue(
+          store
+              .transaction(
+                  tx ->
+                      IntegrationBanking.accounts(
+                          tx::query, access, () -> running.getAndSet(false)))
+              .isEmpty());
+      running.set(true);
+      assertTrue(
+          store
+              .transaction(
+                  tx ->
+                      IntegrationBanking.quote(
+                          tx::query,
+                          access,
+                          () -> running.getAndSet(false),
+                          payment.source(),
+                          payment.target(),
+                          100,
+                          NOW))
+              .isEmpty());
+      running.set(true);
+      var interrupted =
+          submit(
+              store,
+              payIntent(access, payment),
+              (i, reads) ->
+                  IntegrationBanking.prepare(
+                      i, reads, access, () -> running.getAndSet(false), payment, NOW));
+      assertEquals("INTEGRATION_PROVIDER_STALE", interrupted.result().code());
+      assertEquals(1_000, balance(store, corporate));
+
+      var pending = payIntent(access, payment);
+      assertEquals(
+          "INTEGRATION_REVOKED",
+          binding(store, new IntegrationBindings.Revoke(key, company, 1, 1)).result().code());
+      assertTrue(
+          store
+              .transaction(tx -> IntegrationBanking.accounts(tx::query, access, () -> true))
+              .isEmpty());
+      assertTrue(
+          store
+              .transaction(
+                  tx ->
+                      IntegrationBanking.quote(
+                          tx::query,
+                          access,
+                          () -> true,
+                          payment.source(),
+                          payment.target(),
+                          100,
+                          NOW))
+              .isEmpty());
+      assertEquals(
+          "INTEGRATION_SCOPE_DENIED", pay(store, access, pending, payment).result().code());
+      assertEquals(1_000, balance(store, corporate));
+    } finally {
+      store.close();
+    }
+  }
+
   private static Optional<IntegrationBindings.Command> review(
       SqliteStorage store, PlayerId founder, IntegrationBindings.Command proposal) {
     var owner = new PartyRef(store.snapshot().worldId(), new PartyRef.Player(founder));
