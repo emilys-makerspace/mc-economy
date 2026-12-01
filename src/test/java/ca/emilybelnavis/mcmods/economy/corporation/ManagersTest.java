@@ -123,9 +123,29 @@ class ManagersTest {
       var engine = new JournalEngine(store, (a, k) -> a.equals(manager), Map.of(payment, debit));
       var original = engine.submit(first);
       assertEquals(Journal.Status.COMMITTED, original.status(), original.result().code());
-      assertEquals(
-          Journal.Status.COMMITTED,
-          mutate(founder, Managers.Mutation.REVOKE, 2, Managers.Rights.none()).status());
+      var revoked = mutate(founder, Managers.Mutation.REVOKE, 2, Managers.Rights.none());
+      assertEquals(Journal.Status.COMMITTED, revoked.status());
+      var receipt =
+          store.transaction(
+              tx ->
+                  ca.emilybelnavis.mcmods.economy.foundation.CorporationService.receipt(
+                          tx::query,
+                          store.snapshot().worldId(),
+                          founder,
+                          revoked.operationId().value())
+                      .orElseThrow());
+      assertEquals("MEMBERSHIP_UPDATED", receipt.code());
+      assertEquals("Membership revision 3", receipt.details());
+      assertTrue(
+          store
+              .transaction(
+                  tx ->
+                      ca.emilybelnavis.mcmods.economy.foundation.CorporationService.receipt(
+                          tx::query,
+                          store.snapshot().worldId(),
+                          manager,
+                          revoked.operationId().value()))
+              .isEmpty());
       assertEquals("CORPORATION_UNAVAILABLE", engine.submit(pending).result().code());
       assertEquals(original, engine.submit(first));
       assertEquals(

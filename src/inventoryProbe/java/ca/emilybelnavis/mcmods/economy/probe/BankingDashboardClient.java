@@ -44,7 +44,10 @@ public final class BankingDashboardClient {
   private String approveCommand, companyKey, personalAccount;
   private boolean commandCommitted;
   private final String witnessManager = UUID.randomUUID().toString();
-  private int corporateTransfers;
+  private int corporateTransfers, creditActions;
+  private UUID companyAccount;
+  private final String payrollKey = "cedar-payroll";
+  private final UUID payrollOperation = UUID.randomUUID();
   private UUID lastCorporateOperation, consentCompany;
   private final UUID consentCreation = UUID.randomUUID();
   private final String consentKey = UUID.randomUUID().toString();
@@ -126,7 +129,7 @@ public final class BankingDashboardClient {
         finish(client, false);
         return;
       }
-      if (System.nanoTime() - started > 300_000_000_000L)
+      if (System.nanoTime() - started > (corporateMode ? 480_000_000_000L : 300_000_000_000L))
         throw new IllegalStateException("Dashboard fixture wall deadline step=" + step);
       if (client.player == null || client.getSingleplayerServer() == null) return;
       ticks++;
@@ -847,6 +850,7 @@ public final class BankingDashboardClient {
                   .filter(c -> c.action().equals("corp_account"))
                   .findFirst()
                   .orElseThrow();
+          companyAccount = UUID.fromString(account.value());
           pressOffered(client, menu, "corp_account", account.value());
           next(50);
         }
@@ -876,6 +880,9 @@ public final class BankingDashboardClient {
         } else if (corporateTransfers == 0) {
           pressOffered(client, menu, "corp_funding", "");
           next(54);
+        } else if (creditActions < 4) {
+          pressOffered(client, menu, "corp_credit", "");
+          next(86);
         } else {
           pressOffered(client, menu, "corp_pay", "");
           next(55);
@@ -922,7 +929,9 @@ public final class BankingDashboardClient {
                       "economy_inventory_probe:corporations",
                       Set.of(
                           CorporationIntegration.Capability.CREATE,
-                          CorporationIntegration.Capability.FIND));
+                          CorporationIntegration.Capability.FIND,
+                          CorporationIntegration.Capability.ACCOUNTS,
+                          CorporationIntegration.Capability.PAYMENTS));
               return consentProvider.requestCreate(
                   player,
                   consentCreation,
@@ -1070,10 +1079,212 @@ public final class BankingDashboardClient {
         next(85);
       }
       case 85 -> {
-        if (consentReplied(CorporationIntegration.Status.DENIED)) finish(client, true);
+        if (!consentReplied(CorporationIntegration.Status.DENIED)) return;
+        requestConsent(
+            client,
+            player ->
+                new CorporationService(player)
+                    .find(UUID.fromString(companyKey))
+                    .thenCompose(
+                        company ->
+                            consentProvider.requestBinding(
+                                player,
+                                UUID.randomUUID(),
+                                payrollKey,
+                                company.orElseThrow().id(),
+                                company.orElseThrow().revision())));
+        next(88);
+      }
+      case 86 -> {
+        if (!fresh(menu) || !menu.page().equals("corp_cc")) return;
+        String label =
+            List.of("Apply for a", "Borrow money", "Make a payment", "Close credit account")
+                .get(creditActions);
+        if (creditActions == 2)
+          require(
+              menu.lines().stream()
+                  .anyMatch(line -> line.contains("Balance due") && line.contains("3.00")),
+              "Borrowed CAD 3.00 is shown as outstanding");
+        var offer =
+            menu.choices().stream()
+                .filter(
+                    choice ->
+                        choice.action().equals("corp_cc_pick") && choice.label().startsWith(label))
+                .findFirst()
+                .orElseThrow();
+        pressOffered(client, menu, offer.action(), offer.value());
+        next(87);
+      }
+      case 87 -> {
+        if (!fresh(menu) || !offered(menu, "corp_cc_submit", "")) return;
+        if (creditActions < 3) {
+          var field =
+              client.screen.children().stream()
+                  .filter(net.minecraft.client.gui.components.EditBox.class::isInstance)
+                  .map(net.minecraft.client.gui.components.EditBox.class::cast)
+                  .findFirst()
+                  .orElseThrow();
+          field.setValue(creditActions == 0 ? "5.00" : "3.00");
+        }
+        creditActions++;
+        pressOffered(client, menu, "corp_cc_submit", "");
+        next(48);
+      }
+      case 88, 91 -> {
+        if (!consentReplied(CorporationIntegration.Status.APPROVAL_REQUIRED)) return;
+        client.player.connection.sendCommand("economy corp gui");
+        next(step + 1);
+      }
+      case 89, 92 -> {
+        if (!openConnectedMods(client, menu)) return;
+        require(
+            menu.lines().stream().anyMatch(line -> line.contains(payrollKey)),
+            "Review displays the intended integration key");
+        pressOffered(client, menu, "office_page", "integration_approve");
+        next(step + 1);
+      }
+      case 90 -> {
+        if (!menu.page().equals("office_result")) return;
+        require(
+            menu.lines().contains("Request completed."),
+            "Native company linked after founder consent");
+        requestConsent(
+            client,
+            player ->
+                new CorporationService(player)
+                    .find(UUID.fromString(companyKey))
+                    .thenCompose(
+                        company ->
+                            consentProvider.requestPermissions(
+                                player,
+                                UUID.randomUUID(),
+                                payrollKey,
+                                new CorporationIntegration.Permission(
+                                    UUID.fromString(companyKey),
+                                    company.orElseThrow().revision(),
+                                    0,
+                                    Set.of(
+                                        CorporationIntegration.Capability.FIND,
+                                        CorporationIntegration.Capability.ACCOUNTS,
+                                        CorporationIntegration.Capability.PAYMENTS),
+                                    Set.of(companyAccount)))));
+        next(91);
+      }
+      case 93 -> {
+        if (!menu.page().equals("office_result")) return;
+        require(menu.lines().contains("Request completed."), "Scoped payroll mandate approved");
+        requestConsent(client, this::verifyPayroll);
+        next(94);
+      }
+      case 94 -> {
+        if (consentReplied(CorporationIntegration.Status.OK)) finish(client, true);
       }
       default -> throw new IllegalStateException("Corporate witness stage " + step);
     }
+  }
+
+  private CompletionStage<CorporationIntegration.Result<CorporationIntegration.Receipt>>
+      verifyPayroll(ServerPlayer player) {
+    var services = Economy.serverServices(player.server);
+    var actor = new PlayerId(player.getUUID());
+    var owner = new PartyRef(services.worldId(), new PartyRef.Player(actor));
+    var grant = PartyAuthorization.player(player, Economy::serverServices, owner).orElseThrow();
+    var account = new AccountId(UUID.fromString(personalAccount));
+    var target =
+        services
+            .ledger()
+            .primaryFunds(grant)
+            .thenCombine(
+                services.accountProvider(grant, account),
+                (personal, provider) ->
+                    new CorporationIntegration.Endpoint(
+                        CorporationIntegration.OwnerKind.PLAYER,
+                        player.getUUID(),
+                        account.value(),
+                        personal.orElseThrow().account().revision(),
+                        provider.orElseThrow().bankKey(),
+                        provider.orElseThrow().revision(),
+                        0));
+    return target.thenCompose(
+        destination ->
+            consentProvider
+                .permissions(payrollKey)
+                .thenCompose(
+                    result -> {
+                      var grantTerms = result.value().orElseThrow();
+                      require(
+                          grantTerms.accounts().equals(Set.of(companyAccount)),
+                          "Only the approved account is visible");
+                      return verifyPayroll(destination, grantTerms);
+                    }));
+  }
+
+  private CompletionStage<CorporationIntegration.Result<CorporationIntegration.Receipt>>
+      verifyPayroll(
+          CorporationIntegration.Endpoint destination, CorporationIntegration.Permission grant) {
+    var accounts = consentProvider.accounts(payrollKey, grant.companyRevision(), grant.revision());
+    return accounts
+        .thenCompose(
+            list -> {
+              var values = list.value().orElseThrow();
+              require(values.size() == 1, "Only one corporate account is in the payment mandate");
+              var source = values.getFirst();
+              require(
+                  source.endpoint().account().equals(companyAccount)
+                      && source.funds().postedMinorUnits() == 600,
+                  "Company retains CAD 6 after credit repayment and its native CAD 4 payment");
+              var route =
+                  new CorporationIntegration.Route(
+                      payrollKey, grant.revision(), source.endpoint(), destination);
+              return consentProvider
+                  .quote(route, 125)
+                  .thenCompose(
+                      result -> {
+                        var quote = result.value().orElseThrow();
+                        require(
+                            quote.principalMinor() == 125
+                                && quote.creditMinor() == 125
+                                && quote.feeMinor() == 0,
+                            "Same-currency payroll quote pays exactly CAD 1.25");
+                        return consentProvider
+                            .pay(payrollOperation, quote)
+                            .thenCompose(
+                                first -> {
+                                  require(
+                                      first.status() == CorporationIntegration.Status.OK,
+                                      "Approved payroll succeeded: " + first.code());
+                                  return consentProvider
+                                      .pay(payrollOperation, quote)
+                                      .thenApply(
+                                          replay -> {
+                                            require(
+                                                first.equals(replay),
+                                                "Replaying payroll returns the original receipt");
+                                            return first;
+                                          });
+                                });
+                      });
+            })
+        .thenCompose(
+            receipt ->
+                consentProvider
+                    .accounts(payrollKey, grant.companyRevision(), grant.revision())
+                    .thenCompose(
+                        remaining -> {
+                          require(
+                              remaining.value().orElseThrow().getFirst().funds().postedMinorUnits()
+                                  == 475,
+                              "Replaying payroll debited the balance once");
+                          return consentProvider
+                              .lookup(payrollOperation)
+                              .thenApply(
+                                  lookup -> {
+                                    require(
+                                        lookup.equals(receipt),
+                                        "The provider resolves the original receipt");
+                                    return lookup;
+                                  });
+                        }));
   }
 
   private boolean openConnectedMods(Minecraft client, BankingMenu menu) {
@@ -1473,7 +1684,7 @@ public final class BankingDashboardClient {
                 + ". Three post-render History screenshots plus reused setup captures, GUI scale2. Local single-client evidence only; no latency/multiplayer/restart/debt claim.\n";
       if (success && corporateMode)
         evidence =
-            "PASS founder registration, manager appointment, company selection, CAD account opening, CAD 10 contribution, CAD 4 payment, corporate statement showing both original postings and lookup of the original payment receipt. Integration creation displayed the exact external key and returned the company ID. A conflicting creation was refused, the founder retrieved the original receipt with another proposal pending, and revocation preempted that proposal and removed FIND access. Fresh singleplayer kiosk.\n";
+            "PASS founder registration, manager appointment, company selection, CAD account opening, CAD 10 contribution, CAD 4 payment, corporate statement showing both original postings and lookup of the original payment receipt. Integration creation displayed the exact external key and returned the company ID. A conflicting creation was refused, the founder retrieved the original receipt with another proposal pending, and revocation preempted that proposal and removed FIND access. A native credit facility was opened, drawn, repaid and closed. A scoped provider payment was quoted, paid, replayed and looked up at its original amount. Fresh singleplayer kiosk.\n";
       String prefix =
           corporateMode
               ? "corporate-workflow"
