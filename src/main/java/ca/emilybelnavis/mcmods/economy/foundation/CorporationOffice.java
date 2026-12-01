@@ -74,7 +74,8 @@ public final class CorporationOffice {
       case "INSUFFICIENT_FUNDS" -> "Your selected account has insufficient funds.";
       case "CORPORATION_STALE", "CORPORATION_FEE_STALE" ->
           "The company or fee changed. Open a fresh review.";
-      case "CORPORATION_CLAIMS_OPEN" -> "Settle outstanding company obligations before closing.";
+      case "CORPORATION_DISSOLUTION_BLOCKED", "CORPORATION_CLAIMS_OPEN" ->
+          "Close all company accounts and settle outstanding obligations before dissolving the company.";
       default ->
           "The company request could not be completed. Reopen the company and check its current details.";
     };
@@ -411,8 +412,7 @@ public final class CorporationOffice {
                           for (var account :
                               CorporateAccounts.list(reads, owner.world(), company)) {
                             var bank =
-                                BankProviders.find(reads, account.id())
-                                    .filter(b -> !b.legacy())
+                                BankProviders.findAssigned(reads, account.id())
                                     .map(
                                         b ->
                                             InstitutionCatalog.require(

@@ -100,7 +100,7 @@ final class CorporateKiosk {
           var visible = new ArrayList<Account>();
           for (var identity : all) {
             var provider = BankProviders.find(reads, identity.id()).orElseThrow();
-            if (!provider.legacy() && bank.id().key().equals(provider.bankKey())) {
+            if (bank.id().key().equals(provider.bankKey())) {
               var account = account(reads, company, identity, provider);
               if (account.available() != null
                   || account.credit()
@@ -173,7 +173,6 @@ final class CorporateKiosk {
     var provider = BankProviders.find(reads, endpoint.account()).orElseThrow();
     if (fresh.status() != AccountIdentity.Status.OPEN
         || fresh.revision() != endpoint.accountRevision()
-        || provider.legacy()
         || !bank.id().key().equals(provider.bankKey())
         || provider.revision() != endpoint.providerRevision())
       throw new IllegalArgumentException("CORPORATION_UNAVAILABLE");
@@ -241,8 +240,8 @@ final class CorporateKiosk {
               ca.emilybelnavis.mcmods.economy.account.AccountCatalog.openBanks(
                   reads, new PartyRef(world, new PartyRef.Player(actor)))) {
             if (required != null && required.currency() != account.currency()) continue;
-            var provider = BankProviders.find(reads, account.id()).orElse(null);
-            if (provider == null || provider.legacy()) continue;
+            var provider = BankProviders.findAssigned(reads, account.id()).orElse(null);
+            if (provider == null) continue;
             var bank =
                 InstitutionCatalog.require(
                     new InstitutionCatalog.InstitutionId(provider.bankKey()));
@@ -296,8 +295,7 @@ final class CorporateKiosk {
 
   private void addDestination(
       JournalEngine.ReadView reads, List<Destination> list, AccountIdentity account, String owner) {
-    BankProviders.find(reads, account.id())
-        .filter(p -> !p.legacy())
+    BankProviders.findAssigned(reads, account.id())
         .ifPresent(
             provider ->
                 list.add(
@@ -388,7 +386,7 @@ final class CorporateKiosk {
       party = new PartyRef.Player(player);
       label = t("my_account");
     }
-    var provider = BankProviders.find(reads, id).filter(p -> !p.legacy()).orElseThrow();
+    var provider = BankProviders.findAssigned(reads, id).orElseThrow();
     var endpoint =
         new CorporatePayments.Endpoint(
             new PartyRef(world, party),

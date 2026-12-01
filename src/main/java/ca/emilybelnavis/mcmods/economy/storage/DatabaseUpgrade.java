@@ -39,8 +39,7 @@ public final class DatabaseUpgrade {
     world = checkedWorld(world);
     try (var ownership = WorldOwnership.acquire(world.resolve("economy/owner.lock"))) {
       if (Files.exists(world.resolve("economy/" + INSTALL)))
-        throw new IOException(
-            "Installation was interrupted. Reopen the world or restart the server to resume.");
+        throw new IOException(pendingInstallationMessage(world));
       return inspect(world);
     }
   }
@@ -119,7 +118,7 @@ public final class DatabaseUpgrade {
     world = checkedWorld(world);
     try (var ownership = WorldOwnership.acquire(world.resolve("economy/owner.lock"))) {
       if (Files.exists(world.resolve("economy/" + INSTALL)))
-        throw new IOException("Installation is pending.");
+        throw new IOException(pendingInstallationMessage(world));
       Review current = inspect(world);
       if (!current.equals(reviewed))
         throw new IOException("Database or target changed; review again.");
@@ -289,19 +288,43 @@ public final class DatabaseUpgrade {
     }
   }
 
+  static String pendingInstallationMessage(Path world) throws IOException {
+    Path intent = world.resolve("economy/" + INSTALL);
+    StorageFiles.rejectLinks(intent);
+    String problem = installationProblem(world, UpgradeBackup.load(intent));
+    return problem == null
+        ? "Installation was interrupted. Reopen the world or restart the server to resume."
+        : problem;
+  }
+
+  private static String installationProblem(Path world, Properties p) {
+    String target = p.getProperty("target-schema", "");
+    if (!"economy-database-install-v1".equals(p.getProperty("format"))
+        || !world.toString().equals(p.getProperty("world"))
+        || !target.matches("[1-9][0-9]{0,9}"))
+      return "Unrecognized installation intent. Preserve the world and its complete pre-upgrade backup.";
+    if (!Integer.toString(SchemaMigrations.CURRENT).equals(target))
+      return "Interrupted upgrade targets schema "
+          + target
+          + ". This release targets schema "
+          + SchemaMigrations.CURRENT
+          + ". Resume with the release that started the upgrade or restore the complete pre-upgrade world backup.";
+    return null;
+  }
+
   private static void install(Path world, Properties p, Runnable afterDatabaseInstall)
       throws Exception {
     Path directory = world.resolve("economy");
-    if (!"economy-database-install-v1".equals(p.getProperty("format"))
-        || !world.toString().equals(p.getProperty("world"))
-        || !Integer.toString(SchemaMigrations.CURRENT).equals(p.getProperty("target-schema")))
-      throw new IOException("Unrecognized installation intent or changed target release.");
+    String problem = installationProblem(world, p);
+    if (problem != null) throw new IOException(problem);
+    OfflineInspector.requireRecoveredRollbackJournal(directory);
     Path backup = Path.of(p.getProperty("backup")).toAbsolutePath().normalize();
     if (!backup
         .getParent()
         .equals(world.resolveSibling(world.getFileName() + "-economy-upgrade-backups")))
       throw new IOException("Installation backup location mismatch.");
     UpgradeBackup.validateBackup(backup, UpgradeBackup.load(backup.resolve("receipt.properties")));
+    OfflineInspector.requireRecoveredRollbackJournal(backup.resolve("world/economy"));
     Properties approved = UpgradeBackup.load(backup.resolve("world/economy/" + APPROVAL));
     if (!"economy-admin-upgrade-v1".equals(approved.getProperty("format"))
         || !Objects.equals(approved.getProperty("token"), p.getProperty("token"))

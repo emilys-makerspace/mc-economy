@@ -22,7 +22,7 @@ class RecoveryProcessTest {
                 RecoveryProcessProbe.class.getName(),
                 world.toString(),
                 mode)
-            .redirectErrorStream(true)
+            .redirectError(ProcessBuilder.Redirect.INHERIT)
             .start();
     try {
       String line =

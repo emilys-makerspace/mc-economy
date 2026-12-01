@@ -5,10 +5,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import ca.emilybelnavis.mcmods.economy.api.*;
 import ca.emilybelnavis.mcmods.economy.api.Identifiers.*;
+import ca.emilybelnavis.mcmods.economy.clock.DeadlineDispatcher;
 import ca.emilybelnavis.mcmods.economy.fx.FxService;
+import ca.emilybelnavis.mcmods.economy.institution.BankProviders;
 import ca.emilybelnavis.mcmods.economy.institution.FinancialAccounts;
 import ca.emilybelnavis.mcmods.economy.institution.InstitutionCatalog;
 import ca.emilybelnavis.mcmods.economy.journal.*;
+import ca.emilybelnavis.mcmods.economy.simulation.activity.ActivityRuntime;
 import ca.emilybelnavis.mcmods.economy.storage.*;
 import java.nio.file.Path;
 import java.time.*;
@@ -46,6 +49,18 @@ class CorporateBankingTest {
       assertEquals(
           4, store.transaction(tx -> CorporateAccounts.list(tx::query, world(), company)).size());
 
+      store.transaction(
+          tx -> {
+            tx.execute(
+                "UPDATE bank_account_providers SET legacy=1,bank_key=? WHERE account_id=?",
+                List.of(BankProviders.UNASSIGNED_PROVIDER, personal.value().toString()));
+            assertTrue(BankProviders.findAssigned(tx::query, personal).isEmpty());
+            tx.execute(
+                "UPDATE bank_account_providers SET bank_key=? WHERE account_id=?",
+                List.of(cadBank.id().key(), personal.value().toString()));
+            assertTrue(BankProviders.findAssigned(tx::query, personal).orElseThrow().legacy());
+            return null;
+          });
       var personalCad = endpoint(personalOwner, personal, CAD, 0);
       var corporateCad = endpoint(companyOwner, companyCad, CAD, 1);
       var corporateUsd = endpoint(companyOwner, companyUsd, USD, 1);
@@ -306,6 +321,13 @@ class CorporateBankingTest {
             return null;
           });
       long now = NOW.toEpochMilli();
+      var clock = Clock.fixed(NOW, ZoneOffset.UTC);
+      new DeadlineDispatcher(store, clock, List.of(), 16).prepare();
+      var activity = new ActivityRuntime(store, clock);
+      store.commitObserver((intent, reads, commit) -> activity.observe(intent, reads, commit, now));
+      for (int turn = 0; !activity.prepare(); turn++) {
+        assertTrue(turn < 100, "Activity preparation did not finish");
+      }
       var network = bank.networks().iterator().next();
       var apply =
           new CorporateCredit.Request(
@@ -396,6 +418,16 @@ class CorporateBankingTest {
               3,
               CorporateCredit.day(later));
       assertEquals("CORPORATE_CREDIT_CLOSE", credit(founder, release, later).result().code());
+      assertEquals(
+          List.of(
+              Map.of("kind", "CREDIT_DRAW", "total", "5000"),
+              Map.of("kind", "CREDIT_REPAYMENT", "total", "5000")),
+          store.transaction(
+              tx ->
+                  tx.query(
+                      "SELECT kind,SUM(minor) AS total FROM activity_day_counters WHERE currency='CAD' GROUP BY kind ORDER BY kind",
+                      List.of(),
+                      10)));
       assertEquals(100_000 + line.interest(), balance(new AccountId(cash.id()), CAD));
       assertTrue(
           store

@@ -131,6 +131,10 @@ public interface CorporationIntegration {
   CompletionStage<Result<Receipt>> requestBinding(
       ServerPlayer founder, UUID operation, String externalKey, UUID company, long companyRevision);
 
+  /**
+   * Use revision zero for a new grant, including after revocation. A replacement of an active grant
+   * requires its current revision from {@link #permissions(String)}.
+   */
   CompletionStage<Result<Receipt>> requestPermissions(
       ServerPlayer founder, UUID operation, String externalKey, Permission requested);
 

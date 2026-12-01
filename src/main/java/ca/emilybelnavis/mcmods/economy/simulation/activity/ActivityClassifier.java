@@ -4,6 +4,7 @@ import static ca.emilybelnavis.mcmods.economy.simulation.activity.ActivityFacts.
 
 import ca.emilybelnavis.mcmods.economy.api.EconomyCurrency;
 import ca.emilybelnavis.mcmods.economy.cash.CashCatalog;
+import ca.emilybelnavis.mcmods.economy.corporation.CorporateCredit;
 import ca.emilybelnavis.mcmods.economy.corporation.CorporatePayments;
 import ca.emilybelnavis.mcmods.economy.corporation.Corporations;
 import ca.emilybelnavis.mcmods.economy.corporation.IntegrationBindings;
@@ -211,6 +212,7 @@ public final class ActivityClassifier {
         case DebtFinance.ACCOUNTING_FACT -> collection(fact);
         case FxSettlement.FACT -> fx(fact);
         case CorporatePayments.FACT -> corporateFx(fact);
+        case CorporateCredit.FACT -> corporateCredit(fact);
         case LoanDisbursementFx.FACT -> loanFx(fact);
         case Deposits.FACT -> deposit(fact);
         case Withdrawals.FACT -> withdrawal(fact);
@@ -615,6 +617,38 @@ public final class ActivityClassifier {
           principal,
           event.subject,
           event.effective,
+          null,
+          null);
+    }
+
+    private void corporateCredit(Journal.Record fact) {
+      version(fact, 1);
+      CorporateCredit.validateFact(fact.payload());
+      var fields = fact.payload().split("\\|", -1);
+      boolean draw = fields[0].equals("BORROW");
+      if (!draw && !fields[0].equals("REPAY")) return;
+      var account = uuid(fields[2]);
+      // The journal observer runs before the credit-line projection applies the new principal.
+      var rows =
+          reads.query(
+              """
+          SELECT l.principal,a.currency FROM corporate_credit_lines l
+          JOIN account_catalog a ON a.account_id=l.account_id
+          WHERE l.account_id=? AND l.active=1 AND a.owner_id=?
+          """,
+              List.of(account.toString(), "organization:" + fields[1]),
+              1);
+      if (rows.isEmpty()) throw invalid("Missing corporate credit line");
+      var prior = rows.getFirst();
+      long before = number(prior.get("principal")), after = number(fields[5]);
+      add(
+          "credit",
+          fact.version(),
+          draw ? CREDIT_DRAW : CREDIT_REPAYMENT,
+          currency(prior.get("currency")),
+          draw ? Math.subtractExact(after, before) : Math.subtractExact(before, after),
+          account,
+          ordinaryEffective,
           null,
           null);
     }

@@ -130,6 +130,7 @@ public final class SqliteStorage implements FoundationStore {
               "economy.sqlite",
               "economy.sqlite-wal",
               "economy.sqlite-shm",
+              "economy.sqlite-journal",
               "world-identity",
               "identity.pending",
               "upgrade-backup.properties")) StorageFiles.rejectLinks(directory.resolve(file));
@@ -138,7 +139,7 @@ public final class SqliteStorage implements FoundationStore {
       if (Files.exists(directory.resolve(DatabaseUpgrade.INSTALL)))
         throw new StorageException(
             StorageException.Kind.UPGRADE_REQUIRED,
-            "Database installation is incomplete. Reopen the world or restart the server to resume.");
+            DatabaseUpgrade.pendingInstallationMessage(directory.getParent()));
       databasePath = directory.resolve("economy.sqlite");
       identityFile = directory.resolve("world-identity");
       pendingFile = directory.resolve("identity.pending");

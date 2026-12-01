@@ -31,7 +31,11 @@ public final class BankProviders {
   }
 
   public record Binding(
-      AccountId account, String bankKey, boolean legacy, long revision, long debitEpoch) {}
+      AccountId account, String bankKey, boolean legacy, long revision, long debitEpoch) {
+    public boolean assigned() {
+      return !UNASSIGNED_PROVIDER.equals(bankKey);
+    }
+  }
 
   /** Eligibility must be computed by a trusted worker service for this exact attempt. */
   public record TierSnapshot(boolean available, boolean eligible, long revision) {
@@ -165,6 +169,10 @@ public final class BankProviders {
                     r.get("legacy").equals("1"),
                     Long.parseLong(r.get("revision")),
                     Long.parseLong(r.get("debit_epoch"))));
+  }
+
+  public static Optional<Binding> findAssigned(JournalEngine.ReadView reads, AccountId account) {
+    return find(reads, account).filter(Binding::assigned);
   }
 
   public static Optional<Binding> find(

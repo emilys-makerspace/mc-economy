@@ -408,8 +408,7 @@ public final class CorporatePayments {
         || binding.revision() != endpoint.providerRevision()
         || !binding.bankKey().equals(endpoint.bank()))
       throw new Refusal("CORPORATE_PROVIDER_STALE");
-    if (binding.bankKey().equals(BankProviders.UNASSIGNED_PROVIDER))
-      throw new Refusal("PROVIDER_ASSIGNMENT_REQUIRED");
+    if (!binding.assigned()) throw new Refusal("PROVIDER_ASSIGNMENT_REQUIRED");
     var bank =
         InstitutionCatalog.find(new InstitutionCatalog.InstitutionId(endpoint.bank())).orElse(null);
     if (bank == null

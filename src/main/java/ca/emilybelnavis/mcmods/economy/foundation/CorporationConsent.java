@@ -25,6 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.function.BooleanSupplier;
@@ -60,7 +61,8 @@ public final class CorporationConsent {
       long deadline,
       boolean submitted) {
     boolean live() {
-      return player.connection == connection
+      return (submitted || providerCurrent.getAsBoolean())
+          && player.connection == connection
           && player.server.getPlayerList().getPlayer(player.getUUID()) == player
           && Economy.serverServices(player.server) == services
           && services.state() == ServerServices.State.READY;
@@ -80,7 +82,7 @@ public final class CorporationConsent {
     }
   }
 
-  public static boolean offer(
+  static boolean offer(
       ServerPlayer founder,
       ServerServices services,
       UUID operation,
@@ -107,16 +109,7 @@ public final class CorporationConsent {
             System.nanoTime() + REVIEW_LIFETIME,
             false);
     reviews.put(review.token(), review);
-    var company = company(command);
-    if (company == null) announce(review);
-    else
-      new CorporationService(founder)
-          .profile(company)
-          .thenAccept(
-              profile -> {
-                if (reviews(founder.server).get(review.token()) == review && profile.isPresent())
-                  announce(review);
-              });
+    announce(review);
     return true;
   }
 
@@ -461,28 +454,31 @@ public final class CorporationConsent {
         .readAccounts(
             auth,
             false,
-            reads ->
-                Corporations.find(reads, new PlayerId(player.getUUID()), company)
-                    .map(
-                        found -> {
-                          var accounts = new ArrayList<String>();
-                          if (review.command() instanceof IntegrationBindings.Approve approval) {
-                            CorporateAccounts.list(reads, auth.target().world(), company).stream()
-                                .filter(account -> approval.accounts().contains(account.id()))
-                                .forEach(
-                                    account ->
-                                        accounts.add(account.currency().code() + " account"));
-                            if (accounts.size() != approval.accounts().size())
-                              throw new IllegalStateException("Account changed");
-                          }
-                          return new ConsentView(found.name(), accounts);
-                        }))
+            reads -> {
+              var command = review.command();
+              if (!(command instanceof IntegrationBindings.Revoke)
+                  && IntegrationBindings.reviewExisting(reads, auth.target(), command)
+                      .filter(command::equals)
+                      .isEmpty()) return Optional.<ConsentView>empty();
+              return Corporations.find(reads, (PlayerId) auth.actor(), company)
+                  .map(
+                      found -> {
+                        var accounts = new ArrayList<String>();
+                        if (command instanceof IntegrationBindings.Approve approval) {
+                          CorporateAccounts.list(reads, auth.target().world(), company).stream()
+                              .filter(account -> approval.accounts().contains(account.id()))
+                              .forEach(
+                                  account -> accounts.add(account.currency().code() + " account"));
+                        }
+                        return new ConsentView(found.name(), accounts);
+                      });
+            })
         .whenCompleteAsync(
             (view, error) -> {
               if (!officeLive(player, menu) || menu.revision() != revision) return;
-              if (error != null
-                  || view.isEmpty()
-                  || reviews(player.server).get(review.token()) != review) {
+              var current = reviews(player.server);
+              if (error != null || view.isEmpty() || current.get(review.token()) != review) {
+                if (error == null && view.isEmpty()) current.remove(review.token(), review);
                 display(
                     menu,
                     null,

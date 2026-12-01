@@ -455,6 +455,10 @@ public final class Corporations {
   }
 
   public static void validateFact(String payload) {
+    decodeFact(payload);
+  }
+
+  public static Company decodeFact(String payload) {
     var p = payload.split("\\|", -1);
     if (p.length != 6) throw new IllegalArgumentException("Corporate fact fields");
     var action = Action.valueOf(p[0]);
@@ -477,6 +481,7 @@ public final class Corporations {
         || expected != company.state
         || !fact(company, action).payload().equals(payload))
       throw new IllegalArgumentException("Invalid corporation lifecycle fact");
+    return company;
   }
 
   private static Journal.Result result(Company c) {

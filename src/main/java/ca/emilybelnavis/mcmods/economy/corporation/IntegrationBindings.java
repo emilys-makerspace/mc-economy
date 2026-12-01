@@ -204,6 +204,35 @@ public final class IntegrationBindings {
             });
   }
 
+  /** Prepare the exact founder proposal before reserving a review slot. Recheck it at commit. */
+  public static Optional<Command> reviewExisting(
+      JournalEngine.ReadView reads, PartyRef owner, Command proposal) {
+    if (!(owner.owner() instanceof PartyRef.Player founder)) return Optional.empty();
+    var existing = binding(reads, proposal.key()).orElse(null);
+    if (proposal instanceof Bind bind) {
+      return bind(reads, founder.id(), bind, existing) instanceof JournalEngine.Commit
+          ? Optional.of(bind)
+          : Optional.empty();
+    }
+    if (!(proposal instanceof Approve approve)) return Optional.empty();
+    var prior = mandate(reads, approve.key());
+    // Zero starts a fresh grant. Freeze the inactive revision in the founder's actual review.
+    if (approve.mandateRevision() == 0 && prior.isPresent() && !prior.get().active()) {
+      approve =
+          new Approve(
+              approve.key(),
+              approve.company(),
+              approve.companyRevision(),
+              prior.get().revision(),
+              approve.capabilities(),
+              approve.accounts());
+    }
+    return approve(reads, owner, founder.id(), approve, existing, prior)
+            instanceof JournalEngine.Commit
+        ? Optional.of(approve)
+        : Optional.empty();
+  }
+
   public static boolean permits(
       JournalEngine.ReadView reads,
       Key key,
@@ -243,7 +272,8 @@ public final class IntegrationBindings {
         case Create create ->
             create(intent, reads, owner, founder.id(), create, existing, financialTime);
         case Bind bind -> bind(reads, founder.id(), bind, existing);
-        case Approve approve -> approve(reads, owner, founder.id(), approve, existing);
+        case Approve approve ->
+            approve(reads, owner, founder.id(), approve, existing, mandate(reads, approve.key()));
         case Revoke revoke -> revoke(reads, founder.id(), revoke, existing);
       };
     } catch (ArithmeticException overflow) {
@@ -303,12 +333,13 @@ public final class IntegrationBindings {
       PartyRef owner,
       PlayerId actor,
       Approve command,
-      StoredBinding existing) {
+      StoredBinding existing,
+      Optional<Mandate> previous) {
     var company = boundCompany(reads, actor, command.company(), existing).orElse(null);
     if (company == null || company.state() != Corporations.State.ACTIVE)
       return reject("INTEGRATION_BINDING_UNAVAILABLE");
     if (company.revision() != command.companyRevision()) return reject("CORPORATION_STALE");
-    long prior = mandate(reads, command.key()).map(Mandate::revision).orElse(0L);
+    long prior = previous.map(Mandate::revision).orElse(0L);
     if (prior != command.mandateRevision()) return reject("INTEGRATION_MANDATE_STALE");
     for (AccountId account : command.accounts()) {
       if (CorporateAccounts.find(reads, owner.world(), company.id(), account)

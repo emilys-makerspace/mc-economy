@@ -497,7 +497,7 @@ class SqliteStorageTest {
                 System.getProperty("economy.test.classpath"),
                 StorageProcessProbe.class.getName(),
                 world.toString())
-            .redirectErrorStream(true)
+            .redirectError(ProcessBuilder.Redirect.INHERIT)
             .start();
     try {
       var line =

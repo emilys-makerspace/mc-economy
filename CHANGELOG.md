@@ -4,6 +4,11 @@ Completed features, gameplay changes and notable fixes, grouped by date and phas
 
 ## 2026-12-01
 
+- Database upgrades check for interrupted SQLite writes before reading opening balances. If an earlier release left an installation pending, the recovery message identifies the schema needed to resume it.
+- Migrated personal accounts can fund companies and receive corporate payments after assignment to a bank. The economic simulation records corporate credit draws and repayments using the principal amount.
+- Founders can copy a company’s integration ID from `/economy corp list`. Requests for the wrong founder leave the approval slot available, and founders can grant fresh access after revoking a mod’s permissions.
+- Company receipts retain the name at the time of the transaction. A blocked dissolution tells the founder to close the company’s accounts and settle its obligations.
+
 - Looking up offline players for corporate payments or manager appointments no longer pauses server ticks.
 - Eligible secondary accounts can be closed even when they use the world currency.
 - Winding-down companies can repay and close existing credit facilities. New credit applications and advances are hidden.

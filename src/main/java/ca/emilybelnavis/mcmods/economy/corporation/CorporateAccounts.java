@@ -213,7 +213,6 @@ public final class CorporateAccounts {
     if (source.revision() != command.accountRevision()) return reject("ACCOUNT_STALE");
     var binding = BankProviders.find(reads, source.id()).orElse(null);
     if (binding == null
-        || binding.legacy()
         || binding.revision() != command.providerRevision()
         || !binding.bankKey().equals(command.bank().key())) return reject("PROVIDER_STALE");
     if (bank.baseCurrency() != source.currency()) return reject("BANK_NATIVE_CURRENCY");

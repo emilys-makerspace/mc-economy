@@ -498,7 +498,7 @@ public final class CorporateBanking {
               || identity.status() != AccountIdentity.Status.OPEN
               || identity.revision() != endpoint.accountRevision()
               || binding == null
-              || binding.legacy()
+              || !binding.assigned()
               || !binding.bankKey().equals(endpoint.bank())
               || binding.revision() != endpoint.providerRevision())
             return reject("CORPORATION_ACCOUNT_STALE");

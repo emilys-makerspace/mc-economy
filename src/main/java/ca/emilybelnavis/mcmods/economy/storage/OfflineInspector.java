@@ -322,6 +322,7 @@ final class OfflineInspector {
         wal = db.resolveSibling("economy.sqlite-wal");
     StorageFiles.rejectLinks(db);
     StorageFiles.rejectLinks(wal);
+    requireRecoveredRollbackJournal(db.getParent());
     SqliteStorage.verifyDriver();
     if (!Files.exists(wal) || Files.size(wal) == 0)
       return new Inspection(
@@ -340,6 +341,21 @@ final class OfflineInspector {
     } catch (SQLException | IOException | RuntimeException e) {
       removeScratch(scratch);
       throw e;
+    }
+  }
+
+  static void requireRecoveredRollbackJournal(Path directory) throws IOException {
+    Path journal = directory.resolve("economy.sqlite-journal");
+    StorageFiles.rejectLinks(journal);
+    if (Files.notExists(journal, LinkOption.NOFOLLOW_LINKS)) return;
+    if (!Files.isRegularFile(journal, LinkOption.NOFOLLOW_LINKS))
+      throw new IOException("Expected a regular SQLite rollback journal.");
+    // SQLite leaves either an empty file or a zeroed header after a clean TRUNCATE/PERSIST commit.
+    try (var input = Files.newInputStream(journal)) {
+      if (input.read() > 0)
+        throw new IOException(
+            "SQLite rollback journal needs recovery. Keep the database and journal together. "
+                + "Recover a complete copy with the source release, close it cleanly, then review again.");
     }
   }
 

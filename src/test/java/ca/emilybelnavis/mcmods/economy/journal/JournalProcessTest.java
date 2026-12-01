@@ -30,7 +30,7 @@ class JournalProcessTest {
                   world.toString(),
                   boundary,
                   request.operationId().value().toString())
-              .redirectErrorStream(true)
+              .redirectError(ProcessBuilder.Redirect.INHERIT)
               .start();
       try {
         String line =

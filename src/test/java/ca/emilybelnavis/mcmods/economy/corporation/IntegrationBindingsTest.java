@@ -55,6 +55,10 @@ class IntegrationBindingsTest {
               primary, new Corporations.Register("Another Studio", registration.fee()));
       assertEquals("INTEGRATION_BINDING_CONFLICT", binding(store, changed).result().code());
 
+      var proposal = new IntegrationBindings.Bind(other, company, 1);
+      assertEquals(Optional.of(proposal), review(store, founder, proposal));
+      assertTrue(review(store, new PlayerId(UUID.randomUUID()), proposal).isEmpty());
+      assertTrue(review(store, founder, new IntegrationBindings.Bind(other, company, 2)).isEmpty());
       fundCorporate(store, company);
       var capability = Capability.PAYMENTS;
       assertEquals(
@@ -143,9 +147,25 @@ class IntegrationBindingsTest {
           pay(reopened, access, payIntent(access, payment), payment).result().code());
       assertEquals(900, balance(reopened, corporate));
       assertEquals(49_100, balance(reopened, funding));
+
+      var freshGrant =
+          new IntegrationBindings.Approve(
+              primary, company, 1, 0, Set.of(Capability.FIND), Set.of());
+      var renewal =
+          (IntegrationBindings.Approve) review(reopened, founder, freshGrant).orElseThrow();
+      assertEquals(2, renewal.mandateRevision());
+      assertEquals("INTEGRATION_APPROVED", binding(reopened, renewal).result().code());
+      assertTrue(review(reopened, founder, freshGrant).isEmpty());
+      assertEquals("INTEGRATION_MANDATE_STALE", binding(reopened, renewal).result().code());
     } finally {
       reopened.close();
     }
+  }
+
+  private static Optional<IntegrationBindings.Command> review(
+      SqliteStorage store, PlayerId founder, IntegrationBindings.Command proposal) {
+    var owner = new PartyRef(store.snapshot().worldId(), new PartyRef.Player(founder));
+    return store.transaction(tx -> IntegrationBindings.reviewExisting(tx::query, owner, proposal));
   }
 
   private void seed(SqliteStorage store, WorldId world) {

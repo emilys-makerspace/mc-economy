@@ -466,11 +466,27 @@ public final class CorporationProviders implements CorporationIntegration {
             server);
   }
 
+  private CompletionStage<Result<Receipt>> offerExisting(
+      ServerPlayer founder, UUID operation, IntegrationBindings.Command proposal) {
+    if (!connected(founder)) return immediate(fail(Status.UNAVAILABLE, "FOUNDER_UNAVAILABLE"));
+    var owner = new PartyRef(world, new PartyRef.Player(new PlayerId(founder.getUUID())));
+    return this.<IntegrationBindings.Command>read(
+            reads ->
+                IntegrationBindings.reviewExisting(reads, owner, proposal)
+                    .map(CorporationProviders::ok)
+                    .orElseGet(() -> fail(Status.UNAVAILABLE, "CONSENT_UNAVAILABLE")))
+        .thenApply(
+            reviewed ->
+                reviewed.value().isPresent()
+                    ? offer(founder, operation, reviewed.value().get())
+                    : fail(reviewed.status(), reviewed.code()));
+  }
+
   @Override
   public CompletionStage<Result<Receipt>> requestBinding(
       ServerPlayer founder, UUID operation, String external, UUID company, long revision) {
-    return immediate(
-        offer(founder, operation, new IntegrationBindings.Bind(key(external), company, revision)));
+    return offerExisting(
+        founder, operation, new IntegrationBindings.Bind(key(external), company, revision));
   }
 
   @Override
@@ -479,16 +495,15 @@ public final class CorporationProviders implements CorporationIntegration {
     if (!declarations.containsAll(requested.capabilities()))
       return immediate(fail(Status.DENIED, "UNDECLARED_CAPABILITY"));
     var accounts = requested.accounts().stream().map(AccountId::new).collect(Collectors.toSet());
-    return immediate(
-        offer(
-            founder,
-            operation,
-            new IntegrationBindings.Approve(
-                key(external),
-                requested.company(),
-                requested.companyRevision(),
-                requested.revision(),
-                requested.capabilities(),
-                accounts)));
+    return offerExisting(
+        founder,
+        operation,
+        new IntegrationBindings.Approve(
+            key(external),
+            requested.company(),
+            requested.companyRevision(),
+            requested.revision(),
+            requested.capabilities(),
+            accounts));
   }
 }

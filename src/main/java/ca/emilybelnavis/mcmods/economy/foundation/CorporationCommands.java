@@ -325,7 +325,20 @@ public final class CorporationCommands {
         founder.companies(after, PAGE + 1),
         rows -> {
           if (rows.isEmpty()) say("No companies on this page.");
-          rows.stream().limit(PAGE).forEach(row -> say(company(row)));
+          for (var row : rows.stream().limit(PAGE).toList()) {
+            String id = row.id().toString();
+            player.sendSystemMessage(
+                Component.literal(company(row) + " · Integration ID ")
+                    .append(
+                        Component.literal(id)
+                            .withStyle(
+                                style ->
+                                    style
+                                        .withUnderlined(true)
+                                        .withClickEvent(
+                                            new ClickEvent(
+                                                ClickEvent.Action.COPY_TO_CLIPBOARD, id)))));
+          }
           if (rows.size() > PAGE) say("Next page: " + PREFIX + "list " + rows.get(PAGE - 1).id());
         });
   }

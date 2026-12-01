@@ -103,39 +103,42 @@ public final class CorporationService {
                 grant,
                 false,
                 reads ->
-                    Optional.of(
-                        reads
-                            .query(
-                                "SELECT status,result_code,result_payload FROM operation_outcomes"
-                                    + " WHERE world_id=? AND operation_id=? AND actor=? AND"
-                                    + " service=? AND operation_type IN (?,?)",
-                                List.of(
-                                    owner.world().value().toString(),
-                                    operation.toString(),
-                                    Journal.actorKey(grant.actor()),
-                                    Corporations.KIND.service(),
-                                    Corporations.KIND.operationType(),
-                                    Managers.KIND.operationType()),
-                                1)
-                            .stream()
-                            .findFirst()
-                            .map(row -> receipt(reads, (PlayerId) grant.actor(), row))))
+                    Optional.of(receipt(reads, owner.world(), (PlayerId) grant.actor(), operation)))
             .thenApply(Optional::orElseThrow));
   }
 
-  private static Receipt receipt(
-      JournalEngine.ReadView reads, PlayerId actor, Map<String, String> row) {
-    String code = row.get("result_code"), details = row.get("result_payload");
-    if (Set.of("CORPORATION_ACTIVE", "CORPORATION_WINDING_DOWN", "CORPORATION_DISSOLVED")
-        .contains(code)) {
-      var fields = details.split("\\|", -1);
-      if (fields.length == 2)
-        details =
-            Corporations.find(reads, actor, UUID.fromString(fields[0]))
-                .map(company -> company.identifier() + " (revision " + fields[1] + ")")
-                .orElse("Company unavailable");
-    } else if (code.equals("MEMBERSHIP_UPDATED")) details = "Membership revision " + details;
-    return new Receipt(row.get("status"), code, details);
+  public static Optional<Receipt> receipt(
+      JournalEngine.ReadView reads, WorldId world, PlayerId founder, UUID operation) {
+    return reads
+        .query(
+            """
+            SELECT o.status,o.result_code,o.result_payload,r.payload AS lifecycle
+            FROM operation_outcomes o
+            LEFT JOIN journal_records r ON r.sequence=o.sequence AND r.record_type=? AND r.record_version=1
+            WHERE o.world_id=? AND o.operation_id=? AND o.actor=? AND o.service=? AND o.operation_type IN (?,?)
+            """,
+            List.of(
+                Corporations.FACT,
+                world.value().toString(),
+                operation.toString(),
+                Journal.actorKey(founder),
+                Corporations.KIND.service(),
+                Corporations.KIND.operationType(),
+                Managers.KIND.operationType()),
+            1)
+        .stream()
+        .findFirst()
+        .map(
+            row -> {
+              String code = row.get("result_code"), details = row.get("result_payload");
+              if (row.get("lifecycle") != null) {
+                var company = Corporations.decodeFact(row.get("lifecycle"));
+                details = company.name() + " (revision " + company.revision() + ")";
+              } else if (code.equals("MEMBERSHIP_UPDATED")) {
+                details = "Membership revision " + details;
+              }
+              return new Receipt(row.get("status"), code, details);
+            });
   }
 
   public CompletionStage<Optional<Corporations.Fee>> quoteRegistration(AccountId account) {

@@ -130,6 +130,13 @@ class CorporationsTest {
     try {
       reopened.initialize(path.toRealPath());
       assertEquals(Journal.Status.COMMITTED, submit(reopened, registration, operation).status());
+      var receipt =
+          reopened.transaction(
+              tx ->
+                  ca.emilybelnavis.mcmods.economy.foundation.CorporationService.receipt(
+                          tx::query, reopened.snapshot().worldId(), founder, operation.value())
+                      .orElseThrow());
+      assertEquals("Aster Works (revision 1)", receipt.details());
       assertEquals(
           0L,
           reopened
