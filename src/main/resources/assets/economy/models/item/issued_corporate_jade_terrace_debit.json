@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "economy:item/banking/corporate_jade_terrace_debit"
-  }
+  "parent": "economy:item/banking/jade_terrace_debit"
 }

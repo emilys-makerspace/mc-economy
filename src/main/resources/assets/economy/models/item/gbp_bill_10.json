@@ -1,7 +1,7 @@
 {
   "parent": "neoforge:item/default",
   "textures": {
-    "layer0": "economy:item/gbp_bill_10"
+    "layer0": "economy:item/cash/gbp/gbp_bill_10"
   },
   "loader": "neoforge:item_layers",
   "render_types": {

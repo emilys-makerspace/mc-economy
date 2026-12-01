@@ -66,6 +66,8 @@ public final class CorporateCreditMenu {
                   offers.add(
                       new Offer(
                           CorporateCredit.Action.CLOSE, facility.network(), facility.revision()));
+              } else if (bank.networks().isEmpty()) {
+                details.add(UiText.t("ui.finance.creditmenus.no_offers"));
               } else {
                 var capital =
                     CorporateCapital.profile(reads, company.id()).orElseThrow().required();

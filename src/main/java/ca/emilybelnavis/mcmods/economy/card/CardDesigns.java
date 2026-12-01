@@ -43,19 +43,6 @@ public final class CardDesigns {
     return all();
   }
 
-  /** Save compatibility only: these names no longer register separate items. */
-  public static Map<String, String> legacyAliases() {
-    var aliases = new LinkedHashMap<String, String>();
-    for (var bank : InstitutionCatalog.banks())
-      for (int tier = 1; tier <= 2; tier++) {
-        if (tier == 1 ? bank.tier1() : bank.tier2()) {
-          String current = id(bank.id(), tier);
-          aliases.put(current + "_t" + tier, current);
-        }
-      }
-    return Map.copyOf(aliases);
-  }
-
   public static Optional<Design> byId(String id) {
     return all().stream().filter(design -> design.id().equals(id)).findFirst();
   }

@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "economy:item/cny_bill_20"
+    "layer0": "economy:item/cash/cny/cny_bill_20"
   },
   "overrides": [
     {

@@ -47,8 +47,10 @@ HKD_BANK_NOTES = tuple(value for value in sorted(PALETTES['hkd']) if value != 10
 
 
 def save_item(key, sprite):
-    sprite.save(ASSETS / 'textures/item' / (key + '.png'))
-    model = {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'economy:item/' + key}}
+    currency = key.split('_', 1)[0]
+    texture = f'item/cash/{currency}/{key}'
+    sprite.save(ASSETS / 'textures' / (texture + '.png'))
+    model = {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'economy:' + texture}}
     if any(0 < pixel[3] < 255 for pixel in sprite.p):
         model.update(parent='neoforge:item/default', loader='neoforge:item_layers',
                      render_types={'minecraft:translucent': [0]})

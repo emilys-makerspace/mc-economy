@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "economy:item/nzd_coin_20"
+    "layer0": "economy:item/cash/nzd/nzd_coin_20"
   }
 }

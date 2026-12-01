@@ -4,6 +4,12 @@ Completed features, gameplay changes and notable fixes, grouped by date and phas
 
 ## 2026-11-30
 
+- ATMs and kiosks now match their bank’s debit card colours, emblem and lettering across cabinet signs and banking menus.
+
+- All 23 banks now have full-width 256×256 card textures. Debit cards carry an issuer emblem, and credit cards feature illustrated network designs. Personal and corporate cards share the artwork for each product.
+
+- Bank kiosks now offer revised credit card networks for personal and corporate applications.
+
 - U.S. dollars feature seven portrait notes and five redesigned coins from the nickel through the dollar. Penny artwork has been removed.
 
 - New Zealand dollars feature five Series 7-inspired polymer notes with native bird windows and five 128×128 circulating coin designs.

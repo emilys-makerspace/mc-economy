@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "economy:item/banking/corporate_orchard_direct_credit_orbit"
-  }
+  "parent": "economy:item/banking/orchard_direct_credit_orbit"
 }

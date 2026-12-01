@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "economy:item/banking/greenhaven/greenhaven_credit_orbit"
+  }
+}

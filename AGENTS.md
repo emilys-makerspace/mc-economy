@@ -5,6 +5,7 @@
 - For an ordinary runnable package delivery, run `./gradlew build -x test`, `./gradlew help --task runClient`, and `./gradlew runClient --dry-run` once, plus at most one focused test invocation where useful. Run the full suite only for a concrete need that focused checks cannot address, or an explicit user request; completing a sub-task, phase or release does not automatically require it. See [.codex/VERIFICATION.md](.codex/VERIFICATION.md).
 - Keep code readable and assets original or appropriately licensed. Provide an API for separate integration mods; add specific integrations only on request.
 - Keep README user-facing. Preserve the root changelog; update it for usable releases and user-facing release changes, not routine internal tasks.
+- During private alpha, use the current issued-card catalog. The first public release establishes the compatibility baseline for issued cards.
 - The one-time reset is complete. Preserve existing code, worlds and backups.
 
 ## Context and execution

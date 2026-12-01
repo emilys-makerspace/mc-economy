@@ -162,6 +162,14 @@ public final class CreditMenus {
               state.context = snapshot.context();
               var bank =
                   InstitutionCatalog.require(state.branch.terminal().binding().institution());
+              if (bank.networks().isEmpty()) {
+                audience.reply(
+                    "finance_credit",
+                    List.of(bank.name(), UiText.t("ui.finance.creditmenus.no_offers")),
+                    "",
+                    List.of());
+                return;
+              }
               if (!bank.tier1()
                   && (!state.context.tier().available() || !state.context.tier().eligible())) {
                 audience.reply(

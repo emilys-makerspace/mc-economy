@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "economy:item/banking/corporate_mesa_trail_debit"
-  }
+  "parent": "economy:item/banking/mesa_trail_debit"
 }

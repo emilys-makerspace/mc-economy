@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "economy:item/banking/harbor_meridian_credit_wayline"
+    "layer0": "economy:item/banking/harbor_meridian/harbor_meridian_credit_wayline"
   }
 }

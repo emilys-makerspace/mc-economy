@@ -1,5 +1,7 @@
 # Currency artwork
 
+Cash sprites are grouped by lowercase currency code under `textures/item/cash/<currency>/`. Each item model references its corresponding sprite in that folder.
+
 Every bill uses a 256×256 RGBA texture. Every illustrated coin uses a 128×128 texture.
 
 Run `python3 tools/currency-art/generate.py --currency cad` to rebuild the [Canadian notes and coins](canadian.png) and their item models. The four-portrait horizontal $10 shares its registered item and face value with the Macdonald horizontal $10. Its alternate model uses the same translucent polymer rendering as the other Canadian notes.

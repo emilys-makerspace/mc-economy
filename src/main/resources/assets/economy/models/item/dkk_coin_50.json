@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "economy:item/dkk_coin_50"
+    "layer0": "economy:item/cash/dkk/dkk_coin_50"
   }
 }

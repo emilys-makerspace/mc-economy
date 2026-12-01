@@ -15,8 +15,9 @@ ASSETS = ROOT / 'src/main/resources/assets/economy'
 SOURCE = ROOT / 'tools/banking-assets/sources/hardware/wide-kiosk'
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / 'tools/banking-assets'))
-from art import BANKS, Canvas, INK, PAPER, contrast, lettering_width, mark, shade
-from hardware import enamel
+from art import BANKS, Canvas, INK, PAPER, contrast, lettering_width, shade
+from hardware import enamel, signature_plate
+from terminal_brand import palette
 
 FACINGS = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 # Match existing world geometry: NORTH cell1 is WEST of its anchor. The model's
@@ -103,26 +104,16 @@ def output(path, value):
 
 
 def header(bank=None):
-    background = bank['primary'] if bank else '#263B50'
-    accent = bank['accent'] if bank else '#77C9B1'
+    if bank:
+        return signature_plate(bank, 'wide')
+    background, accent = '#263B50', '#77C9B1'
     c = enamel(128, 32, background)
     c.rect(0, 0, 128, 1, accent)
     c.rect(0, 31, 128, 32, shade(background, -30))
     fg = contrast(background)
-    if bank:
-        # Stack the currency below the crest to give long names a full-width column.
-        c.blit(mark(bank['key'], accent), 5, 1, 18, 18)
-        c.rect(2, 20, 26, 30, accent)
-        currency = bank['currency']
-        c.lettering(currency, (28 - lettering_width(currency)) // 2, 21, contrast(accent))
-        lines = bank['label']
-        top = 1 if len(lines) > 1 else 9
-        for i, line in enumerate(lines):
-            c.lettering(line, 30, top + i * 16, fg, scale=2)
-    else:
-        c.lettering('ECONOMY', 4, 2, fg, scale=2)
-        c.lettering('KIOSK', 4, 17, fg, scale=2)
-        c.lettering('INFO', 94, 19, accent)
+    c.lettering('ECONOMY', 4, 2, fg, scale=2)
+    c.lettering('KIOSK', 4, 17, fg, scale=2)
+    c.lettering('INFO', 94, 19, accent)
     return c
 
 
@@ -274,8 +265,7 @@ def console_surfaces():
 
 def material_map(shared, bank=None):
     textures = {name: 'economy:block/banking/console/' + name for name in shared}
-    primary = bank['primary'] if bank else '#263B50'
-    accent = bank['accent'] if bank else '#77C9B1'
+    primary, accent = palette(bank) if bank else ('#263B50', '#77C9B1')
     stem = bank['key'] if bank else 'generic'
     shell = enamel(64, 64, primary)
     # Enamel seams, subtle vertical changes and screw heads finish every cabinet face.
@@ -320,7 +310,8 @@ def generate(textures_only=False):
         header_art = header(bank)
         header_art.save(ASSETS / ('textures/block/banking/' + bank['key'] + '_kiosk_wide_header.png'
                                   if bank else 'textures/block/terminal_wide_kiosk_header.png'))
-        header_art.svg(SOURCE / f'{stem}_header.svg')
+        if not bank:
+            header_art.svg(SOURCE / f'{stem}_header.svg')
         px, py = (appearance_index % 6) * 104 + 4, (appearance_index // 6) * 116 + 4
         textures, shell, trim = material_map(shared, bank)
         # Assemble a front elevation from the actual painted materials.

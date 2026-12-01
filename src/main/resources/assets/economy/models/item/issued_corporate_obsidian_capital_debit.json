@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "economy:item/banking/corporate_obsidian_capital_debit"
-  }
+  "parent": "economy:item/banking/obsidian_capital_debit"
 }

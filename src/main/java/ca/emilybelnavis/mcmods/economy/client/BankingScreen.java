@@ -3,6 +3,8 @@ package ca.emilybelnavis.mcmods.economy.client;
 import ca.emilybelnavis.mcmods.economy.api.EconomyCurrency;
 import ca.emilybelnavis.mcmods.economy.banking.*;
 import ca.emilybelnavis.mcmods.economy.banking.UiText;
+import ca.emilybelnavis.mcmods.economy.institution.InstitutionCatalog;
+import ca.emilybelnavis.mcmods.economy.terminal.WideTerminalBlock;
 import java.util.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -10,6 +12,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.bus.api.IEventBus;
@@ -1201,12 +1204,30 @@ public final class BankingScreen extends AbstractContainerScreen<BankingMenu> {
                 || !choices("account_select").isEmpty());
   }
 
+  private String physicalTerminalInstitution() {
+    var anchor = menu.anchor();
+    var level = menu.player().level();
+    if (!level.dimension().location().toString().equals(anchor.dimension())) return "";
+    var state = level.getBlockState(new BlockPos(anchor.x(), anchor.y(), anchor.z()));
+    if (!state.hasProperty(WideTerminalBlock.BANK)) return "";
+    int bank = state.getValue(WideTerminalBlock.BANK);
+    var banks = InstitutionCatalog.banks();
+    return bank > 0 && bank <= banks.size() ? banks.get(bank - 1).id().key() : "";
+  }
+
   @Override
   protected void containerTick() {
     super.containerTick();
-    if (menu.dashboard() != null && !menu.dashboard().institution().equals(institution)) {
-      institution = menu.dashboard().institution();
-      theme = BankingTheme.load(institution);
+    boolean terminalBranding =
+        switch (menu.access()) {
+          case ATM, ATM_ENROLLMENT, KIOSK -> true;
+          default -> false;
+        };
+    String bank = menu.dashboard() == null ? "" : menu.dashboard().institution();
+    if (terminalBranding && bank.isEmpty()) bank = physicalTerminalInstitution();
+    if ((terminalBranding || menu.dashboard() != null) && !bank.equals(institution)) {
+      institution = bank;
+      theme = BankingTheme.load(institution, terminalBranding);
     }
     if (revision != menu.revision() || wasBusy != menu.busy() || wasExpired != expiredReview()) {
       boolean revised = revision != menu.revision();
@@ -1282,14 +1303,18 @@ public final class BankingScreen extends AbstractContainerScreen<BankingMenu> {
 
   @Override
   protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-    int nameX = theme.logo() == null ? 13 : 36;
-    if (theme.logo() != null) g.blitSprite(theme.logo(), 12, 10, 20, 18);
-    g.pose().pushPose();
-    float nameScale = Math.min(.8f, 80f / Math.max(1, font.width(theme.name())));
-    g.pose().translate(nameX, 14, 0);
-    g.pose().scale(nameScale, nameScale, 1);
-    g.drawString(font, theme.name(), 0, 0, theme.headerText(), false);
-    g.pose().popPose();
+    if (theme.wordmark() != null) {
+      g.blitSprite(theme.wordmark(), 12, 12, 104, 13);
+    } else {
+      int nameX = theme.logo() == null ? 13 : 36;
+      if (theme.logo() != null) g.blitSprite(theme.logo(), 12, 10, 20, 18);
+      g.pose().pushPose();
+      float nameScale = Math.min(.8f, 80f / Math.max(1, font.width(theme.name())));
+      g.pose().translate(nameX, 14, 0);
+      g.pose().scale(nameScale, nameScale, 1);
+      g.drawString(font, theme.name(), 0, 0, theme.headerText(), false);
+      g.pose().popPose();
+    }
     String heading = terminalLabel(pageTitle());
     g.pose().pushPose();
     g.pose().translate(158, 14, 0);

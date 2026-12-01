@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "economy:item/hkd_bill_20"
+    "layer0": "economy:item/cash/hkd/hkd_bill_20"
   },
   "overrides": [
     {

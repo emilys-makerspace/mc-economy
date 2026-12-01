@@ -39,7 +39,9 @@
       "currency": "CAD",
       "tier": "TIER1",
       "networks": [
-        "WAYLINE"
+        "WAYLINE",
+        "ORBIT",
+        "KEYSTONE"
       ],
       "primary": "#7FCBB8",
       "accent": "#51324F",
@@ -55,7 +57,7 @@
       "tier": "TIER1",
       "networks": [
         "WAYLINE",
-        "EMBER"
+        "ORBIT"
       ],
       "primary": "#A34F39",
       "accent": "#F4E6CE",
@@ -70,8 +72,8 @@
       "currency": "USD",
       "tier": "HYBRID",
       "networks": [
-        "ORBIT",
-        "KEYSTONE"
+        "WAYLINE",
+        "ORBIT"
       ],
       "primary": "#3C386B",
       "accent": "#BC815B",
@@ -87,7 +89,7 @@
       "tier": "TIER1",
       "networks": [
         "WAYLINE",
-        "EMBER"
+        "ORBIT"
       ],
       "primary": "#D9BB84",
       "accent": "#266D71",
@@ -102,8 +104,8 @@
       "currency": "GBP",
       "tier": "HYBRID",
       "networks": [
-        "ORBIT",
-        "KEYSTONE"
+        "WAYLINE",
+        "ORBIT"
       ],
       "primary": "#68557F",
       "accent": "#CCD3DD",
@@ -118,7 +120,8 @@
       "currency": "GBP",
       "tier": "TIER1",
       "networks": [
-        "WAYLINE"
+        "WAYLINE",
+        "ORBIT"
       ],
       "primary": "#526B45",
       "accent": "#DE977F",
@@ -132,10 +135,7 @@
       "name": "Meridian Grove",
       "currency": "EUR",
       "tier": "HYBRID",
-      "networks": [
-        "ORBIT",
-        "KEYSTONE"
-      ],
+      "networks": [],
       "primary": "#244D91",
       "accent": "#D6A546",
       "label": [
@@ -149,7 +149,7 @@
       "currency": "EUR",
       "tier": "TIER1",
       "networks": [
-        "WAYLINE"
+        "ORBIT"
       ],
       "primary": "#303B45",
       "accent": "#BDCB6E",
@@ -180,7 +180,7 @@
       "tier": "HYBRID",
       "networks": [
         "WAYLINE",
-        "KEYSTONE"
+        "ORBIT"
       ],
       "primary": "#245864",
       "accent": "#D9BC68",
@@ -195,6 +195,7 @@
       "currency": "CNY",
       "tier": "TIER1",
       "networks": [
+        "WAYLINE",
         "ORBIT"
       ],
       "primary": "#50866F",
@@ -210,7 +211,7 @@
       "currency": "AUD",
       "tier": "TIER1",
       "networks": [
-        "WAYLINE"
+        "ORBIT"
       ],
       "primary": "#C69B48",
       "accent": "#243B59",
@@ -225,7 +226,7 @@
       "currency": "NZD",
       "tier": "TIER1",
       "networks": [
-        "ORBIT"
+        "WAYLINE"
       ],
       "primary": "#603D60",
       "accent": "#A0B9A0",
@@ -240,7 +241,8 @@
       "currency": "JPY",
       "tier": "TIER1",
       "networks": [
-        "WAYLINE"
+        "WAYLINE",
+        "ORBIT"
       ],
       "primary": "#845B42",
       "accent": "#EEE3C7",
@@ -271,6 +273,7 @@
       "currency": "CHF",
       "tier": "TIER1",
       "networks": [
+        "WAYLINE",
         "ORBIT"
       ],
       "primary": "#70384B",
@@ -285,8 +288,7 @@
       "currency": "USD",
       "tier": "TIER2_ONLY",
       "networks": [
-        "WAYLINE",
-        "KEYSTONE"
+        "WAYLINE"
       ],
       "primary": "#3C4149",
       "accent": "#BB876B",
@@ -301,8 +303,7 @@
       "currency": "EUR",
       "tier": "TIER2_ONLY",
       "networks": [
-        "ORBIT",
-        "KEYSTONE"
+        "ORBIT"
       ],
       "primary": "#302F39",
       "accent": "#DDD9CF",
@@ -333,8 +334,8 @@
       "currency": "JPY",
       "tier": "TIER2_ONLY",
       "networks": [
-        "ORBIT",
-        "KEYSTONE"
+        "WAYLINE",
+        "ORBIT"
       ],
       "primary": "#253748",
       "accent": "#B58B58",
@@ -349,8 +350,7 @@
       "currency": "AUD",
       "tier": "TIER2_ONLY",
       "networks": [
-        "WAYLINE",
-        "KEYSTONE"
+        "WAYLINE"
       ],
       "primary": "#195866",
       "accent": "#ECE5CE",

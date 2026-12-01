@@ -159,6 +159,17 @@ Open **Bank and credit** from an ATM, teller or authenticated card. At a branch 
 
 Apply for a new credit card or loan at a bank kiosk. The card limit or loan amount is in that bank’s currency, including for Ironbridge loans offered there. If a loan goes into an account in another currency, review the exchange rate and fee before accepting. Card replacement also requires the issuer’s branch. Moving away, breaking or rebranding the kiosk invalidates its authorization. Rates, minimums, dates, fees and payment consequences appear before confirmation. Net worth and tier explains the exact 100,000,000 threshold in current server currency. Fixed unsecured bank and subprime products are available according to underwriting. Variable-rate, collateral and trading services remain future work.
 
+### Credit cards available for new applications
+
+| Networks | Issuing banks |
+| --- | --- |
+| Wayline, Orbit, Keystone | Tidecrest Bank |
+| Wayline, Orbit | Crownstone Bank, Crosswind Bank, Lantern Union, Mesa Trail Bank, Asterbridge Bank, Greenhaven Bank, Harbor Meridian, Jade Terrace Bank, Cedar Parcel Bank, Lakeward Cantonal Bank, Newhaven Bank, Kintsugi Trust |
+| Wayline, Keystone | Alpine Vault |
+| Wayline | Atlas Reserve, Fernreach Bank, Mariner Crest |
+| Orbit | Orchard Direct, Slate Harbor Bank, Fjordlight Bank, Southern Arc Bank, Obsidian Capital Bank |
+| No new credit cards | Meridian Grove |
+
 Hold an active owned credit card when reviewing a register purchase to pay with that card. The confirmed charge and protected goods claim settle together. A cash advance at an ATM or teller credits the selected owned account first. Physical cash uses a separate Withdrawal review and confirmation. Interest begins on the advance immediately. Its base issuer fee is 3.00 CAD; using an ATM from another bank adds a base 2.50 CAD surcharge, with tellers and same-bank ATMs exempt from that surcharge. Fees convert at the captured published rate into the card currency and round to the nearest 0.25 major unit, or 25 JPY, with halfway values rounded up. Review shows the converted fees before confirmation. Financed fees enter the advance balance and count toward its 20% cap and available overall credit.
 
 Credit, loan and collection repayments can be reviewed remotely through authenticated banking. Select an owned funding account and review any explicit conversion and fee. Loan payoff uses a short-lived exact quote. Collection payment reviews explain acknowledgement, collection expiry and the original default report date. Use **Check payment** to resolve an uncertain original operation before starting another mutation.

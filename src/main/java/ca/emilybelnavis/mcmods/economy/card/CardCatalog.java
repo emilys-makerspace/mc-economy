@@ -27,15 +27,9 @@ public final class CardCatalog {
     }
     for (var design : CreditCardDesigns.all())
       register(design.id(), InstitutionCatalog.require(design.issuer()), design.network());
-    CardDesigns.legacyAliases().forEach(CardCatalog::alias);
-    CreditCardDesigns.legacyAliases().forEach(CardCatalog::alias);
   }
 
   private CardCatalog() {}
-
-  private static void alias(String oldId, String currentId) {
-    ITEMS.addAlias(ResourceLocation.parse(oldId), ResourceLocation.parse(currentId));
-  }
 
   public static String id(InstitutionCatalog.InstitutionId issuer, int tier) {
     return CardDesigns.id(issuer, tier);

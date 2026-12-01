@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "economy:item/banking/crosswind_credit_wayline"
+    "layer0": "economy:item/banking/crosswind/crosswind_credit_wayline"
   }
 }

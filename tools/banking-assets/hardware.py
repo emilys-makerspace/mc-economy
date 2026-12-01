@@ -4,8 +4,11 @@ Run through the asset package generator; no runtime registrations are created.
 """
 import copy
 import json
+from math import cos, sin, tau
 from pathlib import Path
 from art import ASSETS, BANKS, Canvas, INK, PAPER, color, contrast, lettering_width, mark, output, shade
+
+from terminal_brand import emblem, fit, inscription, palette, screen_lockup
 
 HERE = Path(__file__).resolve().parent
 KINDS = ('atm', 'teller', 'kiosk')
@@ -32,7 +35,64 @@ def enamel(width, height, base):
     return c
 
 
+def signature_plate(bank, kind):
+    # Design in physical proportions first. The square atlas sprite then maps
+    # through the model UVs onto the corresponding rectangular screen or sign.
+    height = {'atm': 137, 'kiosk': 282, 'wide': 39}[kind]
+    w = 256
+    primary, accent = palette(bank)
+    ink = contrast(primary)
+    c = enamel(w, height, primary)
+    name = inscription(bank['key'], ink)
+    device = emblem(bank, ink)
+    role = 'atm' if kind == 'atm' else 'kiosk'
+    currency = bank['currency'].lower()
+    if kind == 'wide':
+        # A single horizontal sign, with the native currency and service on
+        # their own field at the right of the issuer's full name.
+        c.rect(1, 1, w-1, 3, accent)
+        fit(c, device, 6, 7, 27, 26)
+        fit(c, name, 38, 5, 159, 29)
+        c.rect(202, 5, 204, height-5, accent)
+        fit(c, inscription(role, ink), 209, 5, 40, 12)
+        fit(c, inscription(currency, ink), 209, 22, 40, 10)
+    else:
+        # The debit medallion's interlaced engraving surrounds the crest.
+        # The name and service strip sit on quiet stock at normal reading distance.
+        tall = kind == 'kiosk'
+        cy, radius = (100, 63) if tall else (39, 28)
+        cut = shade(primary, -19)
+        for ring in range(8):
+            points = []
+            for i in range(241):
+                a = i * tau / 240
+                r = radius + ring * .8 + 2.8 * cos(a * 12 + ring * .38)
+                points.append((round(128 + r*cos(a)), round(cy + r*sin(a))))
+            for first, second in zip(points, points[1:]):
+                c.line(*first, *second, cut)
+        size = 79 if tall else 34
+        fit(c, device, 128-size//2, cy-size//2, size, size)
+        for start, end in ((12, 116-radius), (140+radius, w-12)):
+            c.rect(start, cy, end, cy+1, accent)
+        name_y, name_h = (178, 32) if tall else (76, 19)
+        fit(c, name, 10, name_y, w-20, name_h)
+        footer = 227 if tall else 105
+        c.rect(2, footer, w-2, height-2, shade(primary, -22))
+        c.rect(2, footer, w-2, footer+2, accent)
+        text_h = 20 if tall else 13
+        text_y = (footer + height - text_h) // 2
+        footer_ink = contrast(shade(primary, -22))
+        fit(c, inscription(role, footer_ink), 15, text_y, 98, text_h)
+        fit(c, inscription(currency, footer_ink), 144, text_y, 95, text_h)
+        c.rect(127, text_y+3, 129, height-9, accent)
+    texture = Canvas(w, w)
+    texture.blit(c, 0, 0, w, w)
+    return texture
+
+
 def surface(bank, kind):
+    if kind in ('atm', 'kiosk'):
+        return signature_plate(bank, kind)
     w = 64
     primary, accent = bank['primary'], bank['accent']
     fg = contrast(primary)
@@ -51,7 +111,7 @@ def surface(bank, kind):
     c.rect(3, 42, w - 3, 52, accent)
     c.rect(4, 42, w - 4, 43, shade(accent, 30))
     c.lettering(bank['currency'], (w - lettering_width(bank['currency'])) // 2, 44, contrast(accent))
-    caption = {'atm': 'ATM', 'teller': 'TELLER', 'kiosk': 'INFO'}[kind]
+    caption = 'TELLER'
     c.lettering(caption, (w - lettering_width(caption)) // 2, 55, fg)
     return c
 
@@ -179,21 +239,41 @@ def kiosk_cell(upper):
     return {'parent':'minecraft:block/block', 'elements':elements}
 
 
+def sign_proof():
+    """Project the atlas sprites back onto their three physical sign shapes."""
+    column_width, row_height = 540, 306
+    sheet = Canvas(2 * column_width, ((len(BANKS) + 1) // 2) * row_height, '#1c262d')
+    for i, bank in enumerate(BANKS):
+        x = 10 + (i % 2) * column_width
+        y = 10 + (i // 2) * row_height
+        sheet.blit(signature_plate(bank, 'atm'), x, y, 256, 137)
+        sheet.blit(signature_plate(bank, 'wide'), x, y + 145, 256, 39)
+        sheet.blit(signature_plate(bank, 'kiosk'), x + 264, y, 256, 282)
+        sheet.lettering('Menu', x, y + 212, PAPER)
+        sheet.blit(screen_lockup(bank, palette(bank)[0]), x, y + 226)
+    sheet.save(HERE / 'previews' / 'terminal-signs.png')
+
+
 def generate(textures_only=False):
     glass = generic_surfaces()
     records = []
-    preview = Canvas(23*76, 208, '#D8D4C9')
+    preview = Canvas(4*220, 6*100, '#D8D4C9')
     for index, bank in enumerate(BANKS):
         record = {'key':bank['key'], 'currency':bank['currency']}
         for ki, kind in enumerate(KINDS):
             stem = bank['key']+'_'+kind
             front = surface(bank,kind)
+            cabinet = bank
+            if kind != 'teller':
+                primary, accent = palette(bank)
+                cabinet = dict(bank, primary=primary, accent=accent)
             textures = {}
             for role in ('front','shell','trim','metal','dark','keypad','slot','vent'):
-                art = front if role=='front' else material(bank,role)
+                art = front if role=='front' else material(cabinet,role)
                 path = ASSETS/'textures/block/banking'/f'{stem}_{role}.png'
                 art.save(path)
-                hardware_svg(art, HERE/'sources/hardware'/f'{stem}_{role}.svg')
+                if role != 'front' or kind == 'teller':
+                    hardware_svg(art, HERE/'sources/hardware'/f'{stem}_{role}.svg')
                 textures[role] = 'economy:block/banking/'+stem+'_'+role
             if not textures_only:
                 # Existing screen/glass UV splits retain their exact original orientation.
@@ -233,28 +313,33 @@ def generate(textures_only=False):
                     'geometry_sources': list(SOURCES[kind]) if kind!='kiosk' else ['original slender information totem'],
                     'placement_notes': ('lower anchor and upper satellite; one wide, two high, one deep' if kind=='kiosk'
                         else 'existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics'),
-                    'label':bank['label'], 'display_currency':bank['currency']}
+                    'label':bank['label'] if kind == 'teller' else [bank['name'].upper()],
+                    'display_currency':bank['currency']}
             # Contact sheet conveys intended distinct silhouettes at small pixel scale.
-            x=index*76+6; y=ki*68+2
-            shell, trim = material(bank, 'shell'), material(bank, 'trim')
+            x = (index % 4)*220 + ki*68 + 6
+            y = (index // 4)*100 + 8
+            shell, trim = material(cabinet, 'shell'), material(cabinet, 'trim')
             if kind == 'kiosk':
                 preview.blit(shell, x + 21, y + 40, 14, 21)
-                preview.blit(material(bank, 'metal'), x + 13, y + 59, 30, 4)
-                preview.blit(front, x + 14, y, 28, 48)
+                preview.blit(material(cabinet, 'metal'), x + 13, y + 59, 30, 4)
+                preview.blit(front, x + 11, y, 38, 42)
             elif kind == 'atm':
                 preview.blit(shell, x + 2, y + 2, 56, 62)
-                preview.blit(front, x + 9, y + 5, 42, 42)
-                preview.blit(material(bank, 'keypad'), x + 9, y + 47, 18, 11)
-                preview.blit(material(bank, 'slot'), x + 29, y + 49, 22, 7)
+                preview.blit(front, x + 8, y + 11, 44, 24)
+                preview.blit(material(cabinet, 'keypad'), x + 9, y + 47, 18, 11)
+                preview.blit(material(cabinet, 'slot'), x + 29, y + 49, 22, 7)
             else:
-                preview.blit(material(bank, 'dark'), x, y + 40, 60, 24)
+                preview.blit(material(cabinet, 'dark'), x, y + 40, 60, 24)
                 preview.blit(trim, x, y + 37, 60, 4)
                 preview.blit(glass, x + 2, y + 1, 56, 23)
                 preview.blit(glass, x + 2, y + 24, 15, 13)
                 preview.blit(glass, x + 43, y + 24, 15, 13)
                 preview.blit(front, x + 38, y + 19, 17, 18)
+        fit(preview, inscription(bank['key'], INK),
+            (index % 4)*220 + 8, (index // 4)*100 + 78, 198, 12)
         records.append(record)
     preview.save(HERE/'previews/hardware-contact.png')
+    sign_proof()
     return {'banks':records}
 
 if __name__ == '__main__':

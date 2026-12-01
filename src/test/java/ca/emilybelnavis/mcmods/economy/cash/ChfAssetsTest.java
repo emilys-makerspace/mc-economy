@@ -45,8 +45,9 @@ class ChfAssetsTest {
               .getAsJsonObject();
       assertEquals("minecraft:item/generated", model.get("parent").getAsString());
       assertEquals(
-          "economy:item/" + id, model.getAsJsonObject("textures").get("layer0").getAsString());
-      Path image = ASSETS.resolve("textures/item/" + id + ".png");
+          "economy:item/cash/chf/" + id,
+          model.getAsJsonObject("textures").get("layer0").getAsString());
+      Path image = ASSETS.resolve("textures/item/cash/chf/" + id + ".png");
       var png = ImageIO.read(image.toFile());
       assertNotNull(png, id);
       int size = id.contains("_bill_") ? 256 : 128;

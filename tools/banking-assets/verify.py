@@ -8,18 +8,18 @@ manifest=json.loads((ASSETS/'banking/art_manifest.json').read_text())
 brands=json.loads((HERE/'brands.json').read_text())['banks']
 source=(ROOT/'src/main/java/ca/emilybelnavis/mcmods/economy/institution/InstitutionCatalog.java').read_text()
 rows=re.findall(
-    r'\bbank\(\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)",\s*Tier\.(\w+),\s*([^)]+)\)',
+    r'\bbank\(\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)",\s*Tier\.(\w+)\s*(?:,\s*([^)]*))?\)',
     source,
 )
 assert len(rows)==23
 expected=set()
 for key,name,currency,tier,networks in rows:
     bank=next(b for b in brands if b['key']==key)
-    nets=re.findall(r'Network\.(\w+)',networks)
-    assert (bank['name'],bank['currency'],bank['tier'],bank['networks'])==(name,currency,tier,nets)
+    nets=re.findall(r'Network\.(\w+)',networks or '')
+    assert (bank['name'],bank['currency'],bank['tier'],set(bank['networks']))==(name,currency,tier,set(nets))
     expected.add(f'{key}_debit')
     expected.update(f'{key}_credit_{n.lower()}' for n in nets)
-assert expected=={c['key'] for c in manifest['cards']} and len(expected)==59
+assert expected=={c['key'] for c in manifest['cards']}
 assert len(manifest['networks'])==4 and len(manifest['issuers'])==23
 assert all(not c['registered'] and not c['financial_authority'] for c in manifest['cards'])
 lang=json.loads((ASSETS/'lang/en_us.json').read_text())
@@ -67,11 +67,30 @@ def model(ref):
             if value.startswith('economy:'):local(value,'textures','.png')
 
 for c in manifest['cards']:
-    model(c['model']);assert png(local(c['texture'],'textures','.png'))==(64,64)
+    model(c['model'])
+    base = json.loads(local(c['model'], 'models', '.json').read_text())
+    assert base['textures']['layer0'] == c['texture'], c['key']
+    assert png(local(c['texture'], 'textures', '.png')) == (256, 256)
+    for prefix in ('issued_', 'issued_corporate_'):
+        issued = local('economy:item/' + prefix + c['key'], 'models', '.json')
+        assert json.loads(issued.read_text()) == {'parent': c['model']}, issued
+banking_textures = ASSETS / 'textures/item/banking'
+assert set(banking_textures.rglob('*.png')) == {
+    banking_textures / c['institution'].split('/')[-1] / (c['key'] + '.png')
+    for c in manifest['cards']
+}
+for key in expected:
+    for prefix in ('issued_', 'issued_corporate_'):
+        model('economy:item/' + prefix + key)
 for entry in manifest['issuers']:
     assert png(local(entry['texture'],'textures','.png'))==(16,16)
+    assert png(local(entry['terminal_wordmark'], 'textures/gui/sprites', '.png')) == (256, 32)
 for bank in manifest['hardware']['banks']:
     assert bank['currency']==next(b['currency'] for b in brands if b['key']==bank['key'])
+    key = bank['key']
+    for suffix, role in [('atm_2', 'screen'), ('kiosk_1', 'front'), ('kiosk_wide_2', 'header')]:
+        data = json.loads(local(f'economy:block/banking/{key}_{suffix}', 'models', '.json').read_text())
+        assert png(local(data['textures'][role], 'textures', '.png')) == (256, 256)
     for kind in ['atm','teller','kiosk']:
         family=bank[kind];assert family['display_currency']==bank['currency']
         assert len(family['models'])==(2 if kind=='kiosk' else 4)
@@ -81,4 +100,4 @@ for bank in manifest['hardware']['banks']:
                 assert json.loads(local(ref,'models','.json').read_text())['elements']==json.loads((ASSETS/'models/block'/f'{original}.json').read_text())['elements']
 assert png(local(manifest['agent']['texture'],'textures','.png'))==(64,64)
 assert manifest==json.loads((HERE/'resource_inventory.json').read_text())
-print(f'PASS: 23 issuers, 4 networks, 59 approved cards, 69 hardware families, {len(seen)} model nodes')
+print(f'PASS: 23 issuers, 4 networks, {len(expected)} card designs, 69 hardware families, {len(seen)} model nodes')
