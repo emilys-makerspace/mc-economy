@@ -8,6 +8,8 @@ import ca.emilybelnavis.mcmods.economy.foundation.*;
 import ca.emilybelnavis.mcmods.economy.journal.*;
 import ca.emilybelnavis.mcmods.economy.terminal.*;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.function.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.*;
@@ -467,6 +469,7 @@ public final class BankingController {
       UUID issuedToken) {
     if (services(player) == null || services(player).state() != ServerServices.State.READY)
       return null;
+    recoverCommittedDeposits(player);
     var session = UUID.randomUUID();
     var holder = new BankingMenu[1];
     player.openMenu(
@@ -944,6 +947,7 @@ public final class BankingController {
           UiText.t("ui.bank.deposits_are_disabled_on_this_atm_its_owner_ca.706e0e");
       case "DEPOSIT_DENOMINATION" -> UiText.t("ui.bank.deposit.unaccepted_value");
       case "DEPOSIT_ATM_COIN" -> UiText.t("ui.bank.deposit.atm_coin");
+      case "DEPOSIT_UNISSUED_PENNY" -> UiText.t("ui.bank.deposit.unissued_penny");
       case "DEPOSIT_UNKNOWN_ITEM" -> UiText.t("ui.bank.deposit.unknown_item");
       case "DEPOSIT_ACCOUNT", "DEPOSIT_ACCOUNT_STALE" ->
           UiText.t("ui.bank.choose_an_open_account_then_review_again_creat.02a29e");
@@ -1087,7 +1091,9 @@ public final class BankingController {
                 if (outcome.status() == Journal.Status.COMMITTED
                     || outcome.status() == Journal.Status.DURABLY_REJECTED) {
                   var pendingNow = player.getPersistentData().getCompound(PENDING);
-                  if (pendingNow.hasUUID("operation")
+                  if (!(intent.kind().equals(Deposits.Action.COMMIT.kind())
+                          && outcome.status() == Journal.Status.COMMITTED)
+                      && pendingNow.hasUUID("operation")
                       && pendingNow.getUUID("operation").equals(intent.operationId().value()))
                     player.getPersistentData().remove(PENDING);
                   flow.retry = null;
@@ -1133,6 +1139,123 @@ public final class BankingController {
     }
   }
 
+  private static void reportResolved(
+      BankingMenu menu, Journal.Intent original, Journal.Outcome outcome) {
+    menu.result(outcome);
+    report(
+        menu,
+        "claims",
+        List.of(
+            UiText.t("ui.bank.original_operation.cf0953") + original.operationId().value(),
+            outcome.result().code(),
+            UiText.t("ui.bank.inspect_claims_for_retained_delivery_unknown_s.4d1909")),
+        UiText.t("ui.bank.original_outcome_resolved.ef834f"));
+  }
+
+  private static void resolveDepositMarker(ServerPlayer player, UUID operation, WorldId world) {
+    var tag = player.getPersistentData().getCompound(PENDING);
+    if (!tag.hasUUID("operation")
+        || !tag.getUUID("operation").equals(operation)
+        || !tag.hasUUID("actor")
+        || !tag.getUUID("actor").equals(player.getUUID())
+        || !tag.hasUUID("world")
+        || !tag.getUUID("world").equals(world.value()))
+      throw new IllegalStateException("DEPOSIT_COMMIT_IDENTITY");
+    player.getPersistentData().remove(PENDING);
+    try {
+      BankingSaves.player(player, world, operation);
+    } catch (RuntimeException failure) {
+      player.getPersistentData().put(PENDING, tag);
+      throw failure;
+    }
+  }
+
+  private static boolean liveDepositSession(ServerPlayer player, WorldId world) {
+    return player.server.isSameThread()
+        && player.server.getPlayerList().getPlayer(player.getUUID()) == player
+        && services(player) != null
+        && services(player).state() == ServerServices.State.READY
+        && services(player).worldId().equals(world);
+  }
+
+  private static CompletionStage<Boolean> reconcileDeposit(
+      ServerPlayer player, WorldId world, UUID id, Deposits.Reservation reservation) {
+    if (!liveDepositSession(player, world)
+        || !id.equals(reservation.id())
+        || !actor(player).equals(reservation.owner())
+        || reservation.state() != Deposits.State.COMMITTED
+        || reservation.preview().slots().stream().anyMatch(s -> !s.claim().world().equals(world)))
+      throw new IllegalStateException("DEPOSIT_COMMIT_IDENTITY");
+    CompletionStage<List<DepositReturns.Return>> pending =
+        reservation.preview().returned().isEmpty()
+            ? CompletableFuture.completedFuture(List.of())
+            : services(player).ledger().depositReturns(actor(player), id);
+    return pending.thenApply(
+        returns -> {
+          if (!liveDepositSession(player, world))
+            throw new IllegalStateException("PLAYER_SESSION_ENDED");
+          for (var row : returns) {
+            if (!id.equals(row.deposit())
+                || !world.equals(row.world())
+                || !reservation.owner().equals(row.owner())
+                || reservation.preview().returned().stream()
+                    .noneMatch(
+                        slot ->
+                            slot.index() == row.slot()
+                                && slot.claim().lot().equals(row.lot())
+                                && slot.claim().item().equals(row.item())
+                                && slot.claim().count() == row.count()
+                                && slot.components().equals(row.components())))
+              throw new IllegalStateException("DEPOSIT_RETURN_IDENTITY");
+          }
+          return DepositInventory.reconcileCommitted(
+              player, id, reservation.preview().payable(), returns);
+        });
+  }
+
+  /** Reconcile durable settlements even when an older player save lost its operation marker. */
+  public static void recoverCommittedDeposits(ServerPlayer player) {
+    var service = services(player);
+    if (service == null || service.state() != ServerServices.State.READY) return;
+    var world = service.worldId();
+    var ids = DepositInventory.heldDeposits(player);
+    if (ids.isEmpty()) return;
+    CompletionStage<Void> chain = CompletableFuture.completedFuture(null);
+    for (var id : ids) {
+      chain =
+          chain.thenCompose(
+              unused -> {
+                if (!liveDepositSession(player, world))
+                  return CompletableFuture.completedFuture(null);
+                return service
+                    .ledger()
+                    .deposit(actor(player), id)
+                    .thenCompose(
+                        reservation ->
+                            reservation.isPresent()
+                                    && reservation.get().state() == Deposits.State.COMMITTED
+                                ? reconcileDeposit(player, world, id, reservation.get())
+                                : CompletableFuture.completedFuture(false))
+                    .thenAccept(
+                        changed -> {
+                          if (changed && liveDepositSession(player, world))
+                            BankingSaves.player(player, world, id);
+                        })
+                    .exceptionally(
+                        error -> {
+                          if (liveDepositSession(player, world))
+                            player.displayClientMessage(
+                                UiText.component(
+                                    player,
+                                    UiText.t(
+                                        "ui.bank.retained_originals_could_not_be_verified_they_.833970")),
+                                false);
+                          return null;
+                        });
+              });
+    }
+  }
+
   private static void lookupPending(ServerPlayer player, BankingMenu menu) {
     var tag = player.getPersistentData().getCompound(PENDING);
     if (tag.hasUUID("world")
@@ -1171,23 +1294,47 @@ public final class BankingController {
               if (found.isPresent()
                   && (found.orElseThrow().status() == Journal.Status.COMMITTED
                       || found.orElseThrow().status() == Journal.Status.DURABLY_REJECTED)) {
+                var outcome = found.orElseThrow();
+                if (original.kind().equals(Deposits.Action.COMMIT.kind())
+                    && outcome.status() == Journal.Status.COMMITTED) {
+                  var world = services(player).worldId();
+                  UUID id = UUID.fromString(original.request().fields().get("reservation"));
+                  if (!outcome.result().payload().equals(id.toString())
+                      || !outcome.result().code().equals("DEPOSIT_COMMIT")
+                      || !tag.hasUUID("world")
+                      || !tag.hasUUID("actor")) {
+                    fail(menu, new IllegalStateException("DEPOSIT_COMMIT_IDENTITY"));
+                    return;
+                  }
+                  services(player)
+                      .ledger()
+                      .deposit(actor(player), id)
+                      .thenCompose(
+                          value -> reconcileDeposit(player, world, id, value.orElseThrow()))
+                      .whenComplete(
+                          (value, readError) -> {
+                            if (!audience.live() || !liveDepositSession(player, world)) return;
+                            try {
+                              if (readError != null) {
+                                fail(menu, readError);
+                                return;
+                              }
+                              resolveDepositMarker(player, original.operationId().value(), world);
+                              reportResolved(menu, original, outcome);
+                            } catch (RuntimeException invalid) {
+                              fail(menu, invalid);
+                            }
+                          });
+                  return;
+                }
                 player.getPersistentData().remove(PENDING);
-                menu.result(found.orElseThrow());
                 try {
                   BankingSaves.player(
                       player, services(player).worldId(), original.operationId().value());
                 } catch (Exception ignored) {
                   /* Original saved marker replays safely. */
                 }
-                report(
-                    menu,
-                    "claims",
-                    List.of(
-                        UiText.t("ui.bank.original_operation.cf0953")
-                            + original.operationId().value(),
-                        found.orElseThrow().result().code(),
-                        UiText.t("ui.bank.inspect_claims_for_retained_delivery_unknown_s.4d1909")),
-                    UiText.t("ui.bank.original_outcome_resolved.ef834f"));
+                reportResolved(menu, original, outcome);
               } else if (found.isEmpty()) {
                 player.getPersistentData().put("economy_banking_cash_last_absent", tag.copy());
                 player.getPersistentData().remove(PENDING);
@@ -1348,41 +1495,12 @@ public final class BankingController {
                       }
                     }
                     if (preview.credit().minorUnits() == 0) {
-                      boolean chfAccount = preview.credit().currency() == EconomyCurrency.CHF;
-                      boolean chfGroup =
-                          preview.groups().stream()
-                              .anyMatch(group -> group.currency() == EconomyCurrency.CHF);
-                      if (chfAccount || chfGroup) {
-                        String minimum = money(new Money(preview.credit().currency(), 1));
-                        lines.add(
-                            (chfAccount
-                                    ? UiText.t("ui.bank.each_currency_group.0a57ec")
-                                    : UiText.t("ui.bank.each_chf_group.44294c"))
-                                + UiText.t("ui.bank.must_credit_at_least.0f7939")
-                                + minimum
-                                + (chfAccount
-                                    ? "."
-                                    : UiText.t(
-                                        "ui.bank.other_legacy_groups_retain_whole_unit_rounding.9228e6")));
-                        report(
-                            menu,
-                            "deposit",
-                            lines,
-                            UiText.t(
-                                "ui.bank.no_credit_yet_add_more_cash_to_a_currency_grou.c9dd9a"));
-                      } else {
-                        lines.add(
-                            UiText.t("ui.bank.each_currency_group_must_credit_at_least_1.a389f5")
-                                + preview.credit().currency().code()
-                                + UiText.t("ui.bank.add_more_cash.44da20"));
-                        report(
-                            menu,
-                            "deposit",
-                            lines,
-                            UiText.t("ui.bank.no_credit_yet_add_cash_worth_at_least_1.a491fc")
-                                + preview.credit().currency().code()
-                                + ".");
-                      }
+                      report(
+                          menu,
+                          "deposit",
+                          lines,
+                          UiText.t(
+                              "ui.bank.no_credit_yet_add_more_cash_to_a_currency_grou.c9dd9a"));
                     } else
                       review(
                           menu,
@@ -1474,9 +1592,11 @@ public final class BankingController {
                           cancelDeposit(player, menu, flow, proof);
                           return;
                         }
+                        if (!liveDepositSession(player, flow.context.world())) return;
                         DepositInventory.consumeCommitted(
                             player, flow.reservation, preview.payable());
-                        BankingSaves.player(player, flow.context.world(), flow.reservation);
+                        resolveDepositMarker(
+                            player, commit.operationId().value(), flow.context.world());
                         finishDepositReturns(
                             player,
                             menu,
@@ -1590,11 +1710,9 @@ public final class BankingController {
                       .filter(value -> value.state() == DepositReturns.State.PENDING)
                       .findFirst();
               if (pending.isEmpty()) {
-                try {
+                if (returns.stream()
+                    .allMatch(value -> value.state() == DepositReturns.State.DELIVERED))
                   DepositInventory.clearDelivered(player, flow.reservation);
-                } catch (IllegalStateException claimedOriginals) {
-                  /* Claims retain their exact original stacks. */
-                }
                 BankingSaves.player(player, flow.context.world(), flow.reservation);
                 flow.reservation = null;
                 flow.deposit = null;

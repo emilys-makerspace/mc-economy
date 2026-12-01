@@ -6,6 +6,7 @@ import ca.emilybelnavis.mcmods.economy.card.CardStackIdentity;
 import ca.emilybelnavis.mcmods.economy.cash.CashCatalog;
 import ca.emilybelnavis.mcmods.economy.cash.CashStackIdentity;
 import com.mojang.authlib.GameProfile;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
@@ -20,6 +21,7 @@ public final class CashCatalogProbe {
 
   public static void verify(MinecraftServer server) {
     require(CashCatalog.all().size() == 131, "131 cash identities");
+    require(CashCatalog.issuable().size() == 130, "130 circulating cash denominations");
     require(CardCatalog.collectibles().size() > 28, "debit and credit card identities");
     require(CashCatalog.tabIds().size() == 13, "thirteen creative tab identities");
     net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents(
@@ -30,6 +32,15 @@ public final class CashCatalogProbe {
       require(
           !BuiltInRegistries.CREATIVE_MODE_TAB.get(key).getDisplayItems().isEmpty(),
           "populated creative tab");
+    }
+    var retiredPenny = CashCatalog.byId(CashCatalog.RETIRED_US_PENNY).orElseThrow().item().get();
+    for (var id : List.of("economy", "usd")) {
+      var tab =
+          BuiltInRegistries.CREATIVE_MODE_TAB.get(
+              net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("economy", id));
+      require(
+          tab.getDisplayItems().stream().noneMatch(stack -> stack.is(retiredPenny)),
+          "retired penny hidden from creative inventory");
     }
     for (var denomination : CashCatalog.all()) {
       var item = denomination.item().get();

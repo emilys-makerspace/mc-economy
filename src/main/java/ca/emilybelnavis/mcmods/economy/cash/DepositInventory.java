@@ -2,6 +2,7 @@ package ca.emilybelnavis.mcmods.economy.cash;
 
 import ca.emilybelnavis.mcmods.economy.api.Identifiers.WorldId;
 import ca.emilybelnavis.mcmods.economy.journal.CashIssuance;
+import ca.emilybelnavis.mcmods.economy.journal.DepositReturns;
 import ca.emilybelnavis.mcmods.economy.journal.Deposits;
 import java.io.*;
 import java.util.*;
@@ -124,17 +125,38 @@ public final class DepositInventory {
     return new Returned(delivered, original.getCount(), false);
   }
 
+  public static List<UUID> heldDeposits(ServerPlayer player) {
+    thread(player);
+    return player.getPersistentData().getCompound(RESERVATIONS).getAllKeys().stream()
+        .map(UUID::fromString)
+        .sorted()
+        .toList();
+  }
+
   /** Retire only originals included in a successful, resolved financial commit. */
   public static void consumeCommitted(
       ServerPlayer player, UUID deposit, List<Deposits.Slot> payable) {
+    reconcileCommitted(player, deposit, payable, List.of());
+  }
+
+  public static boolean reconcileCommitted(
+      ServerPlayer player,
+      UUID deposit,
+      List<Deposits.Slot> payable,
+      List<DepositReturns.Return> returns) {
     thread(player);
     var reservations = player.getPersistentData().getCompound(RESERVATIONS);
-    if (!reservations.contains(deposit.toString()))
-      throw new IllegalStateException("DEPOSIT_ORIGINAL_MISSING");
+    if (!reservations.contains(deposit.toString())) return false;
     var held = reservations.getCompound(deposit.toString());
+    boolean changed = false;
     for (var slot : payable) {
       var entry = held.getCompound(Integer.toString(slot.index()));
-      if (entry.getBoolean("consumed")) continue;
+      if (entry.getBoolean("consumed")
+          && entry.contains("stack", Tag.TAG_COMPOUND)
+          && entry.getCompound("stack").isEmpty()) continue;
+      if (entry.getBoolean("consumed") || entry.hasUUID("attempt"))
+        throw new IllegalStateException("DEPOSIT_INPUT_CHANGED");
+      changed = true;
       var stack = ItemStack.parseOptional(player.registryAccess(), entry.getCompound("stack"));
       if (stack.isEmpty() || !encode(player, stack).equals(slot.components()))
         throw new IllegalStateException("DEPOSIT_INPUT_CHANGED");
@@ -144,7 +166,27 @@ public final class DepositInventory {
       entry.put("stack", new CompoundTag());
       entry.putBoolean("consumed", true);
     }
+    var complete = new HashSet<String>();
+    for (var slot : payable) complete.add(Integer.toString(slot.index()));
+    for (var returned : returns) {
+      var key = Integer.toString(returned.slot());
+      var entry = held.getCompound(key);
+      if (returned.state() == DepositReturns.State.DELIVERED
+          && deposit.equals(returned.deposit())
+          && returned.delivered() == returned.count()
+          && entry.hasUUID("attempt")
+          && entry.getUUID("attempt").equals(returned.attempt())
+          && entry.getInt("delivered") == returned.count()
+          && entry.getInt("remaining") == 0
+          && entry.contains("stack", Tag.TAG_COMPOUND)
+          && entry.getCompound("stack").isEmpty()) complete.add(key);
+    }
+    if (complete.equals(held.getAllKeys())) {
+      reservations.remove(deposit.toString());
+      changed = true;
+    }
     player.getPersistentData().put(RESERVATIONS, reservations);
+    return changed;
   }
 
   /** Call after a matching saved completion, and only if all originals were returned. */

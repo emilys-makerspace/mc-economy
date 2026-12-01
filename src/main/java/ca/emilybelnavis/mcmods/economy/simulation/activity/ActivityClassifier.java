@@ -268,6 +268,11 @@ public final class ActivityClassifier {
           trade.effectiveMillis(),
           null,
           null);
+      cashRounding(
+          trade.cashRoundingAdjustment(),
+          trade.cashCurrency(),
+          trade.quote(),
+          trade.effectiveMillis());
       if (trade.operatorCashMinor() > 0)
         add(
             "npc-cash",
@@ -416,6 +421,11 @@ public final class ActivityClassifier {
           trade.effectiveMillis(),
           null,
           null);
+      cashRounding(
+          trade.cashRoundingAdjustment(),
+          trade.cashCurrency(),
+          trade.quote(),
+          trade.effectiveMillis());
       if (trade.operatorCashMinor() > 0)
         add(
             "npc-cash",
@@ -449,6 +459,21 @@ public final class ActivityClassifier {
             null,
             trade.publication());
       }
+    }
+
+    private void cashRounding(
+        long adjustment, EconomyCurrency cashCurrency, UUID quote, long effective) {
+      if (adjustment == 0) return;
+      add(
+          "npc-cash",
+          1,
+          adjustment > 0 ? NPC_CREATE : NPC_RETIRE,
+          cashCurrency,
+          adjustment > 0 ? adjustment : Math.negateExact(adjustment),
+          quote,
+          effective,
+          null,
+          null);
     }
 
     private void referenceNpc(Journal.Record fact) {
@@ -777,13 +802,9 @@ public final class ActivityClassifier {
     }
 
     private void deposit(Journal.Record fact) {
-      version(fact, 1, 2, 3);
-      if (fact.version() == 1) Deposits.validateFact(fact.payload());
-      else if (fact.version() == 2) Deposits.validateFactV2(fact.payload());
-      else Deposits.validateFactV3(fact.payload());
-      var fields = fields(fact.payload(), 8);
-      if (!fields[0].equals("COMMIT")) return;
-      UUID id = uuid(fields[1]);
+      var deposit = Deposits.decodeFact(fact.payload(), fact.version());
+      if (deposit.action() != Deposits.Action.COMMIT) return;
+      UUID id = deposit.reservation().id();
       var reservation =
           Deposits.find(reads, intent.actor(), id)
               .orElseThrow(() -> invalid("Missing committed deposit"));
@@ -826,15 +847,9 @@ public final class ActivityClassifier {
     }
 
     private void withdrawal(Journal.Record fact) {
-      version(fact, 1, 2, 3, 4, 5);
-      if (fact.version() == 1) Withdrawals.validateFact(fact.payload());
-      else if (fact.version() == 2) Withdrawals.validateFactV2(fact.payload());
-      else if (fact.version() == 3) Withdrawals.validateFactV3(fact.payload());
-      else if (fact.version() == 4) Withdrawals.validateFactV4(fact.payload());
-      else Withdrawals.validateFactV5(fact.payload());
-      var fields = fields(fact.payload(), 8);
-      if (!fields[0].equals("COMMIT")) return;
-      UUID id = uuid(fields[1]);
+      var withdrawal = Withdrawals.decodeFact(fact.payload(), fact.version());
+      if (withdrawal.action() != Withdrawals.Action.COMMIT) return;
+      UUID id = withdrawal.reservation().id();
       var preview =
           Withdrawals.find(reads, intent.actor(), id)
               .orElseThrow(() -> invalid("Missing committed withdrawal"))

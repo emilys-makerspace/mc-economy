@@ -526,7 +526,10 @@ public final class ReferenceCashSchema {
     long total = 0, unmarked = 0;
     for (var slot : q.terms().cash()) {
       var d = CashDenominations.require(slot.claim().item());
-      if (d.currency() != q.terms().cashCurrency() || !slot.claim().world().equals(q.world()))
+      if (d.currency() != q.terms().cashCurrency()
+          || !slot.claim().world().equals(q.world())
+          || slot.unmarked()
+              && !CashDenominations.issues(q.denominationManifest(), slot.claim().item()))
         throw invalid("Cash original denomination/world");
       long value = Math.multiplyExact(d.minorUnits(), slot.claim().count());
       total = Math.addExact(total, value);
@@ -550,25 +553,20 @@ public final class ReferenceCashSchema {
       if (count == null || Integer.parseInt(count) != marked.get(lot.id()))
         throw invalid("Cash booked original lock");
     }
-    boolean buy = offer.side() == ca.emilybelnavis.mcmods.economy.trade.pricing.Pricing.Side.BUY;
-    long
-        required =
-            buy
-                ? (q.fx() == null
-                    ? p.price().minor()
-                    : Math.addExact(
-                        q.fx().conversion().debit().minorUnits(),
-                        q.fx().pricing().fee().minorUnits()))
-                : 0,
-        output =
-            buy
-                ? total - required
-                : q.fx() == null ? p.price().minor() : q.fx().conversion().credit().minorUnits();
-    if (required != q.requiredCashMinor() || output != q.cashOutputMinor() || output < 0)
+    var amounts =
+        TraderCash.amounts(
+            q.denominationManifest(),
+            offer.side(),
+            q.terms().cashCurrency(),
+            p.price().minor(),
+            q.fx(),
+            total);
+    if (amounts.required() != q.requiredCashMinor() || amounts.output() != q.cashOutputMinor())
       throw invalid("Cash exact change/payout");
     if (q.plan() != null) {
       for (var line : q.plan().lines())
-        if (!CashDenominations.require(line.denomination().id()).equals(line.denomination()))
+        if (!CashDenominations.require(line.denomination().id()).equals(line.denomination())
+            || !CashDenominations.issues(q.denominationManifest(), line.denomination().id()))
           throw invalid("Arbitrary cash denomination");
       if (!ReferenceCashTrades.lots(q.world(), q.terms().operation(), q.plan())
           .equals(q.outputLots())) throw invalid("Original cash lot identity");

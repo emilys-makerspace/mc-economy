@@ -160,7 +160,7 @@ public final class ReferenceCashFacts {
           || !pricing.request().key().item().equals(terms.source().ref().item())
           || !pricing.request().key().epoch().equals(terms.epoch())
           || !pricing.request().key().actor().equals(terms.actor().value())
-          || !CashDenominations.SHA256.equals(denominationManifest)
+          || !CashDenominations.knownManifest(denominationManifest)
           || !quoteId(world, terms.operation()).equals(id)
           || inputCashMinor < 0
           || operatorCashMinor < 0
@@ -237,6 +237,17 @@ public final class ReferenceCashFacts {
           || fxSourceCurrency == fxTargetCurrency
           || fxSourcePrincipal <= 0
           || fxTargetPrincipal <= 0) throw new IllegalArgumentException("Cash FX principal");
+    }
+
+    /** Positive values issue the rounding difference, negative values retire it. */
+    public long cashRoundingAdjustment() {
+      long raw =
+          publication == null
+              ? goodsPrincipal
+              : side == Pricing.Side.BUY
+                  ? Math.addExact(fxSourcePrincipal, feeMinor)
+                  : fxTargetPrincipal;
+      return TraderCash.roundingAdjustment(side, raw, inputCashMinor, cashOutputMinor);
     }
   }
 

@@ -163,8 +163,16 @@ class FundedClosureTest {
     }
   }
 
-  @Test
-  void cashClosureDrainsClosesAndProtectsOnePayoutWithoutCreditingPrimary() throws Exception {
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "JPY,1000,1000",
+    "USD,1003,1005",
+    "USD,1002,1000",
+    "USD,2,0"
+  })
+  void cashClosureDrainsClosesAndProtectsOnePayoutWithoutCreditingPrimary(
+      ca.emilybelnavis.mcmods.economy.api.EconomyCurrency currency, long balance, long payout)
+      throws Exception {
     var store = new SqliteStorage();
     try {
       store.initialize(world.toRealPath());
@@ -193,30 +201,37 @@ class FundedClosureTest {
                 "INSERT INTO account_catalog VALUES(?,?,'BANK','CAD','OPEN',1,1)",
                 List.of(primary.value().toString(), ACTOR.value().toString()));
             tx.execute(
-                "INSERT INTO account_catalog VALUES(?,?,'BANK','JPY','OPEN',1,0)",
-                List.of(source.value().toString(), ACTOR.value().toString()));
+                "INSERT INTO account_catalog VALUES(?,?,'BANK',?,'OPEN',1,0)",
+                List.of(source.value().toString(), ACTOR.value().toString(), currency.name()));
             return null;
           });
+      var amount = new Money(currency, balance);
+      var funding = new Journal.Kind("economy:test", "economy:test/closure-funding");
       var ledger =
           new JournalEngine(
               store,
               (actor, kind) -> true,
-              SameCurrency.registrations(worldId, (intent, instruction, reads) -> true));
-      var amount = new Money(JPY, 1000);
+              Map.of(
+                  funding,
+                  Settlement.registrationMinor(
+                      (intent, legs, reads) -> PostingBatch.Authority.ISSUE)));
+      var fundingLegs =
+          List.of(
+              new PostingBatch.Leg(source.value(), PostingBatch.Role.ACCOUNT, currency, amount),
+              new PostingBatch.Leg(
+                  Settlement.issuanceAccount(currency),
+                  PostingBatch.Role.ISSUANCE,
+                  currency,
+                  amount.negate()));
       assertEquals(
           Journal.Status.COMMITTED,
-          ledger
-              .submit(
-                  intent(
-                      SameCurrency.CREDIT,
-                      new SameCurrency.Adjustment(
-                              ACTOR, new SameCurrency.Revision(source, 1), amount)
-                          .request()))
-              .status());
+          ledger.submit(intent(funding, Settlement.minorRequest(fundingLegs))).status());
       var proof =
           ca.emilybelnavis.mcmods.economy.institution.BranchFixtures.closure(store, owner, source);
       var instruction =
           new CashClosure.Instruction(new AccountLifecycle.Close(source, 1, primary, 1L), amount);
+      assertEquals(payout, instruction.cash().minorUnits());
+      assertEquals(payout - balance, instruction.adjustment().minorUnits());
       var kind = ca.emilybelnavis.mcmods.economy.institution.BankProviders.CLOSE;
       var engine =
           new JournalEngine(
@@ -240,24 +255,37 @@ class FundedClosureTest {
       assertEquals(result, engine.submit(operation));
       store.transaction(
           tx -> {
-            assertEquals(0, Settlement.posted(tx::query, source.value(), JPY));
+            assertEquals(0, Settlement.posted(tx::query, source.value(), currency));
             assertEquals(0, Settlement.posted(tx::query, primary.value(), CAD));
-            assertFalse(Settlement.openBank(tx::query, source.value(), JPY));
-            var delivery =
-                Custody.find(tx::query, ACTOR, operation.operationId().value(), false)
-                    .orElseThrow();
-            assertEquals(Custody.State.COMMITTED, delivery.state());
-            var cash = WithdrawalDelivery.claims(delivery);
-            assertEquals(1, cash.size());
-            assertEquals(1, cash.getFirst().count());
-            assertEquals(1000, cashCatalogValue(cash.getFirst().item()));
-            assertEquals(
-                1,
-                tx.query(
-                        "SELECT lot_id FROM custody_cash_reservations WHERE custody_id=? AND state='ACTIVE'",
-                        List.of(delivery.id().toString()),
-                        2)
-                    .size());
+            assertFalse(Settlement.openBank(tx::query, source.value(), currency));
+            var rounding =
+                ca.emilybelnavis.mcmods.economy.institution.FinancialAccounts.account(
+                    worldId,
+                    proof.context().bank(),
+                    ca.emilybelnavis.mcmods.economy.institution.FinancialAccounts.Role.ROUNDING,
+                    currency);
+            assertEquals(balance - payout, Settlement.posted(tx::query, rounding.id(), currency));
+            var delivery = Custody.find(tx::query, ACTOR, operation.operationId().value(), false);
+            if (payout == 0) {
+              assertTrue(delivery.isEmpty());
+            } else {
+              var held = delivery.orElseThrow();
+              assertEquals(Custody.State.COMMITTED, held.state());
+              var cash = WithdrawalDelivery.claims(held);
+              assertEquals(
+                  payout,
+                  cash.stream()
+                      .mapToLong(item -> item.count() * cashCatalogValue(item.item()))
+                      .sum());
+              assertEquals(
+                  cash.size(),
+                  tx.query(
+                          "SELECT lot_id FROM custody_cash_reservations WHERE custody_id=? AND"
+                              + " state='ACTIVE'",
+                          List.of(held.id().toString()),
+                          36)
+                      .size());
+            }
             return null;
           });
     } finally {
@@ -303,7 +331,8 @@ class FundedClosureTest {
             assertFalse(
                 BankingClosureClaims.read(tx::query, account).orElseThrow().unresolvedObligation());
             tx.execute(
-                "INSERT INTO payment_invoices(id,merchant,payer,source,target,currency,units,state) VALUES('invoice','merchant','payer',?,?,'USD',100,'CAPTURED')",
+                "INSERT INTO payment_invoices(id,merchant,payer,source,target,currency,units,state)"
+                    + " VALUES('invoice','merchant','payer',?,?,'USD',100,'CAPTURED')",
                 List.of(UUID.randomUUID().toString(), id.value().toString()));
             assertTrue(
                 BankingClosureClaims.read(tx::query, account).orElseThrow().unresolvedObligation(),

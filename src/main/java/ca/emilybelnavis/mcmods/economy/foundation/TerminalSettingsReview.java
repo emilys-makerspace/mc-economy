@@ -79,7 +79,9 @@ record TerminalSettingsReview(TerminalPolicy.Snapshot shown, TerminalPolicy.Sett
                         ? cash.id().endsWith("_horizontal")
                             ? "ui.admin.cash.horizontal_bill"
                             : "ui.admin.cash.bill"
-                        : "ui.admin.cash.coin")));
+                        : CashCatalog.RETIRED_US_PENNY.equals(id)
+                            ? "ui.admin.cash.deposit_only_coin"
+                            : "ui.admin.cash.coin")));
       }
     }
     lines.add(UiText.t("ui.admin.settings.effect"));

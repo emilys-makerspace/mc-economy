@@ -179,8 +179,11 @@ public final class CorporateCredit {
     if (lender == null || !lender.networks().contains(r.network()))
       return reject("CREDIT_NETWORK_UNAVAILABLE");
     var line = find(reads, r.account(), now).orElse(null);
-    if ((line == null ? 0 : line.revision()) != r.lineRevision()
-        || line != null && line.network() != r.network()) return reject("CORPORATE_CREDIT_STALE");
+    boolean currentLine =
+        line == null
+            ? r.lineRevision() == 0
+            : line.revision() == r.lineRevision() && line.network() == r.network();
+    if (!currentLine) return reject("CORPORATE_CREDIT_STALE");
     if (r.action() != Action.CLOSE && r.amount() <= 0
         || r.action() == Action.CLOSE && r.amount() != 0) return reject("CREDIT_AMOUNT");
     if (r.action() == Action.APPLY) {

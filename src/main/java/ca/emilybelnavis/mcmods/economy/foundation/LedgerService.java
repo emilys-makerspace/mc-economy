@@ -2640,8 +2640,12 @@ public final class LedgerService implements ca.emilybelnavis.mcmods.economy.api.
       CashIssuance.Financial financial,
       JournalService.Publisher publisher) {
     var world = services.partyWorld();
+    var denominations =
+        action == CashIssuance.Action.ISSUE
+            ? ca.emilybelnavis.mcmods.economy.cash.CashCatalog.issuable()
+            : ca.emilybelnavis.mcmods.economy.cash.CashCatalog.all();
     var items =
-        ca.emilybelnavis.mcmods.economy.cash.CashCatalog.all().stream()
+        denominations.stream()
             .map(value -> "economy:" + value.id())
             .collect(java.util.stream.Collectors.toUnmodifiableSet());
     CashIssuance.Authority catalogAuthority =

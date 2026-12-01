@@ -30,6 +30,21 @@ class NpcCashTradesTest {
   @TempDir Path path;
 
   @Test
+  void cashTotalsPreserveFrozenQuotesAndRoundNewUsdBuysAndSalesOnce() {
+    var active = CashDenominations.CURRENT_SHA256;
+    var old = CashDenominations.SHA256;
+    assertEquals(105, TraderCash.amounts(active, Pricing.Side.BUY, USD, 103, null, 110).required());
+    assertEquals(5, TraderCash.amounts(active, Pricing.Side.BUY, USD, 103, null, 110).output());
+    assertEquals(100, TraderCash.amounts(active, Pricing.Side.SELL, USD, 102, null, 0).output());
+    assertEquals(7, TraderCash.amounts(old, Pricing.Side.BUY, USD, 103, null, 110).output());
+    assertEquals(102, TraderCash.amounts(old, Pricing.Side.SELL, USD, 102, null, 0).output());
+    assertEquals(102, TraderCash.amounts(active, Pricing.Side.SELL, EUR, 102, null, 0).output());
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> TraderCash.amounts(active, Pricing.Side.SELL, USD, 2, null, 0));
+  }
+
+  @Test
   void markedCashProducesExactProtectedChangeAndOriginalReplayNeverConsumesTwice()
       throws Exception {
     UUID original, lot;
@@ -39,7 +54,9 @@ class NpcCashTradesTest {
       var q = f.trades.quote(terms);
       assertTrue(q.cashOutputMinor() > 0);
       assertEquals(500, q.inputCashMinor());
-      assertEquals(500 - q.pricing().price().minor(), q.cashOutputMinor());
+      assertEquals(
+          500 - new Money(USD, q.pricing().price().minor()).roundUsdCash().minorUnits(),
+          q.cashOutputMinor());
       assertEquals(
           1,
           f.store
@@ -63,6 +80,7 @@ class NpcCashTradesTest {
               .remaining());
       long value = 0;
       for (var output : q.outputLots()) {
+        assertNotEquals("economy:usd_coin_1", output.item());
         value +=
             Math.multiplyExact(
                 CashDenominations.require(output.item()).minorUnits(), output.issued());
@@ -78,7 +96,9 @@ class NpcCashTradesTest {
               .transaction(
                   tx -> Settlement.posted(tx::query, NpcSettlement.bridge(f.world(), USD), USD))
               .longValue());
-      assertEquals(goods, f.total(ActivityFacts.Kind.NPC_RETIRE));
+      assertEquals(
+          q.requiredCashMinor(),
+          f.total(ActivityFacts.Kind.NPC_RETIRE) - f.total(ActivityFacts.Kind.NPC_CREATE));
       assertEquals(0, f.total(ActivityFacts.Kind.OPERATOR_CASH_CREATE));
       f.now += 31_000;
       f.allowed = false;
@@ -278,6 +298,45 @@ class NpcCashTradesTest {
   }
 
   @Test
+  void foreignGoodsBoughtWithUsdCashRoundTheTotalAfterTheIssuerFee() throws Exception {
+    UUID operation;
+    long adjustment;
+    try (var f = new Fixture(path, EUR)) {
+      var terms = f.terms(false, USD);
+      var q = f.trades.quote(terms);
+      operation = terms.operation();
+      var fx = q.fx();
+      long fee = fx.pricing().fee().minorUnits();
+      assertTrue(fee > 0);
+      long raw = fx.conversion().debit().minorUnits() + fee;
+      long due = new Money(USD, raw).roundUsdCash().minorUnits();
+      adjustment = raw - due;
+      assertEquals(due, q.requiredCashMinor());
+      assertEquals(500 - due, q.cashOutputMinor());
+      f.saved(terms);
+      var result = f.trades.settle(NpcCashTrades.intent(f.world(), operation, f.actor));
+      assertEquals(Journal.Status.COMMITTED, result.status(), result.result().code());
+      for (var currency : List.of(USD, EUR))
+        assertEquals(
+            0,
+            f.store
+                .transaction(
+                    tx ->
+                        Settlement.posted(
+                            tx::query, NpcSettlement.bridge(f.world(), currency), currency))
+                .longValue());
+    }
+    var reopened = new SqliteStorage();
+    reopened.initialize(path.toRealPath());
+    try {
+      var receipt = reopened.transaction(tx -> NpcCashTrades.receipt(tx::query, operation));
+      assertEquals(adjustment, receipt.cashRoundingAdjustment());
+    } finally {
+      reopened.close();
+    }
+  }
+
+  @Test
   void unbankedForeignUnmarkedCashCapturesTierOneFeeAndOperatorOriginOnce() throws Exception {
     UUID original;
     long goods, principal, fee;
@@ -417,8 +476,14 @@ class NpcCashTradesTest {
             16,
             2);
     final NpcCashTrades trades;
+    final EconomyCurrency marketCurrency;
 
     Fixture(Path path) throws Exception {
+      this(path, USD);
+    }
+
+    Fixture(Path path, EconomyCurrency marketCurrency) throws Exception {
+      this.marketCurrency = marketCurrency;
       store.initialize(path.toRealPath());
       var opening = FxService.opening(wall);
       var registration =
@@ -456,7 +521,8 @@ class NpcCashTradesTest {
       assertTrue(store.<Boolean>transaction(tx -> ActivityStore.ready(tx::query)));
       var position = new MarketFacts.Position("minecraft:overworld", 0, 64, 0);
       for (int n = 0; n < 100; n++)
-        if (!MarketStore.resolve(store, trader, position, position, USD, true).pending()) break;
+        if (!MarketStore.resolve(store, trader, position, position, marketCurrency, true).pending())
+          break;
       CatalogStore.capture(store, new TradeCatalog.Capture(trader, 1, List.of(offer)));
       StockStore.install(store, trader, 1, false);
       trades =
@@ -478,11 +544,11 @@ class NpcCashTradesTest {
     Terms terms(boolean unmarked, EconomyCurrency selected) {
       var publication = store.transaction(tx -> FxService.latest(tx::query));
       var marketCad =
-          Rational.of(publication.rates().get(USD))
+          Rational.of(publication.rates().get(marketCurrency))
               .divide(Rational.of(publication.rates().get(CAD)));
       var priceSource =
           new TradePriceSource.EmeraldV1(
-              source, 1, marketCad, publication.updateId(), USD, marketCad);
+              source, 1, marketCad, publication.updateId(), marketCurrency, marketCad);
       var compared = CatalogPricing.compare(offer, List.of(offer), true, priceSource);
       UUID original = UUID.randomUUID(), input = UUID.randomUUID();
       var slot =

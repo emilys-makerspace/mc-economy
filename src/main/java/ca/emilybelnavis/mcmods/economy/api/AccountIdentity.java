@@ -34,9 +34,10 @@ public record AccountIdentity(
             || owner.owner() instanceof PartyRef.Organization
                 && purpose == Purpose.BANK
                 && !primary;
+    boolean validCurrency = purpose == Purpose.BANK ? currency != null : currency == null;
     if (!supportedOwner
         || revision < 1
-        || (purpose == Purpose.BANK) != (currency != null)
+        || !validCurrency
         || primary && purpose != Purpose.BANK
         || purpose == Purpose.TRADING && status != Status.OPEN) {
       throw new IllegalArgumentException("Invalid account identity");

@@ -7,6 +7,7 @@ import ca.emilybelnavis.mcmods.economy.recovery.RecordCatalog;
 import ca.emilybelnavis.mcmods.economy.simulation.activity.ActivityStore;
 import ca.emilybelnavis.mcmods.economy.simulation.macro.*;
 import ca.emilybelnavis.mcmods.economy.storage.*;
+import ca.emilybelnavis.mcmods.economy.trade.cash.CashDenominations;
 import com.google.gson.Gson;
 import java.sql.*;
 import java.time.Instant;
@@ -35,7 +36,8 @@ public final class SimulationLifecycle {
               activity)
           || !ca.emilybelnavis.mcmods.economy.trade.catalog.StandardQuantities.MANIFEST_SHA256
               .equals(catalog)
-          || !ca.emilybelnavis.mcmods.economy.trade.cash.CashDenominations.SHA256.equals(cash)
+          || !(CashDenominations.SHA256.equals(cash)
+              || CashDenominations.CURRENT_SHA256.equals(cash))
           || !provider.equals(MacroProvider.PROVIDER))
         throw new IllegalArgumentException("Simulation source manifest");
     }
@@ -61,15 +63,15 @@ public final class SimulationLifecycle {
         store.transaction(
             tx -> ca.emilybelnavis.mcmods.economy.journal.RebaseSettlement.denomination(tx::query));
     if (denomination.isEmpty()) return new Status(false, "WORLD_CURRENCY_REQUIRED");
+    var prior = store.transaction(tx -> read(tx::query));
     var manifest =
         new Manifest(
             store.snapshot().worldId(),
             config,
             ca.emilybelnavis.mcmods.economy.simulation.activity.ActivityFacts.SOURCE_MANIFEST,
             ca.emilybelnavis.mcmods.economy.trade.catalog.StandardQuantities.MANIFEST_SHA256,
-            ca.emilybelnavis.mcmods.economy.trade.cash.CashDenominations.SHA256,
+            prior == null ? CashDenominations.CURRENT_SHA256 : prior.cash(),
             MacroProvider.PROVIDER);
-    var prior = store.transaction(tx -> read(tx::query));
     if (prior != null && !prior.equals(manifest))
       throw new IllegalArgumentException(
           "Persisted simulation configuration differs: use future policy controls; initial lifecycle settings are immutable");

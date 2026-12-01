@@ -76,7 +76,9 @@ public final class Corporations {
     public Fee {
       Objects.requireNonNull(account);
       Objects.requireNonNull(currency);
-      if (revision < 1 || minor <= 0 || (currency == EconomyCurrency.CAD) != (publication == null))
+      boolean validPublication =
+          currency == EconomyCurrency.CAD ? publication == null : publication != null;
+      if (revision < 1 || minor <= 0 || !validPublication)
         throw new IllegalArgumentException("Registration fee witness");
     }
   }

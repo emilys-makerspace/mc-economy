@@ -285,7 +285,8 @@ public final class Managers {
     public Requirement {
       Objects.requireNonNull(company);
       Objects.requireNonNull(use);
-      if (companyRevision < 1 || membershipRevision < 1 || (use == Use.OPEN) != (account == null))
+      boolean validAccount = use == Use.OPEN ? account == null : account != null;
+      if (companyRevision < 1 || membershipRevision < 1 || !validAccount)
         throw new IllegalArgumentException("Manager authority scope");
     }
 

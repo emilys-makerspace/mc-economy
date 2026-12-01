@@ -2489,16 +2489,20 @@ public final class BankingAccounts {
                                 "Inventory space needed");
                             return;
                           }
-                          showClosure(
-                              audience,
-                              state,
-                              closure,
-                              List.of(
-                                  "Close your " + source.currency().code() + " account",
-                                  "Cash payout: " + money(funds.posted()),
-                                  "The cash will be placed in your inventory.",
-                                  "Your transaction history will be preserved."));
-                        } catch (IllegalArgumentException unavailableCash) {
+                          var lines = new ArrayList<String>();
+                          lines.add("Close your " + source.currency().code() + " account");
+                          lines.add(UiText.t("ui.bank.closure.balance", money(closure.amount())));
+                          lines.add(UiText.t("ui.bank.closure.cash", money(closure.cash())));
+                          if (closure.adjustment().minorUnits() != 0)
+                            lines.add(
+                                UiText.t("ui.bank.closure.rounding", money(closure.adjustment())));
+                          lines.add(
+                              closure.stacks() == 0
+                                  ? UiText.t("ui.bank.closure.no_items")
+                                  : "The cash will be placed in your inventory.");
+                          lines.add("Your transaction history will be preserved.");
+                          showClosure(audience, state, closure, lines);
+                        } catch (IllegalArgumentException | ArithmeticException unavailableCash) {
                           reply(
                               audience,
                               "close",
@@ -3229,7 +3233,9 @@ public final class BankingAccounts {
     if (fields[2].trim().equalsIgnoreCase("all")) {
       for (var entry : catalog)
         if (currencies.contains(entry.currency())
-            && (kind != TerminalPolicy.Kind.ATM || entry.bill()))
+            && (kind != TerminalPolicy.Kind.ATM || entry.bill())
+            && (mode != TerminalPolicy.Mode.WITHDRAW
+                || !CashCatalog.RETIRED_US_PENNY.equals("economy:" + entry.id())))
           denominations.add("economy:" + entry.id());
     } else {
       if (fields[2].split(",", -1).length > TerminalPolicy.MAX_DENOMINATIONS)
@@ -3249,7 +3255,10 @@ public final class BankingAccounts {
         denominations.add(key);
       }
     }
-    return new TerminalPolicy.Settings(mode, currencies, denominations);
+    var settings = new TerminalPolicy.Settings(mode, currencies, denominations);
+    if (!TerminalBanking.supportsPayout(settings))
+      throw new IllegalArgumentException("Retired cash type");
+    return settings;
   }
 
   static void financeSubmit(
@@ -3651,9 +3660,12 @@ public final class BankingAccounts {
             state.cardAccount == null ? "" : state.cardAccount.value().toString());
         return;
       }
+      var fields = intent.request().fields();
       if (intent.kind().equals(BankProviders.CLOSE)
-          && "physical-cash-v1".equals(intent.request().fields().get("payout"))
-          && Long.parseLong(intent.request().fields().get("amount")) > 0) {
+          && ("physical-cash-v1".equals(fields.get("payout"))
+                  && Long.parseLong(fields.get("amount")) > 0
+              || "physical-cash-v2".equals(fields.get("payout"))
+                  && Long.parseLong(fields.get("cash")) > 0)) {
         state.selected = null;
         BankingController.deliver(
             audience.player(), audience.menu(), world, intent.operationId().value());

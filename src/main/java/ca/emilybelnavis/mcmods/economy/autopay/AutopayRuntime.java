@@ -249,9 +249,10 @@ public final class AutopayRuntime {
               < -ca.emilybelnavis.mcmods.economy.overdraft.Overdrafts.tolerance(
                   reads, currency, at)) {
         var bank =
-            ca.emilybelnavis.mcmods.economy.institution.BankProviders.find(reads, account.id())
+            ca.emilybelnavis.mcmods.economy.institution.BankProviders.findAssigned(
+                    reads, account.id())
                 .orElse(null);
-        if (bank != null && !bank.legacy()) {
+        if (bank != null) {
           long fee =
               ca.emilybelnavis.mcmods.economy.overdraft.Overdrafts.converted(
                   reads, currency, new java.math.BigDecimal("49.99"), 0, at);

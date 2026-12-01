@@ -5,6 +5,7 @@ import static ca.emilybelnavis.mcmods.economy.journal.JournalEngine.*;
 
 import ca.emilybelnavis.mcmods.economy.api.EconomyCurrency;
 import ca.emilybelnavis.mcmods.economy.api.Identifiers.*;
+import ca.emilybelnavis.mcmods.economy.cash.CashCatalog;
 import ca.emilybelnavis.mcmods.economy.institution.InstitutionCatalog;
 import ca.emilybelnavis.mcmods.economy.storage.FoundationStore;
 import java.nio.charset.StandardCharsets;
@@ -293,8 +294,9 @@ public final class TerminalBanking {
       throw new IllegalArgumentException("UNBOUND_BANK");
     if (snapshot.kind() == TerminalPolicy.Kind.KIOSK) return TerminalPolicy.Settings.disabled();
     var currency = snapshot.binding().nativeCurrency();
-    return new TerminalPolicy.Settings(
-        mode, Set.of(currency), nativeDenominations(snapshot.kind(), currency, catalog));
+    var denominations = nativeDenominations(snapshot.kind(), currency, catalog);
+    if (mode == TerminalPolicy.Mode.WITHDRAW) denominations.remove(CashCatalog.RETIRED_US_PENNY);
+    return new TerminalPolicy.Settings(mode, Set.of(currency), denominations);
   }
 
   private static Set<String> nativeDenominations(
@@ -310,6 +312,12 @@ public final class TerminalBanking {
     return ids;
   }
 
+  public static boolean supportsPayout(TerminalPolicy.Settings settings) {
+    if (!settings.mode().withdrawals()
+        || !settings.denominations().contains(CashCatalog.RETIRED_US_PENNY)) return true;
+    return settings.mode().deposits() && settings.denominations().size() > 1;
+  }
+
   static boolean validSettings(
       TerminalPolicy.Snapshot snapshot,
       TerminalPolicy.Settings settings,
@@ -320,7 +328,8 @@ public final class TerminalBanking {
     if (snapshot.kind() == TerminalPolicy.Kind.KIOSK)
       return settings.equals(TerminalPolicy.Settings.disabled());
     var currency = snapshot.binding().nativeCurrency();
-    if (settings.currencies().stream().anyMatch(c -> c != currency)) return false;
+    if (!supportsPayout(settings) || settings.currencies().stream().anyMatch(c -> c != currency))
+      return false;
     for (var id : settings.denominations()) {
       var d = catalog.get(id);
       if (d == null

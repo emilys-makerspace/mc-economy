@@ -2,6 +2,7 @@ package ca.emilybelnavis.mcmods.economy.trade.menu;
 
 import ca.emilybelnavis.mcmods.economy.api.EconomyCurrency;
 import ca.emilybelnavis.mcmods.economy.cash.CashCatalog;
+import ca.emilybelnavis.mcmods.economy.cash.CashStackIdentity;
 import ca.emilybelnavis.mcmods.economy.trade.catalog.TradeCatalog;
 import ca.emilybelnavis.mcmods.economy.trade.pricing.Pricing;
 import com.google.gson.JsonParser;
@@ -14,12 +15,18 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /** Server-thread detachment of exact native goods and explicit selected-currency cash. */
-final class TraderItems {
+public final class TraderItems {
   private TraderItems() {}
 
   private record Required(TradeCatalog.Goods goods, int count) {}
 
-  static Map<Integer, Integer> select(
+  private record Tender(int slot, int count, long faceValue, boolean retiredPenny) {
+    long total() {
+      return Math.multiplyExact(faceValue, count);
+    }
+  }
+
+  public static Map<Integer, Integer> select(
       ServerPlayer player, TradeCatalog.Offer offer, int executions, EconomyCurrency cash) {
     var selected = new TreeMap<Integer, Integer>();
     var requirements = new ArrayList<Required>();
@@ -46,15 +53,44 @@ final class TraderItems {
       if (needed != 0)
         throw new IllegalArgumentException("Required goods or secondary items are missing");
     }
-    if (cash != null && offer.side() == Pricing.Side.BUY)
+    if (selected.size() > 24)
+      throw new IllegalArgumentException("Required goods exceed 24 input stacks");
+    if (cash != null && offer.side() == Pricing.Side.BUY) {
+      var candidates = new ArrayList<Tender>();
       for (int slot = 0; slot < 36; slot++) {
         var stack = player.getInventory().getItem(slot);
         var denomination = CashCatalog.find(stack);
-        if (denomination.isPresent() && denomination.get().currency() == cash)
-          selected.put(slot, stack.getCount());
+        if (denomination.isEmpty() || denomination.get().currency() != cash) continue;
+        var coin = denomination.get();
+        boolean retired = !CashCatalog.issuable().contains(coin);
+        if (!retired || stack.has(CashStackIdentity.CASH_LOT.get()))
+          candidates.add(new Tender(slot, stack.getCount(), coin.minorUnits(), retired));
       }
-    if (selected.size() > 24) throw new IllegalArgumentException("Select at most 24 input stacks");
+      var tender = tenderCounts(candidates);
+      int slots = 24 - selected.size();
+      if (tender.size() > slots) {
+        candidates.sort(
+            Comparator.comparingLong(Tender::total).reversed().thenComparingInt(Tender::slot));
+        tender = tenderCounts(candidates.subList(0, slots));
+      }
+      selected.putAll(tender);
+    }
     return Map.copyOf(selected);
+  }
+
+  private static Map<Integer, Integer> tenderCounts(List<Tender> candidates) {
+    var counts = new TreeMap<Integer, Integer>();
+    int pennies = candidates.stream().filter(Tender::retiredPenny).mapToInt(Tender::count).sum();
+    int usablePennies = pennies - pennies % 5;
+    for (var stack : candidates) {
+      int take = stack.count();
+      if (stack.retiredPenny()) {
+        take = Math.min(take, usablePennies);
+        usablePennies -= take;
+      }
+      if (take > 0) counts.put(stack.slot(), take);
+    }
+    return counts;
   }
 
   static boolean matches(ServerPlayer player, ItemStack stack, TradeCatalog.Goods goods) {

@@ -4,6 +4,10 @@ Completed features, gameplay changes and notable fixes, grouped by date and phas
 
 ## 2026-12-01
 
+- USD cash withdrawals at tellers and kiosks, NPC cash trades, and cash payouts when closing accounts round to the nearest five cents. Existing issued pennies can still be deposited at face value. USD coin deposits credit the account down to the cent.
+- Returning to a world after an interrupted deposit now frees completed inventory reservations and preserves cash still owed to the player. Traders can choose payment from inventories holding more than 24 cash stacks.
+- Migrated personal accounts assigned to a bank can apply for overdraft protection. Failed pre-authorized debits on those accounts now follow the same fee rules as other accounts at the bank.
+
 - Database upgrades check for interrupted SQLite writes before reading opening balances. If an earlier release left an installation pending, the recovery message identifies the schema needed to resume it.
 - Migrated personal accounts can fund companies and receive corporate payments after assignment to a bank. The economic simulation records corporate credit draws and repayments using the principal amount.
 - Founders can copy a company’s integration ID from `/economy corp list`. Requests for the wrong founder leave the approval slot available, and founders can grant fresh access after revoking a mod’s permissions.
@@ -15,7 +19,7 @@ Completed features, gameplay changes and notable fixes, grouped by date and phas
 - Clean backups of current worlds can be restored to a separate world directory.
 - Corporation payment quotes now check the issued shares and the exact initial contribution. Integrations receive the recorded payment result even if they disconnect while the result is being delivered.
 - Founders can revoke a mod’s access while another request is pending and look up submitted requests for ten minutes. Incorporation reviews show the mod’s external key and the resulting company ID.
-- Transaction details show recorded traders, merchants and lenders. The U.S. penny has its artwork again when issued as exact change.
+- Transaction details show recorded traders, merchants and lenders. Previously issued U.S. pennies retain their artwork.
 
 ## 2026-11-30
 

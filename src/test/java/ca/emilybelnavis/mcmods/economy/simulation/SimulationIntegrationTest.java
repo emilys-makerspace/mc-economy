@@ -11,6 +11,7 @@ import ca.emilybelnavis.mcmods.economy.recovery.FoundationRuntime;
 import ca.emilybelnavis.mcmods.economy.simulation.activity.*;
 import ca.emilybelnavis.mcmods.economy.simulation.macro.*;
 import ca.emilybelnavis.mcmods.economy.storage.SqliteStorage;
+import ca.emilybelnavis.mcmods.economy.trade.cash.CashDenominations;
 import java.nio.file.Path;
 import java.time.*;
 import java.util.*;
@@ -172,6 +173,16 @@ class SimulationIntegrationTest {
       assertTrue(status.installed(), status.reason());
       var manifest = store.transaction(tx -> SimulationLifecycle.read(tx::query));
       assertEquals(config, manifest.config());
+      assertEquals(CashDenominations.CURRENT_SHA256, manifest.cash());
+      var historical =
+          new SimulationLifecycle.Manifest(
+              manifest.world(),
+              config,
+              manifest.activity(),
+              manifest.catalog(),
+              CashDenominations.SHA256,
+              manifest.provider());
+      assertEquals(historical, SimulationLifecycle.decode(SimulationLifecycle.encode(historical)));
       var activation =
           store.transaction(
               tx -> MacroActivation.read(tx::query, store.snapshot().worldId()).orElseThrow());

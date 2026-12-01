@@ -8,6 +8,7 @@ import ca.emilybelnavis.mcmods.economy.storage.SqliteStorage;
 import ca.emilybelnavis.mcmods.economy.trade.cash.CashDenominations;
 import ca.emilybelnavis.mcmods.economy.trade.custody.TraderInventory;
 import ca.emilybelnavis.mcmods.economy.trade.entity.NativeCatalog;
+import ca.emilybelnavis.mcmods.economy.trade.menu.TraderItems;
 import ca.emilybelnavis.mcmods.economy.trade.settlement.NpcTrades;
 import java.nio.file.Files;
 import java.util.*;
@@ -37,13 +38,11 @@ public final class TraderCustodyProbe {
             .toString()
             .matches("economy-trader-custody-[0-9a-f-]{36}"),
         "disposable world");
+    CashCatalogProbe.verify(server);
+    DepositInventoryProbe.run(server);
     var player = server.getPlayerList().getPlayers().getFirst();
     for (var denomination : CashCatalog.all()) {
-      var frozen =
-          CashDenominations.forCurrency(denomination.currency()).stream()
-              .filter(d -> d.id().equals("economy:" + denomination.id()))
-              .findFirst()
-              .orElseThrow();
+      var frozen = CashDenominations.require("economy:" + denomination.id());
       require(
           frozen.minorUnits() == denomination.minorUnits() && frozen.bill() == denomination.bill(),
           "frozen cash catalogue matches registered items");
@@ -54,6 +53,7 @@ public final class TraderCustodyProbe {
       store.initialize(directory.toRealPath());
       var world = store.snapshot().worldId();
       var actor = new PlayerId(player.getUUID());
+      verifyOverflowTender(player, world);
       for (int i = 0; i < 36; i++) player.getInventory().setItem(i, new ItemStack(Items.STONE, 64));
       player.getInventory().setItem(0, new ItemStack(Items.WHEAT, 10));
       var coin = CashCatalog.byId("economy:cad_coin_100").orElseThrow();
@@ -218,7 +218,10 @@ public final class TraderCustodyProbe {
               == 1,
           "delivery does not issue duplicate lot quantity");
       result =
-          "PASS combined capacity rejected before consumption; exact partial goods and unmarked cash reservation; actual independently read player/integrated-owner saves; saved STARTED delivery capability; single goods/cash delivery and replay blocked; frozen denominations match registered catalogue";
+          "PASS combined capacity rejected before consumption; exact partial goods and unmarked"
+              + " cash reservation; actual independently read player/integrated-owner saves; saved"
+              + " STARTED delivery capability; single goods/cash delivery and replay blocked;"
+              + " frozen denominations match registered catalogue";
     } finally {
       store.close();
     }
@@ -301,6 +304,38 @@ public final class TraderCustodyProbe {
         new JournalEngine(store, (a, k) -> true, Map.of(intent.kind(), registration))
             .submit(intent);
     require(result.status() == Journal.Status.COMMITTED, result.result().code());
+  }
+
+  private static void verifyOverflowTender(ServerPlayer player, WorldId world) {
+    var offer =
+        NativeCatalog.detachOffer(
+            0,
+            new MerchantOffer(new ItemCost(Items.EMERALD, 1), new ItemStack(Items.BREAD), 12, 2, 0),
+            player.registryAccess());
+    var inventory = player.getInventory();
+    var nickel = CashCatalog.byId("economy:usd_coin_5").orElseThrow().item().get();
+    var penny = CashCatalog.byId("economy:usd_coin_1").orElseThrow().item().get();
+    for (int slot = 0; slot < 36; slot++)
+      inventory.setItem(slot, slot < 25 ? new ItemStack(nickel) : ItemStack.EMPTY);
+    inventory.setItem(
+        25, CashStackIdentity.marked(new ItemStack(penny, 13), world, UUID.randomUUID()));
+    inventory.setItem(
+        26, CashStackIdentity.marked(new ItemStack(penny, 11), world, UUID.randomUUID()));
+    inventory.setItem(27, new ItemStack(penny, 64));
+    inventory.setItem(
+        35, new ItemStack(CashCatalog.byId("economy:usd_bill_100").orElseThrow().item().get()));
+    var tender = TraderItems.select(player, offer, 1, EconomyCurrency.USD);
+    require(
+        tender.size() == 24 && tender.getOrDefault(35, 0) == 1,
+        "high value cash in a late slot survives overflow");
+    require(
+        tender.getOrDefault(25, 0) == 13
+            && tender.getOrDefault(26, 0) == 7
+            && !tender.containsKey(27),
+        "overflow accepts marked pennies only in whole nickel groups");
+    require(
+        tender.containsKey(20) && !tender.containsKey(21),
+        "equal value stacks retain deterministic slot priority");
   }
 
   private static void require(boolean value, String message) {

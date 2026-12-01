@@ -213,7 +213,9 @@ class ReferenceCashTradesTest {
           cash,
           f.store.transaction(tx -> CashIssuance.find(tx::query, f.world(), f.lot).orElseThrow()));
       assertEquals(stock, f.store.transaction(tx -> StockStore.trader(tx::query, f.trader)));
-      assertEquals(principal, f.total(ActivityFacts.Kind.NPC_RETIRE));
+      assertEquals(
+          quote.requiredCashMinor(),
+          f.total(ActivityFacts.Kind.NPC_RETIRE) - f.total(ActivityFacts.Kind.NPC_CREATE));
     }
     var reopened = new SqliteStorage();
     reopened.initialize(path.toRealPath());

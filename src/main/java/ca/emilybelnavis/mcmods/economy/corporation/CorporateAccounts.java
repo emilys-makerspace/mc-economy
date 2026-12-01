@@ -63,10 +63,13 @@ public final class CorporateAccounts {
     public Close {
       requireAuthority(company, companyRevision, membershipRevision, bank);
       Objects.requireNonNull(source);
-      if (accountRevision < 1
-          || providerRevision < 1
-          || (destination == null) != (destinationRevision == null)
-          || destination != null && (destination.equals(source) || destinationRevision < 1))
+      boolean validDestination =
+          destination == null
+              ? destinationRevision == null
+              : destinationRevision != null
+                  && destinationRevision >= 1
+                  && !source.equals(destination);
+      if (accountRevision < 1 || providerRevision < 1 || !validDestination)
         throw new IllegalArgumentException("Corporate closure target or revision");
     }
 

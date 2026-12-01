@@ -354,8 +354,8 @@ public final class Overdrafts {
           if (requestedWorld > revolving
               || Math.addExact(Math.subtractExact(exposure, oldWorld), requestedWorld) > ceiling)
             return reject("COMBINED_REVOLVING_CEILING");
-          var binding = BankProviders.find(reads, request.account()).orElse(null);
-          if (binding == null || binding.legacy()) return reject("OVERDRAFT_BANK_UNAVAILABLE");
+          var binding = BankProviders.findAssigned(reads, request.account()).orElse(null);
+          if (binding == null) return reject("OVERDRAFT_BANK_UNAVAILABLE");
           InstitutionCatalog.require(new InstitutionCatalog.InstitutionId(binding.bankKey()));
           long balance = Settlement.posted(reads, request.account().value(), account.currency());
           if (old != null) old = accrue(old, balance, now);
@@ -493,8 +493,8 @@ public final class Overdrafts {
                 || state != null && state.protectedAccount()
                 || next >= -tolerance(reads, amount.currency(), clock.getAsLong()))
               return reject("INSUFFICIENT_FUNDS");
-            var binding = BankProviders.find(reads, new AccountId(source)).orElse(null);
-            if (binding == null || binding.legacy()) return reject("OVERDRAFT_BANK_UNAVAILABLE");
+            var binding = BankProviders.findAssigned(reads, new AccountId(source)).orElse(null);
+            if (binding == null) return reject("OVERDRAFT_BANK_UNAVAILABLE");
             var fee =
                 new Money(
                     amount.currency(),

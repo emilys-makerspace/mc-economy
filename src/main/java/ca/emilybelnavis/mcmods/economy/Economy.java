@@ -78,6 +78,7 @@ public final class Economy {
     ca.emilybelnavis.mcmods.economy.trade.entity.TradeHooks.initialize();
     ca.emilybelnavis.mcmods.economy.trade.entity.TradeRuntime.initialize();
     NeoForge.EVENT_BUS.addListener(this::card);
+    NeoForge.EVENT_BUS.addListener(this::depositLogin);
     ca.emilybelnavis.mcmods.economy.cash.CashStackIdentity.initialize(modBus);
     NeoForge.EVENT_BUS.addListener(this::commands);
     NeoForge.EVENT_BUS.addListener(this::starting);
@@ -167,6 +168,12 @@ public final class Economy {
       event.setCancellationResult(net.minecraft.world.InteractionResult.CONSUME);
       event.setCanceled(true);
     }
+  }
+
+  private void depositLogin(
+      net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+    if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)
+      ca.emilybelnavis.mcmods.economy.banking.BankingController.recoverCommittedDeposits(player);
   }
 
   private void commands(RegisterCommandsEvent event) {
@@ -312,7 +319,16 @@ public final class Economy {
       FxAdminCommands.tick(event.getServer());
       ca.emilybelnavis.mcmods.economy.foundation.ReferenceActivationCommands.tick(
           event.getServer());
+      boolean wasReady = services.state() == ServerServices.State.READY;
       services.tick();
+      if (!wasReady && services.state() == ServerServices.State.READY)
+        event
+            .getServer()
+            .getPlayerList()
+            .getPlayers()
+            .forEach(
+                ca.emilybelnavis.mcmods.economy.banking.BankingController
+                    ::recoverCommittedDeposits);
       ca.emilybelnavis.mcmods.economy.valuation.ValuationRuntime.tick(event.getServer());
       ca.emilybelnavis.mcmods.economy.trade.menu.TraderController.tick(event.getServer());
       ca.emilybelnavis.mcmods.economy.trade.entity.TradeRuntime.tick(event.getServer());

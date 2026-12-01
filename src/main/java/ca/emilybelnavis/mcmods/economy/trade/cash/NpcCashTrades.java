@@ -127,7 +127,6 @@ public final class NpcCashTrades {
                   || !admission.allows(Phase.BOOK, terms, quote, r))
                 return reject("NPC_CASH_ADMISSION");
               validateCurrent(r, quote, wall.instant(), false);
-              validateCash(r, world, terms, false);
               preflight(r, quote, wall.instant());
               return new JournalEngine.Commit(
                   List.of(new Journal.Record(QUOTE, 1, payload)),
@@ -193,7 +192,7 @@ public final class NpcCashTrades {
       throw new IllegalArgumentException("Sale stock unavailable");
     outputsAbsent(reads, terms);
     custody(reads, world, terms, Custody.State.RESERVED);
-    var totals = validateCash(reads, world, terms, false);
+    var totals = validateCash(reads, world, terms, false, CashDenominations.CURRENT_SHA256);
     var publication = FxService.latest(reads);
     if (publication == null
         || !publication.updateId().equals(terms.source().fxSnapshot())
@@ -272,21 +271,15 @@ public final class NpcCashTrades {
               expiry);
       if (conversion.expiresAt().isBefore(expiry)) expiry = conversion.expiresAt();
     }
-    long required =
-        offer.side() == Pricing.Side.SELL
-            ? 0
-            : conversion == null
-                ? calculated.quote().minor()
-                : Math.addExact(
-                    conversion.conversion().debit().minorUnits(),
-                    conversion.pricing().fee().minorUnits());
-    if (totals.total() < required) throw new IllegalArgumentException("Cash input insufficient");
-    long output =
-        offer.side() == Pricing.Side.BUY
-            ? totals.total() - required
-            : conversion == null
-                ? calculated.quote().minor()
-                : conversion.conversion().credit().minorUnits();
+    var amounts =
+        TraderCash.amounts(
+            CashDenominations.CURRENT_SHA256,
+            offer.side(),
+            terms.cashCurrency(),
+            calculated.quote().minor(),
+            conversion,
+            totals.total());
+    long required = amounts.required(), output = amounts.output();
     WithdrawalPlanner.Plan plan = null;
     List<CashIssuance.Lot> outputLots = List.of();
     if (output > 0) {
@@ -320,7 +313,7 @@ public final class NpcCashTrades {
             totals.lots(),
             plan,
             outputLots,
-            CashDenominations.SHA256,
+            CashDenominations.CURRENT_SHA256,
             now.toEpochMilli(),
             expiry.toEpochMilli(),
             financialIntent(world, terms.operation(), terms.actor()));
@@ -366,14 +359,11 @@ public final class NpcCashTrades {
           quote.fx() == null
               ? null
               : fx.prepare(reads, quote.fx(), quote.world(), terms.actor(), quote.supplier(), now);
-      if (foreign != null) {
-        var expected = expectedGroups(quote);
-        int suffix =
-            (quote.pricing().request().key().side() == Pricing.Side.BUY ? 1 : 0)
-                + (quote.cashOutputMinor() > 0 ? 1 : 0);
-        if (!foreign.groups().equals(expected.subList(1, expected.size() - suffix)))
-          return reject("NPC_CASH_FX_PLAN_CHANGED");
-      }
+      if (foreign != null
+          && !foreign
+              .groups()
+              .equals(TraderCash.fxGroups(quote.world(), terms.actor(), quote.fx())))
+        return reject("NPC_CASH_FX_PLAN_CHANGED");
       var financial =
           NpcSettlement.prepare(
               reads,
@@ -543,7 +533,7 @@ public final class NpcCashTrades {
       throw new IllegalArgumentException("Cash pricing changed");
     outputsAbsent(reads, t);
     custody(reads, q.world(), t, settling ? Custody.State.WITNESSED : Custody.State.RESERVED);
-    var value = validateCash(reads, q.world(), t, settling);
+    var value = validateCash(reads, q.world(), t, settling, q.denominationManifest());
     if (value.total() != q.inputCashMinor()
         || value.unmarked() != q.operatorCashMinor()
         || !value.lots().equals(q.inputLots()))
@@ -721,9 +711,9 @@ public final class NpcCashTrades {
   }
 
   private static TraderCash.CashValue validateCash(
-      JournalEngine.ReadView reads, WorldId world, Terms terms, boolean own) {
+      JournalEngine.ReadView reads, WorldId world, Terms terms, boolean own, String manifest) {
     return TraderCash.validateCash(
-        reads, world, terms.cashCurrency(), terms.cash(), terms.inputCustody(), own);
+        reads, world, terms.cashCurrency(), terms.cash(), terms.inputCustody(), own, manifest);
   }
 
   static Map<UUID, Integer> markedQuantities(List<Deposits.Slot> slots) {

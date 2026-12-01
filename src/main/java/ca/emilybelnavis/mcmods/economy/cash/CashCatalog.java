@@ -27,6 +27,8 @@ public final class CashCatalog {
   private static final DeferredRegister<CreativeModeTab> TABS =
       DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "economy");
   private static final Map<String, Denomination> CASH;
+  public static final String RETIRED_US_PENNY = "economy:usd_coin_1";
+  private static final List<Denomination> ISSUABLE;
   private static final List<String> TAB_IDS;
 
   static {
@@ -172,6 +174,10 @@ public final class CashCatalog {
     register(cash, "chf_bill_200", EconomyCurrency.CHF, 20000L, true);
     register(cash, "chf_bill_1000", EconomyCurrency.CHF, 100000L, true);
     CASH = Collections.unmodifiableMap(cash);
+    ISSUABLE =
+        CASH.values().stream()
+            .filter(value -> !RETIRED_US_PENNY.equals("economy:" + value.id()))
+            .toList();
     var tabs = new ArrayList<String>();
     var overview =
         TABS.register(
@@ -190,7 +196,7 @@ public final class CashCatalog {
                                   .get());
                           output.accept(
                               ca.emilybelnavis.mcmods.economy.banker.desk.DeskCatalog.ITEM.get());
-                          CASH.values().forEach(value -> addCashDesigns(output, value));
+                          ISSUABLE.forEach(value -> addCashDesigns(output, value));
                           CardCatalog.collectibles()
                               .forEach(value -> output.accept(value.item().get()));
                         })
@@ -245,6 +251,11 @@ public final class CashCatalog {
 
   public static List<Denomination> all() {
     return List.copyOf(CASH.values());
+  }
+
+  /** Current output denominations. Registered historical items remain available for redemption. */
+  public static List<Denomination> issuable() {
+    return ISSUABLE;
   }
 
   public static List<String> tabIds() {
@@ -312,7 +323,7 @@ public final class CashCatalog {
                 .icon(() -> new ItemStack(CASH.get(icon).item().get()))
                 .displayItems(
                     (parameters, output) ->
-                        CASH.values().stream()
+                        ISSUABLE.stream()
                             .filter(value -> value.currency() == currency)
                             .forEach(value -> addCashDesigns(output, value)))
                 .build());
