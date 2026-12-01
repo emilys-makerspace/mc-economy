@@ -9,6 +9,7 @@ import ca.emilybelnavis.mcmods.economy.fx.*;
 import ca.emilybelnavis.mcmods.economy.institution.*;
 import ca.emilybelnavis.mcmods.economy.journal.*;
 import ca.emilybelnavis.mcmods.economy.storage.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.*;
 import java.util.*;
@@ -305,8 +306,12 @@ class CashServicePricingTest {
                       List.of(Deposits.FACT),
                       8));
       for (var fact : facts) {
-        assertEquals("3", fact.get("record_version"));
-        Deposits.validateFactV3(fact.get("payload"));
+        assertEquals("4", fact.get("record_version"));
+        String payload = fact.get("payload");
+        Deposits.validateFactV4(payload);
+        var legacy = pricedV3(payload, ";USD_CASH_MINOR_V4", ";PRICED_MINOR_V3");
+        assertEquals(
+            preview.credit(), Deposits.decodeFact(legacy, 3).reservation().preview().credit());
         assertThrows(
             IllegalArgumentException.class, () -> Deposits.validateFactV2(fact.get("payload")));
       }
@@ -337,15 +342,40 @@ class CashServicePricingTest {
           f.store.transaction(
               tx ->
                   tx.query(
-                      "SELECT payload FROM journal_records WHERE record_type=?",
+                      "SELECT record_version,payload FROM journal_records WHERE record_type=?",
                       List.of(Withdrawals.FACT),
                       8));
       for (var fact : facts) {
-        Withdrawals.validateFactV3(fact.get("payload"));
+        assertEquals("6", fact.get("record_version"));
+        String payload = fact.get("payload");
+        Withdrawals.validateFactV6(payload);
+        var legacy =
+            pricedV3(
+                payload,
+                "settlement=" + pack("USD_CASH_V6"),
+                "settlement=" + pack("PRICED_MINOR_V3"));
+        assertEquals(
+            preview.debit(), Withdrawals.decodeFact(legacy, 3).reservation().preview().debit());
         assertThrows(
             IllegalArgumentException.class, () -> Withdrawals.validateFactV2(fact.get("payload")));
       }
     }
+  }
+
+  // For these exact USD 20 fixtures the V3 preview had identical monetary terms and a different
+  // marker.
+  private static String pricedV3(String record, String currentMarker, String v3Marker) {
+    String[] fields = record.split("\\|", -1);
+    String preview = new String(Base64.getUrlDecoder().decode(fields[4]), StandardCharsets.UTF_8);
+    assertTrue(preview.contains(currentMarker));
+    fields[4] = pack(preview.replace(currentMarker, v3Marker));
+    return String.join("|", fields);
+  }
+
+  private static String pack(String value) {
+    return Base64.getUrlEncoder()
+        .withoutPadding()
+        .encodeToString(value.getBytes(StandardCharsets.UTF_8));
   }
 
   @Test
