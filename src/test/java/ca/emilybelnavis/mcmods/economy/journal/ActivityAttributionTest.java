@@ -375,7 +375,7 @@ class ActivityAttributionTest {
               store.snapshot().worldId(), bank, FinancialAccounts.Role.CASH, CAD);
       long before = capacity(store, cash.id());
       long totalBefore = capacityTotal(store);
-      assertEquals(36_000_000_000L, before);
+      assertEquals(3_600_000_000_000L, before);
       var kind = new Kind("fixture:activity", "fixture:bank-cash-transfer");
       var registration =
           new JournalEngine.Registration(

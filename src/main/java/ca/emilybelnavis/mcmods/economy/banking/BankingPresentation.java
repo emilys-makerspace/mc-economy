@@ -18,6 +18,15 @@ final class BankingPresentation {
 
   private BankingPresentation() {}
 
+  static List<String> lines(BankingMenu.Access access, String page, List<String> source) {
+    // Consent reviews contain the exact provider and external key the founder is authorizing.
+    // The integration creation receipt contains the company ID that founder needs to share.
+    if (access == BankingMenu.Access.CORPORATION
+        && (page.equals("office_integrations") || page.equals("office_creation_receipt")))
+      return List.copyOf(source);
+    return lines(source);
+  }
+
   static List<String> lines(List<String> source) {
     var result = new ArrayList<String>();
     boolean hideOutcomeCode = false;

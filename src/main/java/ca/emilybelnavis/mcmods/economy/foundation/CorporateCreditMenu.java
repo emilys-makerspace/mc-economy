@@ -37,24 +37,30 @@ public final class CorporateCreditMenu {
               if (!bank.id().key().equals(endpoint.bank())
                   || !banking.permits(reads, company, Managers.Use.BORROW, endpoint.account()))
                 throw new IllegalArgumentException();
+              boolean windingDown =
+                  !reads
+                      .query(
+                          "SELECT 1 FROM corporations WHERE id=? AND state='WINDING_DOWN'",
+                          List.of(company.id().toString()),
+                          1)
+                      .isEmpty();
               var line =
                   CorporateCredit.find(reads, endpoint.account(), services.financialMillis());
               var offers = new ArrayList<Offer>();
               var details = new ArrayList<String>();
               details.add(company.name() + " ⋅ " + bank.name());
+              if (windingDown) details.add(CorporateKiosk.t("credit_wind_down"));
               if (line.isPresent()) {
                 var facility = line.get();
-                details.add(
-                    "Credit limit "
-                        + money(account, facility.limit())
-                        + " · Available "
-                        + money(account, facility.available()));
+                String limit = "Credit limit " + money(account, facility.limit());
+                if (!windingDown) limit += " · Available " + money(account, facility.available());
+                details.add(limit);
                 details.add(
                     "Balance due "
                         + money(account, facility.debt())
                         + " · Interest "
                         + money(account, facility.interest()));
-                if (facility.available() > 0)
+                if (!windingDown && facility.available() > 0)
                   offers.add(
                       new Offer(
                           CorporateCredit.Action.BORROW, facility.network(), facility.revision()));
@@ -66,9 +72,9 @@ public final class CorporateCreditMenu {
                   offers.add(
                       new Offer(
                           CorporateCredit.Action.CLOSE, facility.network(), facility.revision()));
-              } else if (bank.networks().isEmpty()) {
+              } else if (!windingDown && bank.networks().isEmpty()) {
                 details.add(UiText.t("ui.finance.creditmenus.no_offers"));
-              } else {
+              } else if (!windingDown) {
                 var capital =
                     CorporateCapital.profile(reads, company.id()).orElseThrow().required();
                 if (capital == null || capital.currency() != account.currency()) {

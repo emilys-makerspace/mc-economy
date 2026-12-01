@@ -212,9 +212,10 @@ class BankingSettingsTest {
     assertTrue(
         UiText.render(BankingAccounts.failureMessage("BANK_CURRENCY_EXISTS"), "en_gb")
             .contains("already have"));
-    assertTrue(
-        UiText.render(BankingAccounts.failureMessage("ACCOUNT_PROTECTED"), "en_gb")
-            .contains("cannot be closed"));
+    String protectedAccount =
+        UiText.render(BankingAccounts.failureMessage("ACCOUNT_PROTECTED"), "en_gb");
+    assertTrue(protectedAccount.contains("primary account"));
+    assertTrue(protectedAccount.contains("last open bank account"));
     assertTrue(
         UiText.render(BankingAccounts.failureMessage("ACTIVE_HOLD"), "en_gb").contains("reserved"));
     assertTrue(

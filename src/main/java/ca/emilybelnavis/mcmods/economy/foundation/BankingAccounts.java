@@ -1491,35 +1491,43 @@ public final class BankingAccounts {
     }
     if (action.equals("corp_lookup")) {
       String search = value.strip();
-      PlayerId target = null;
-      AccountId reference = null;
+      var player = audience.player();
+      java.util.concurrent.CompletionStage<CorporateKiosk.Destination> destination;
       if (search.matches("[A-Za-z0-9_]{1,16}")) {
-        var server = audience.player().server;
-        var online = server.getPlayerList().getPlayerByName(search);
-        var id =
-            online != null
-                ? online.getUUID()
-                : Optional.ofNullable(server.getProfileCache())
-                    .flatMap(c -> c.get(search))
-                    .map(com.mojang.authlib.GameProfile::getId)
-                    .orElse(null);
-        if (id != null) target = new PlayerId(id);
-      } else if (search.matches("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"))
-        reference = new AccountId(UUID.fromString(search));
-      if (target == null && reference == null) {
+        destination =
+            CorporationOffice.playerId(player, search)
+                .thenComposeAsync(
+                    found -> {
+                      if (!audience.live()) throw new IllegalStateException("Menu closed");
+                      return kiosk.resolveDestination(
+                          state.company,
+                          state.companyAccount,
+                          state.closingCompanyAccount,
+                          new PlayerId(found.orElseThrow()),
+                          null);
+                    },
+                    player.server);
+      } else if (search.matches(
+          "(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")) {
+        destination =
+            kiosk.resolveDestination(
+                state.company,
+                state.companyAccount,
+                state.closingCompanyAccount,
+                null,
+                new AccountId(UUID.fromString(search)));
+      } else {
         companyInputError(audience, "recipient_unavailable");
         return;
       }
       audience.menu().setBusy(true);
-      kiosk
-          .resolveDestination(
-              state.company, state.companyAccount, state.closingCompanyAccount, target, reference)
-          .whenComplete(
-              (dest, error) -> {
-                if (!audience.live()) return;
-                if (error != null) companyInputError(audience, "recipient_unavailable");
-                else chooseCompanyDestination(audience, state, banking, kiosk, dest);
-              });
+      destination.whenCompleteAsync(
+          (dest, error) -> {
+            if (!audience.live()) return;
+            if (error != null) companyInputError(audience, "recipient_unavailable");
+            else chooseCompanyDestination(audience, state, banking, kiosk, dest);
+          },
+          player.server);
       return;
     }
     if (action.equals("corp_funding")) {
@@ -3687,8 +3695,7 @@ public final class BankingAccounts {
           UiText.t("ui.bank.limit_4_open_accounts_a_bank_branch_is_require.040bdf");
       case "BANK_CURRENCY_EXISTS" ->
           UiText.t("ui.bank.you_already_have_an_open_account_in_this_curre.eaedc1");
-      case "ACCOUNT_PROTECTED" ->
-          UiText.t("ui.bank.your_primary_and_world_currency_accounts_canno.2615f6");
+      case "ACCOUNT_PROTECTED" -> UiText.t("ui.bank.close.protected_primary_or_last");
       case "ACTIVE_HOLD", "RESTRICTED_FUNDS" ->
           UiText.t("ui.bank.this_account_has_reserved_or_restricted_funds_.8c75d2");
       case "UNRESOLVED_OBLIGATION" ->

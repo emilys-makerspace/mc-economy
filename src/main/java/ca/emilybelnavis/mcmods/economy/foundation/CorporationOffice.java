@@ -9,7 +9,9 @@ import ca.emilybelnavis.mcmods.economy.institution.BankProviders;
 import ca.emilybelnavis.mcmods.economy.institution.InstitutionCatalog;
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -241,6 +243,12 @@ public final class CorporationOffice {
       CorporationService service,
       CorporationCommands commands,
       String value) {
+    if (value.equals("integration_receipts") || value.startsWith("integration_receipts:")) {
+      int separator = value.indexOf(':');
+      CorporationConsent.receipts(
+          player, menu, separator < 0 ? 0 : Integer.parseInt(value.substring(separator + 1)));
+      return;
+    }
     if (value.startsWith("companies:") || value.equals("companies")) {
       UUID after = value.equals("companies") ? null : UUID.fromString(value.substring(10));
       load(
@@ -355,8 +363,7 @@ public final class CorporationOffice {
       case "integrations" -> CorporationConsent.office(player, menu);
       case "revoke", "grants_next", "grants_first" ->
           CorporationConsent.grants(player, menu, value);
-      case "integration_approve", "integration_lookup" ->
-          CorporationConsent.officeAction(player, menu, value);
+      case "integration_approve" -> CorporationConsent.officeAction(player, menu, value);
       default -> throw new IllegalArgumentException("Action unavailable");
     }
   }
@@ -427,13 +434,31 @@ public final class CorporationOffice {
                 "office_rights", List.of("Change manager permissions"), "", found.orElseThrow()));
   }
 
+  static CompletionStage<Optional<UUID>> playerId(ServerPlayer player, String name) {
+    var online = player.server.getPlayerList().getPlayerByName(name);
+    if (online != null) return CompletableFuture.completedFuture(Optional.of(online.getUUID()));
+    var cache = player.server.getProfileCache();
+    if (cache == null) return CompletableFuture.completedFuture(Optional.empty());
+    try {
+      return cache
+          .getAsync(name)
+          .thenApply(profile -> profile.map(com.mojang.authlib.GameProfile::getId));
+    } catch (IllegalStateException | RejectedExecutionException e) {
+      return CompletableFuture.failedFuture(e);
+    }
+  }
+
   static String playerName(ServerPlayer player, UUID id) {
+    return playerName(player, id, "Unknown player");
+  }
+
+  static String playerName(ServerPlayer player, UUID id, String fallback) {
     var live = player.server.getPlayerList().getPlayer(id);
     if (live != null) return live.getGameProfile().getName();
     var cache = player.server.getProfileCache();
     return cache == null
-        ? "Unknown player"
-        : cache.get(id).map(com.mojang.authlib.GameProfile::getName).orElse("Unknown player");
+        ? fallback
+        : cache.get(id).map(com.mojang.authlib.GameProfile::getName).orElse(fallback);
   }
 
   private static void select(
@@ -443,6 +468,11 @@ public final class CorporationOffice {
       CorporationService service,
       CorporationCommands commands,
       String value) {
+    if (value.startsWith("consent:")) {
+      CorporationConsent.selectReceipt(
+          player, menu, UUID.fromString(value.substring("consent:".length())));
+      return;
+    }
     if (value.startsWith("grant:")) {
       CorporationConsent.selectGrant(player, menu, value);
       return;
@@ -556,15 +586,19 @@ public final class CorporationOffice {
       }
       case "office_appoint" -> {
         require(f, 1);
-        var target = player.server.getPlayerList().getPlayerByName(f[0]);
-        UUID id =
-            target == null
-                ? Optional.ofNullable(player.server.getProfileCache())
-                    .flatMap(c -> c.get(f[0]))
-                    .orElseThrow(() -> new IllegalArgumentException("Unknown player name"))
-                    .getId()
-                : target.getUUID();
-        commands.changeManager(state.company, id, Managers.Mutation.APPOINT, 0, "view", "all");
+        var company = state.company;
+        load(
+            player,
+            menu,
+            playerId(player, f[0]),
+            found ->
+                commands.changeManager(
+                    company,
+                    found.orElseThrow(() -> new IllegalArgumentException("Unknown player name")),
+                    Managers.Mutation.APPOINT,
+                    0,
+                    "view",
+                    "all"));
       }
       case "office_rights" -> {
         require(f, 2);

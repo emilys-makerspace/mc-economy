@@ -151,7 +151,7 @@ public final class CorporatePayments {
     validateEndpoints(source, target, membershipRevision, drain);
     try {
       var accounts = accounts(reads, actor, source, target, membershipRevision, drain);
-      return Optional.of(approvedTerms(reads, source, accounts, principal, drain, now));
+      return Optional.of(approvedTerms(reads, source, target, accounts, principal, drain, now));
     } catch (Refusal | CurrencyConversion.Rejected | ArithmeticException unavailable) {
       return Optional.empty();
     }
@@ -163,7 +163,13 @@ public final class CorporatePayments {
       validateEndpoints(source, target, 0, false);
       return Optional.of(
           approvedTerms(
-              reads, source, paymentAccounts(reads, source, target), principal, false, now));
+              reads,
+              source,
+              target,
+              paymentAccounts(reads, source, target),
+              principal,
+              false,
+              now));
     } catch (Refusal | CurrencyConversion.Rejected | ArithmeticException unavailable) {
       return Optional.empty();
     }
@@ -172,11 +178,13 @@ public final class CorporatePayments {
   private static Terms approvedTerms(
       JournalEngine.ReadView reads,
       Endpoint source,
+      Endpoint target,
       Accounts accounts,
       long principal,
       boolean drain,
       long now) {
     var terms = terms(reads, source, accounts, principal, drain, now);
+    initialCapitalRecipient(reads, source, target, new Money(accounts.to(), terms.credit()));
     requireFunds(reads, source, accounts.from(), terms, drain);
     return terms;
   }
@@ -215,13 +223,12 @@ public final class CorporatePayments {
                   payment.membershipRevision(),
                   payment.drain())
               : paymentAccounts(reads, source, target);
-      if (source.owner().owner() instanceof PartyRef.Organization org
-          && !CorporateCapital.profile(reads, org.id().value()).orElseThrow().funded())
-        return reject("CORPORATION_CAPITAL_REQUIRED");
       var actual = terms(reads, source, accounts, reviewed.principal(), payment.drain(), now);
       if (!actual.equals(reviewed)) return reject("CORPORATE_PAYMENT_STALE");
       var from = accounts.from();
       var to = accounts.to();
+      var credit = new Money(to, reviewed.credit());
+      var initialCapital = initialCapitalRecipient(reads, source, target, credit);
       requireFunds(reads, source, from, reviewed, payment.drain());
       UUID payer = source.account().value();
       var legs = new ArrayList<PostingBatch.Leg>();
@@ -285,14 +292,9 @@ public final class CorporatePayments {
                 principal.projections().apply(tx);
                 if (feeCommit != null) feeCommit.projections().apply(tx);
               });
-      if (target.owner().owner() instanceof PartyRef.Organization company) {
-        var profile = CorporateCapital.profile(reads, company.id().value()).orElseThrow();
-        if (!profile.funded() && !(source.owner().owner() instanceof PartyRef.Player))
-          return reject("CORPORATION_CAPITAL_REQUIRED");
-        return CorporateCapital.fund(
-            reads, company.id().value(), new Money(to, reviewed.credit()), transfer);
-      }
-      return transfer;
+      return initialCapital == null
+          ? transfer
+          : CorporateCapital.fund(initialCapital, credit, transfer);
     } catch (Refusal denied) {
       return reject(denied.getMessage());
     } catch (CurrencyConversion.Rejected conversion) {
@@ -300,6 +302,22 @@ public final class CorporatePayments {
     } catch (ArithmeticException overflow) {
       return reject("POSTING_OVERFLOW");
     }
+  }
+
+  /** Returns the company whose initial capital would be paid by this transfer, if any. */
+  private static UUID initialCapitalRecipient(
+      JournalEngine.ReadView reads, Endpoint source, Endpoint target, Money credited) {
+    if (source.owner().owner() instanceof PartyRef.Organization payer
+        && !CorporateCapital.profile(reads, payer.id().value()).orElseThrow().funded())
+      throw new Refusal("CORPORATION_CAPITAL_REQUIRED");
+    if (!(target.owner().owner() instanceof PartyRef.Organization recipient)) return null;
+    UUID company = recipient.id().value();
+    var profile = CorporateCapital.profile(reads, company).orElseThrow();
+    if (!profile.funded() && source.corporate()) throw new Refusal("CORPORATION_CAPITAL_REQUIRED");
+    if (profile.required() == null) throw new Refusal("CORPORATION_ISSUE_SHARES_FIRST");
+    if (profile.funded()) return null;
+    if (!profile.required().equals(credited)) throw new Refusal("CORPORATION_CAPITAL_AMOUNT");
+    return company;
   }
 
   private static Accounts accounts(

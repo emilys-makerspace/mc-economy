@@ -110,14 +110,12 @@ class AccountLifecycleTest {
       select(store);
       var owner = owner(store.snapshot().worldId(), player);
       var primary = accountId();
-      var denominationBank = accountId();
       var source = accountId();
       var foreign = accountId();
       var otherPlayer = new PlayerId(UUID.randomUUID());
       store.transaction(
           tx -> {
             insertBank(tx, primary, player, EUR, true);
-            insertBank(tx, denominationBank, player, CAD, false);
             insertBank(tx, source, player, JPY, false);
             insertBank(tx, foreign, otherPlayer, USD, false);
             return null;
@@ -134,9 +132,6 @@ class AccountLifecycleTest {
       assertEquals(AccountLifecycle.Eligibility.ACCOUNT_PROTECTED, lastAccount);
       assertEquals(
           "ACCOUNT_PROTECTED", close(store, owner, new Close(primary, 1, null, null), untouched));
-      assertEquals(
-          "ACCOUNT_PROTECTED",
-          close(store, owner, new Close(denominationBank, 1, null, null), untouched));
       assertEquals(
           "ACCOUNT_STALE", close(store, owner, new Close(source, 2, null, null), untouched));
       assertEquals(
@@ -175,7 +170,8 @@ class AccountLifecycleTest {
   }
 
   @Test
-  void interruptedClosureRollsBackAndRetainsClosedIdentityAfterRestart() throws Exception {
+  void interruptedWorldCurrencyClosureRollsBackAndRetainsClosedIdentityAfterRestart()
+      throws Exception {
     var harness = new FailureHarness();
     var store = harness.store;
     store.initialize(world.toRealPath());
@@ -189,8 +185,8 @@ class AccountLifecycleTest {
       owner = owner(store.snapshot().worldId(), player);
       store.transaction(
           tx -> {
-            insertBank(tx, accountId(), player, CAD, true);
-            insertBank(tx, source, player, JPY, false);
+            insertBank(tx, accountId(), player, EUR, true);
+            insertBank(tx, source, player, CAD, false);
             return null;
           });
       var attempt = closure(owner, session, operationId, request, state(0, false, false, false));
@@ -229,7 +225,7 @@ class AccountLifecycleTest {
           reopened.transaction(tx -> AccountCatalog.find(tx::query, owner, source).orElseThrow());
       assertEquals(Status.CLOSED, closed.status());
       assertEquals(2, closed.revision());
-      assertEquals(JPY, closed.currency());
+      assertEquals(CAD, closed.currency());
       var fact = engine.readAfter(original.sequence().value() - 1, 2).getFirst();
       assertEquals(player, fact.actor());
       assertEquals(owner.world(), fact.worldId());

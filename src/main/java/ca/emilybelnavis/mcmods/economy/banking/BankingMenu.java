@@ -683,7 +683,7 @@ public final class BankingMenu extends AbstractContainerMenu {
     var visibleLines =
         debug || page.equals("account_overview")
             ? List.copyOf(lines)
-            : BankingPresentation.lines(lines);
+            : BankingPresentation.lines(access(), page, lines);
     var visibleStatus = debug ? status : BankingPresentation.status(status);
     String language = inventory.player instanceof ServerPlayer p ? UiText.language(p) : "en_gb";
     BankingNetwork.Snapshot snapshot;

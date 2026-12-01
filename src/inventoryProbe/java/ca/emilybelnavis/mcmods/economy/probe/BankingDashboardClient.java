@@ -12,12 +12,16 @@ import ca.emilybelnavis.mcmods.economy.journal.*;
 import ca.emilybelnavis.mcmods.economy.terminal.*;
 import java.nio.file.*;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.*;
@@ -41,7 +45,12 @@ public final class BankingDashboardClient {
   private boolean commandCommitted;
   private final String witnessManager = UUID.randomUUID().toString();
   private int corporateTransfers;
-  private UUID lastCorporateOperation;
+  private UUID lastCorporateOperation, consentCompany;
+  private final UUID consentCreation = UUID.randomUUID();
+  private final String consentKey = UUID.randomUUID().toString();
+  private final String pendingKey = UUID.randomUUID().toString();
+  private CorporationIntegration consentProvider;
+  private CompletableFuture<CorporationIntegration.Status> consentReply;
   private final String witnessName = "Cedar Field Studio";
   private final boolean historyMode = Boolean.getBoolean("economy.bankingHistoryProbe");
   private final long started = System.nanoTime();
@@ -899,7 +908,29 @@ public final class BankingDashboardClient {
                 && menu.lines().stream()
                     .noneMatch(l -> l.contains(lastCorporateOperation.toString())),
             "Recovered same corporate operation");
-        finish(client, true);
+        requestConsent(
+            client,
+            player -> {
+              var mod =
+                  net.neoforged.fml.ModList.get()
+                      .getModContainerById("economy_inventory_probe")
+                      .orElseThrow();
+              consentProvider =
+                  CorporationIntegration.register(
+                      player.server,
+                      mod,
+                      "economy_inventory_probe:corporations",
+                      Set.of(
+                          CorporationIntegration.Capability.CREATE,
+                          CorporationIntegration.Capability.FIND));
+              return consentProvider.requestCreate(
+                  player,
+                  consentCreation,
+                  consentKey,
+                  "Spruce Field Studio",
+                  UUID.fromString(personalAccount));
+            });
+        next(70);
       }
       case 54 -> {
         if (!fresh(menu)) return;
@@ -925,8 +956,153 @@ public final class BankingDashboardClient {
         pressOffered(client, menu, "corp_send", "");
         next(48);
       }
+      case 70, 73, 77 -> {
+        var expected =
+            step == 77
+                ? CorporationIntegration.Status.UNAVAILABLE
+                : CorporationIntegration.Status.APPROVAL_REQUIRED;
+        if (!consentReplied(expected)) return;
+        client.player.connection.sendCommand("economy corp gui");
+        next(step + 1);
+      }
+      case 71, 74, 78, 81 -> {
+        if (!openConnectedMods(client, menu)) return;
+        if (step == 71 || step == 74) {
+          require(
+              menu.lines().stream().anyMatch(line -> line.contains(consentKey)),
+              "Exact UUID-shaped external key in consent terms");
+          pressOffered(client, menu, "office_page", "integration_approve");
+        } else {
+          require(
+              menu.lines().stream().anyMatch(line -> line.contains(pendingKey)),
+              "Second creation request still pending");
+          pressOffered(client, menu, "office_page", step == 78 ? "integration_receipts" : "revoke");
+        }
+        next(step + 1);
+      }
+      case 72 -> {
+        if (!menu.page().equals("office_creation_receipt")) return;
+        String prefix = "Company ID: ";
+        String receipt = menu.lines().getFirst();
+        require(receipt.startsWith(prefix), "Creation receipt identifies the company");
+        consentCompany = UUID.fromString(receipt.substring(prefix.length()));
+        requestConsent(
+            client,
+            player ->
+                consentProvider.requestPermissions(
+                    player,
+                    UUID.randomUUID(),
+                    consentKey,
+                    new CorporationIntegration.Permission(
+                        consentCompany,
+                        1,
+                        0,
+                        Set.of(CorporationIntegration.Capability.FIND),
+                        Set.of())));
+        next(73);
+      }
+      case 75 -> {
+        if (!menu.page().equals("office_result")) return;
+        require(menu.lines().contains("Request completed."), "FIND permission approved");
+        requestConsent(
+            client,
+            player ->
+                consentProvider.requestCreate(
+                    player,
+                    UUID.randomUUID(),
+                    pendingKey,
+                    "Elm Field Studio",
+                    UUID.fromString(personalAccount)));
+        next(76);
+      }
+      case 76 -> {
+        if (!consentReplied(CorporationIntegration.Status.APPROVAL_REQUIRED)) return;
+        requestConsent(
+            client,
+            player ->
+                consentProvider.requestCreate(
+                    player,
+                    UUID.randomUUID(),
+                    "conflict",
+                    "Fir Field Studio",
+                    UUID.fromString(personalAccount)));
+        next(77);
+      }
+      case 79 -> {
+        if (!menu.page().equals("office_choices")) return;
+        var receipt =
+            menu.choices().stream()
+                .filter(
+                    c ->
+                        c.value().startsWith("consent:")
+                            && c.label().contains(consentCreation.toString()))
+                .findFirst()
+                .orElseThrow();
+        pressChoice(client, receipt);
+        next(80);
+      }
+      case 80 -> {
+        if (!menu.page().equals("office_creation_receipt")) return;
+        require(
+            menu.lines().contains("Company ID: " + consentCompany),
+            "Original incorporation receipt recovered while another review is pending");
+        client.player.connection.sendCommand("economy corp gui");
+        next(81);
+      }
+      case 82 -> {
+        if (!offered(menu, "office_pick", "grant:0")) return;
+        pressOffered(client, menu, "office_pick", "grant:0");
+        next(83);
+      }
+      case 83 -> {
+        if (!offered(menu, "office_page", "integration_approve")) return;
+        require(
+            menu.lines().stream()
+                .anyMatch(line -> line.contains("Remove access") && line.contains(consentKey)),
+            "Founder revocation replaces pending provider proposal");
+        pressOffered(client, menu, "office_page", "integration_approve");
+        next(84);
+      }
+      case 84 -> {
+        if (!menu.page().equals("office_result")) return;
+        require(menu.lines().contains("Request completed."), "Revocation committed");
+        requestConsent(client, player -> consentProvider.permissions(consentKey));
+        next(85);
+      }
+      case 85 -> {
+        if (consentReplied(CorporationIntegration.Status.DENIED)) finish(client, true);
+      }
       default -> throw new IllegalStateException("Corporate witness stage " + step);
     }
+  }
+
+  private boolean openConnectedMods(Minecraft client, BankingMenu menu) {
+    if (menu.page().equals("office_integrations")) return true;
+    if (offered(menu, "office_page", "more")) pressOffered(client, menu, "office_page", "more");
+    else if (offered(menu, "office_page", "integrations"))
+      pressOffered(client, menu, "office_page", "integrations");
+    return false;
+  }
+
+  private <T> void requestConsent(
+      Minecraft client,
+      Function<ServerPlayer, CompletionStage<CorporationIntegration.Result<T>>> request) {
+    var server = client.getSingleplayerServer();
+    var founder = client.player.getUUID();
+    consentReply =
+        CompletableFuture.supplyAsync(
+                () -> request.apply(server.getPlayerList().getPlayer(founder)), server)
+            .thenCompose(stage -> stage)
+            .thenApply(CorporationIntegration.Result::status);
+  }
+
+  private boolean consentReplied(CorporationIntegration.Status expected) {
+    if (!consentReply.isDone()) return false;
+    var actual = consentReply.join();
+    require(
+        actual == expected,
+        "Provider consent result expected " + expected + ", received " + actual);
+    return true;
   }
 
   private static void press(BankingScreen screen, String action) {
@@ -1101,7 +1277,7 @@ public final class BankingDashboardClient {
                   new SameCurrency.Adjustment(
                       actor,
                       new SameCurrency.Revision(account.id(), account.revision()),
-                      new Money(account.currency(), corporateMode ? 100_000 : 10_000));
+                      new Money(account.currency(), corporateMode ? 200_000 : 10_000));
               var intent =
                   new Journal.Intent(
                       new OperationId(fundingOperation),
@@ -1297,7 +1473,7 @@ public final class BankingDashboardClient {
                 + ". Three post-render History screenshots plus reused setup captures, GUI scale2. Local single-client evidence only; no latency/multiplayer/restart/debt claim.\n";
       if (success && corporateMode)
         evidence =
-            "PASS founder registration, manager appointment, company selection, CAD account opening, CAD 10 contribution, CAD 4 payment, corporate statement showing both original postings and lookup of the original payment receipt. Fresh singleplayer kiosk.\n";
+            "PASS founder registration, manager appointment, company selection, CAD account opening, CAD 10 contribution, CAD 4 payment, corporate statement showing both original postings and lookup of the original payment receipt. Integration creation displayed the exact external key and returned the company ID. A conflicting creation was refused, the founder retrieved the original receipt with another proposal pending, and revocation preempted that proposal and removed FIND access. Fresh singleplayer kiosk.\n";
       String prefix =
           corporateMode
               ? "corporate-workflow"

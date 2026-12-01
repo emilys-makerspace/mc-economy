@@ -4,6 +4,7 @@ import ca.emilybelnavis.mcmods.economy.api.*;
 import ca.emilybelnavis.mcmods.economy.api.Identifiers.*;
 import ca.emilybelnavis.mcmods.economy.banking.*;
 import ca.emilybelnavis.mcmods.economy.fx.*;
+import ca.emilybelnavis.mcmods.economy.institution.InstitutionCatalog;
 import ca.emilybelnavis.mcmods.economy.journal.*;
 import java.time.*;
 import java.util.*;
@@ -147,7 +148,7 @@ public final class BankingHistory {
                         audience,
                         state,
                         "history_detail",
-                        detailLines(d),
+                        detailLines(audience.player(), d),
                         List.of(
                             choice(
                                 "history_back",
@@ -595,7 +596,7 @@ public final class BankingHistory {
         + Instant.ofEpochMilli(r.recordedAt()).toString();
   }
 
-  private static List<String> detailLines(HistoryDetails.Detail d) {
+  private static List<String> detailLines(ServerPlayer viewer, HistoryDetails.Detail d) {
     var lines = new ArrayList<String>();
     lines.add(TerminalMenus.activity(d.service()) + " · " + Instant.ofEpochMilli(d.recordedAt()));
     for (var movement : d.movements()) lines.add(money(movement.amount()));
@@ -604,12 +605,14 @@ public final class BankingHistory {
         && d.fee().amount().minorUnits() != 0)
       lines.add(UiText.t("ui.bank.fee.1069ca") + money(d.fee().amount()));
     if (d.counterparty().visibility() == HistoryDetails.Visibility.CAPTURED) {
-      var other = d.counterparty().label();
-      if (other.startsWith("economy:bank/"))
-        ca.emilybelnavis.mcmods.economy.institution.InstitutionCatalog.find(
-                new ca.emilybelnavis.mcmods.economy.institution.InstitutionCatalog.InstitutionId(
-                    other))
-            .ifPresent(bank -> lines.add(UiText.t("ui.bank.counterparty.e9a8e2") + bank.name()));
+      String label = d.counterparty().label();
+      String name =
+          InstitutionCatalog.all(d.movements().getFirst().amount().currency()).stream()
+              .filter(entry -> entry.id().key().equals(label))
+              .map(InstitutionCatalog.Entry::name)
+              .findFirst()
+              .orElseGet(() -> counterpartyLabel(viewer, label));
+      lines.add(UiText.t("ui.bank.counterparty.e9a8e2") + name);
     }
     for (var rate : d.fx()) {
       lines.add(
@@ -622,6 +625,29 @@ public final class BankingHistory {
                   : UiText.t("ui.bank.captured_publication_unavailable.6cff1e")));
     }
     return lines;
+  }
+
+  private static String counterpartyLabel(ServerPlayer viewer, String label) {
+    if (label.startsWith("Trader "))
+      return UiText.t(
+          "ui.bank.history_trader", shortReference(label.substring("Trader ".length())));
+    int separator = label.indexOf(':');
+    if (separator < 0) return label;
+    String reference = label.substring(separator + 1);
+    return switch (label.substring(0, separator)) {
+      case "player" ->
+          CorporationOffice.playerName(
+              viewer,
+              UUID.fromString(reference),
+              UiText.t("ui.bank.history_player", shortReference(reference)));
+      case "organization", "system" ->
+          UiText.t("ui.bank.history_merchant", shortReference(reference));
+      default -> label;
+    };
+  }
+
+  private static String shortReference(String id) {
+    return id.substring(0, Math.min(8, id.length()));
   }
 
   private static String fxRate(String numerator, String denominator) {

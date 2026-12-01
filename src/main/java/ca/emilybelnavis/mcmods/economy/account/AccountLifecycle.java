@@ -262,9 +262,7 @@ public final class AccountLifecycle {
     if (!openBank(source)) return Eligibility.ACCOUNT_UNAVAILABLE;
     if (source.revision() != close.expectedRevision()) return Eligibility.ACCOUNT_STALE;
     if (source.primary()) return Eligibility.ACCOUNT_PROTECTED;
-    var denomination = AccountCatalog.currentDenomination(reads);
-    if (denomination == null) return Eligibility.DENOMINATION_PENDING;
-    if (source.currency() == denomination) return Eligibility.ACCOUNT_PROTECTED;
+    if (AccountCatalog.currentDenomination(reads) == null) return Eligibility.DENOMINATION_PENDING;
     if (AccountCatalog.openBanks(reads, owner).size() <= 1) return Eligibility.ACCOUNT_PROTECTED;
     if (source.revision() == Long.MAX_VALUE) return Eligibility.REVISION_EXHAUSTED;
 

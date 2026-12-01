@@ -105,7 +105,10 @@ public final class BankingScreen extends AbstractContainerScreen<BankingMenu> {
   }
 
   private Button button(int x, int y, int width, Component label, Runnable press) {
-    label = Component.literal(cleanText(label.getString()));
+    return addButton(x, y, width, Component.literal(cleanText(label.getString())), press);
+  }
+
+  private Button addButton(int x, int y, int width, Component label, Runnable press) {
     long offeredRevision = menu.revision();
     var result =
         addRenderableWidget(
@@ -1133,12 +1136,17 @@ public final class BankingScreen extends AbstractContainerScreen<BankingMenu> {
               + (choice.action().equals("collect")
                   ? ui("ui.client.collect", choice.label())
                   : choice.label());
+      String rendered = UiTextClient.render(label);
+      boolean consentReference =
+          menu.page().equals("office_choices")
+              && choice.action().equals("office_pick")
+              && (choice.value().startsWith("consent:") || choice.value().startsWith("grant:"));
       var control =
-          button(
+          addButton(
               10,
               74 + (i - scroll) * ROW_STEP,
               286,
-              UiTextClient.component(label),
+              Component.literal(consentReference ? rendered : cleanText(rendered)),
               () -> {
                 if (choice.action().equals("destination")) {
                   destination = choice.value();

@@ -242,6 +242,27 @@ class BankingBoundaryTest {
   }
 
   @Test
+  void founderSeesExactConsentKeyAndCompanyIdAfterPublication() {
+    String company = UUID.randomUUID().toString();
+    String externalKey = "company." + "x".repeat(83) + "." + company;
+    assertEquals(128, externalKey.length());
+    var review = List.of("Connect this company to " + externalKey + ".");
+    var receipt = List.of("Company ID: " + company);
+    for (var terms :
+        Map.of("office_integrations", review, "office_creation_receipt", receipt).entrySet()) {
+      var visible =
+          BankingPresentation.lines(
+              BankingMenu.Access.CORPORATION, terms.getKey(), terms.getValue());
+      assertEquals(
+          terms.getValue(), UiPublication.render(visible, "", List.of(), "en_gb", 32).lines());
+    }
+    assertFalse(
+        BankingPresentation.lines(BankingMenu.Access.CORPORATION, "office_result", receipt)
+            .getFirst()
+            .contains(company));
+  }
+
+  @Test
   void transactionHistoryHeadingSurvivesIdentifierFiltering() {
     assertEquals(
         List.of("Transaction History", "Balance: 50.00 CAD", "12.50 CAD"),

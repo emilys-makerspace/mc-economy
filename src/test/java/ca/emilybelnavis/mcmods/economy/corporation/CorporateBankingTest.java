@@ -203,13 +203,25 @@ class CorporateBankingTest {
       var tooLittle =
           new CorporatePayments.Payment(
               source, target, 0, false, new CorporatePayments.Terms(9_999, 0, 9_999, null));
+      assertTrue(
+          store
+              .transaction(
+                  tx ->
+                      CorporatePayments.quote(
+                          tx::query, founder, source, target, 0, 9_999, false, NOW.toEpochMilli()))
+              .isEmpty());
       assertEquals(
           "CORPORATION_CAPITAL_AMOUNT",
           pay(intent(founder, PAY, tooLittle.fields()), tooLittle).result().code());
       assertEquals(0, balance(account, CAD));
-      var exact =
-          new CorporatePayments.Payment(
-              source, target, 0, false, new CorporatePayments.Terms(10_000, 0, 10_000, null));
+      var terms =
+          store
+              .transaction(
+                  tx ->
+                      CorporatePayments.quote(
+                          tx::query, founder, source, target, 0, 10_000, false, NOW.toEpochMilli()))
+              .orElseThrow();
+      var exact = new CorporatePayments.Payment(source, target, 0, false, terms);
       var request = intent(founder, PAY, exact.fields());
       assertEquals(Journal.Status.COMMITTED, pay(request, exact).status());
       assertEquals(Journal.Status.COMMITTED, pay(request, exact).status());
@@ -219,6 +231,52 @@ class CorporateBankingTest {
               .transaction(tx -> CorporateCapital.profile(tx::query, company))
               .orElseThrow()
               .funded());
+    } finally {
+      store.close();
+    }
+  }
+
+  @Test
+  void corporateBalanceAloneCannotAuthorizeNativeOrIntegrationPayment() throws Exception {
+    store.initialize(path.toRealPath());
+    try {
+      seed(bank(CAD));
+      var account = open(CAD);
+      var source =
+          endpoint(
+              new PartyRef(world(), new PartyRef.Organization(new OrganizationId(company))),
+              account,
+              CAD,
+              1);
+      var target = endpoint(new PartyRef(world(), new PartyRef.Player(founder)), personal, CAD, 0);
+      var terms =
+          store.transaction(
+              tx -> {
+                LedgerProjection.write(tx, account.value(), CAD, 100);
+                return CorporatePayments.quoteIntegration(
+                        tx::query, source, target, 100, NOW.toEpochMilli())
+                    .orElseThrow();
+              });
+      var payment = new CorporatePayments.Payment(source, target, 0, false, terms);
+      store.transaction(
+          tx -> {
+            tx.execute(
+                "UPDATE corporation_registry SET funded=0 WHERE party=?",
+                List.of(company.toString()));
+            assertTrue(
+                CorporatePayments.quoteIntegration(
+                        tx::query, source, target, 100, NOW.toEpochMilli())
+                    .isEmpty());
+            assertTrue(
+                CorporatePayments.quote(
+                        tx::query, founder, source, target, 0, 100, false, NOW.toEpochMilli())
+                    .isEmpty());
+            return null;
+          });
+      assertEquals(
+          "CORPORATION_CAPITAL_REQUIRED",
+          pay(intent(founder, PAY, payment.fields()), payment).result().code());
+      assertEquals(100, balance(account, CAD));
     } finally {
       store.close();
     }

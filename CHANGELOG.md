@@ -2,6 +2,16 @@
 
 Completed features, gameplay changes and notable fixes, grouped by date and phase/task. Newest dates appear first. Internal housekeeping, version-only changes and verification logs are omitted.
 
+## 2026-12-01
+
+- Looking up offline players for corporate payments or manager appointments no longer pauses server ticks.
+- Eligible secondary accounts can be closed even when they use the world currency.
+- Winding-down companies can repay and close existing credit facilities. New credit applications and advances are hidden.
+- Clean backups of current worlds can be restored to a separate world directory.
+- Corporation payment quotes now check the issued shares and the exact initial contribution. Integrations receive the recorded payment result even if they disconnect while the result is being delivered.
+- Founders can revoke a mod’s access while another request is pending and look up submitted requests for ten minutes. Incorporation reviews show the mod’s external key and the resulting company ID.
+- Transaction details show recorded traders, merchants and lenders. The U.S. penny has its artwork again when issued as exact change.
+
 ## 2026-11-30
 
 - ATMs and kiosks now match their bank’s debit card colours, emblem and lettering across cabinet signs and banking menus.

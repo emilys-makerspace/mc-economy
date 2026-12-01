@@ -97,14 +97,8 @@ public final class CorporateCapital {
         tx -> writeIssue(tx, profile.identifier(), command.issue()));
   }
 
-  /** Called during preparation of the actual contribution, with its final destination credit. */
-  public static JournalEngine.Decision fund(
-      JournalEngine.ReadView reads, UUID party, Money credited, JournalEngine.Commit transfer) {
-    var capital = profile(reads, party).orElse(null);
-    if (capital == null || capital.required() == null)
-      return reject("CORPORATION_ISSUE_SHARES_FIRST");
-    if (capital.funded()) return transfer;
-    if (!capital.required().equals(credited)) return reject("CORPORATION_CAPITAL_AMOUNT");
+  /** Records the reviewed initial contribution atomically with its payment. */
+  static JournalEngine.Commit fund(UUID party, Money credited, JournalEngine.Commit transfer) {
     var records = new ArrayList<>(transfer.records());
     records.add(
         new Journal.Record(

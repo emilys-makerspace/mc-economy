@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import ca.emilybelnavis.mcmods.economy.api.CorporationIntegration.Capability;
 import ca.emilybelnavis.mcmods.economy.api.Identifiers.*;
+import ca.emilybelnavis.mcmods.economy.api.Money;
 import ca.emilybelnavis.mcmods.economy.api.PartyRef;
 import ca.emilybelnavis.mcmods.economy.institution.InstitutionCatalog;
 import ca.emilybelnavis.mcmods.economy.journal.*;
@@ -112,7 +113,7 @@ class IntegrationBindingsTest {
                       .getFirst()
                       .get("actor")));
       assertEquals(900, balance(store, corporate));
-      assertEquals(50_100, balance(store, funding));
+      assertEquals(49_100, balance(store, funding));
 
       var pending = payIntent(access, payment);
       var revoked = binding(store, new IntegrationBindings.Revoke(primary, company, 1, 1));
@@ -141,7 +142,7 @@ class IntegrationBindingsTest {
           "INTEGRATION_SCOPE_DENIED",
           pay(reopened, access, payIntent(access, payment), payment).result().code());
       assertEquals(900, balance(reopened, corporate));
-      assertEquals(50_100, balance(reopened, funding));
+      assertEquals(49_100, balance(reopened, funding));
     } finally {
       reopened.close();
     }
@@ -167,9 +168,38 @@ class IntegrationBindingsTest {
   private void fundCorporate(SqliteStorage store, UUID company) {
     store.transaction(
         tx -> {
-          bankAccount(tx, corporate, "organization:" + company, false, 1_000);
+          bankAccount(tx, corporate, "organization:" + company, false, 0);
           return null;
         });
+    var world = store.snapshot().worldId();
+    var owner = new PartyRef(world, new PartyRef.Player(founder));
+    var issue =
+        new Corporations.Issue(company, 1, new Corporations.ShareIssue(10, new Money(CAD, 100)));
+    var fields = new HashMap<>(issue.fields());
+    fields.put("economy:owner", Journal.actorKey(founder));
+    var issued =
+        submit(
+            store,
+            intent(founder, Corporations.KIND, new Journal.CanonicalRequest(1, fields)),
+            Corporations.handler(owner, issue, () -> NOW).handler());
+    assertEquals("CORPORATION_SHARES_ISSUED", issued.result().code());
+    var companyOwner = new PartyRef(world, new PartyRef.Organization(new OrganizationId(company)));
+    var contribution =
+        new CorporatePayments.Payment(
+            new CorporatePayments.Endpoint(owner, funding, 1, BANK.id().key(), 1, 0),
+            new CorporatePayments.Endpoint(companyOwner, corporate, 1, BANK.id().key(), 1, 1),
+            0,
+            false,
+            new CorporatePayments.Terms(1_000, 0, 1_000, null));
+    var funded =
+        submit(
+            store,
+            intent(
+                founder,
+                new Journal.Kind("fixture:corporate", "fixture:pay"),
+                new Journal.CanonicalRequest(1, contribution.fields())),
+            (i, reads) -> CorporatePayments.prepare(i, reads, contribution, NOW));
+    assertEquals("CORPORATE_PAYMENT_SETTLED", funded.result().code());
   }
 
   private static void bankAccount(

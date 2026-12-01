@@ -359,7 +359,6 @@ public final class CorporationProviders implements CorporationIntegration {
               }
               var outcome = delivery.outcome();
               if (outcome.status() == Journal.Status.UNKNOWN) unresolved.add(operation);
-              if (!live()) return fail(Status.UNAVAILABLE, "PROVIDER_DISABLED");
               return receipt(operation, outcome.status(), outcome.result().code());
             },
             server);
@@ -448,22 +447,21 @@ public final class CorporationProviders implements CorporationIntegration {
                         "Integration "
                             + provider
                             + " requested incorporation. The selected funding account is unavailable."));
-              } else if (!CorporationConsent.offer(
-                  founder,
-                  services,
-                  operation,
-                  new IntegrationBindings.Create(k, new Corporations.Register(name, fee.get())),
-                  () -> enabled)) {
+                return fail(Status.UNAVAILABLE, "CONSENT_UNAVAILABLE");
+              }
+              var offered =
+                  offer(
+                      founder,
+                      operation,
+                      new IntegrationBindings.Create(
+                          k, new Corporations.Register(name, fee.get())));
+              if (offered.status() != Status.APPROVAL_REQUIRED)
                 founder.sendSystemMessage(
                     net.minecraft.network.chat.Component.literal(
                         "Integration "
                             + provider
                             + " requested incorporation. A confirmation is currently unavailable."));
-              }
-              return new Result<>(
-                  Status.APPROVAL_REQUIRED,
-                  "FOUNDER_CONFIRMATION_REQUIRED",
-                  Optional.of(new Receipt(operation, "PENDING_CONSENT")));
+              return offered;
             },
             server);
   }

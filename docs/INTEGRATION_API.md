@@ -6,8 +6,8 @@ Economy targets Minecraft 1.21.1, NeoForge 21.1.252 and Java 21. Separate integr
 
 On the server thread after Economy reaches READY, call `CorporationIntegration.register(server, modContainer, "yourmod:directory", declarations)` from the provider mod's own module. Use your mod ID as the namespace. Keep the returned handle for this server session. Calls return completion stages with detached results. Keep the owner thread free while awaiting them. [Minimal Java consumer](../src/test/java/ca/emilybelnavis/mcmods/economy/example/CorporationIntegrationConsumer.java)
 
-1. Choose a stable external key for the company in your mod. Use `requestBinding` for an existing company, or declare `CREATE` and call `requestCreate` with the connected founder and their chosen personal funding account. The founder sees the exact fee and confirms in chat. A pending request takes effect only after confirmation and a committed receipt. The founder receives the company ID.
-2. Request a separate founder approval with `requestPermissions`. Supply the company ID, current company revision and previous mandate revision (zero for the first grant). Name the requested capabilities and corporate accounts. A replacement specifies the whole new scope. The founder can independently use `/economy corp revoke <provider> <external-key> <company> <company-revision> <mandate-revision>`. Quote an external key containing a colon in the command.
+1. Choose a stable external key for the company in your mod. Use `requestBinding` for an existing company, or declare `CREATE` and call `requestCreate` with the connected founder and their chosen personal funding account. The founder opens `/economy corp gui` and selects **More options → Connected mods** to review the provider, external key, and exact fee before approving. A committed creation receipt shows the company ID. For ten minutes after submission, the same connected player can recover the original receipt under **Check submitted requests** or with the `/economy corp lookup <token>` command provided in chat.
+2. Request a separate founder approval with `requestPermissions`. Supply the company ID, current company revision and previous mandate revision (zero for the first grant). Name the requested capabilities and corporate accounts. A replacement specifies the whole new scope. The founder can remove access through **Connected mods → Manage access** even while another proposal is pending, or use `/economy corp revoke <provider> <external-key> <company> <company-revision> <mandate-revision>`. Quote an external key containing a colon in the command.
 3. Read effective scope through `permissions`. Use `find` for company details and `accounts` for the approved account balances and endpoint revisions. With payment scope, pass the source and target endpoints to `quote`, then submit the reviewed quote to `pay`. Amounts are native minor units. Keep the operation UUID and reviewed terms. On an unknown outcome use `lookup` with that UUID before issuing further payments. The lookup returns status and code.
 4. Call `disable()` when unloading and await completion asynchronously to fence earlier worker work. Register a fresh handle for a new session. Binding and mandate records are world-local. Entering wind-down invalidates grants even if wind-down is subsequently cancelled.
 
@@ -68,14 +68,14 @@ Generated branches expose ordinary authenticated kiosk services. Branches and st
 | --- | --- | --- |
 | `BankingIntegration` | 3 | Server financial integration interface. |
 | `CorporationIntegration` | 1 | Founder-approved company bindings, scoped account reads and payments. |
-| Banking menu transport | 15 | Offered actions bound to the current player, menu, session and revision. |
+| Banking menu transport | 18 | Offered actions bound to the current player, menu, session and revision. |
 | Banker dialogue transport | 1 | Explicit questions and fresh routing to physical banking access. |
 | Trader menu transport | 1 | Bounded server-offered actions; no client prices or financial authority. |
 | `EconomicSimulationIntegration` | 1 | Existing cached snapshots and legacy selected-plan history. |
 | `EconomicSimulationHistory` | 1 | Additive API-owned selected-plan pages with explicit financial-day cursors. |
 | `ItemValuationIntegration` | 1 | Authenticated immutable item-reference reads, history and typed provider contributions. |
 | `BranchPlans` serialization | 1 | Internal captured source, provider, geometry and placement provenance. |
-| World storage schema | 59 | Internal projections, migration validation and journal recovery. |
+| World storage schema | 60 | Internal projections, migration validation and journal recovery. |
 
 Banking transport 18 carries the company account, payment review, recent activity and receipt controls. Update client and server together. Schema 60 adds public corporation identifiers, share capital and corporate cards to the existing integration records. Existing integration party references remain stable across renames. Native founder and kiosk actions use the existing corporate journal operations. Organization payment authority covers the approved account scope. Brokerage, trading, and borrowing each require separate authority.
 

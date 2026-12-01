@@ -20,8 +20,8 @@ import com.mojang.brigadier.context.CommandContext;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -37,9 +37,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 
-/**
- * One reviewed integration request per connected player, admitted by an explicit player command.
- */
+/** Player-confirmed integration requests and session-bound access to their original receipts. */
 public final class CorporationConsent {
   private static final long REVIEW_LIFETIME = Duration.ofMinutes(2).toNanos();
   private static final long LOOKUP_LIFETIME = Duration.ofMinutes(10).toNanos();
@@ -95,9 +93,7 @@ public final class CorporationConsent {
         || grant(founder, services) == null
         || !providerCurrent.getAsBoolean()) return false;
     var reviews = reviews(founder.server);
-    var prior = reviews.get(founder.getUUID());
-    if ((prior != null && !prior.submitted())
-        || (prior == null && reviews.size() >= MAX_PER_SERVER)) return false;
+    if (pending(reviews, founder) != null || !hasCapacity(reviews, false)) return false;
 
     var review =
         new Review(
@@ -110,7 +106,7 @@ public final class CorporationConsent {
             providerCurrent,
             System.nanoTime() + REVIEW_LIFETIME,
             false);
-    reviews.put(founder.getUUID(), review);
+    reviews.put(review.token(), review);
     var company = company(command);
     if (company == null) announce(review);
     else
@@ -118,7 +114,7 @@ public final class CorporationConsent {
           .profile(company)
           .thenAccept(
               profile -> {
-                if (reviews(founder.server).get(founder.getUUID()) == review && profile.isPresent())
+                if (reviews(founder.server).get(review.token()) == review && profile.isPresent())
                   announce(review);
               });
     return true;
@@ -150,6 +146,7 @@ public final class CorporationConsent {
         var registration = create.registration();
         var fee = registration.fee();
         lines.add("Register " + registration.name() + " with you as owner.");
+        lines.add("Connect this company to " + key.externalKey() + ".");
         lines.add(
             "Registration fee: "
                 + fee.currency()
@@ -405,10 +402,11 @@ public final class CorporationConsent {
                 return;
               }
               var reviews = reviews(player.server);
-              var prior = reviews.get(player.getUUID());
-              if ((prior != null && !prior.submitted())
-                  || (prior == null && reviews.size() >= MAX_PER_SERVER)) {
-                notify(player, menu, "Another integration request is awaiting review.");
+              var prior = pending(reviews, player);
+              if ((prior == null || !(prior.command() instanceof IntegrationBindings.Revoke))
+                  && !hasCapacity(reviews, true)) {
+                notify(
+                    player, menu, "Too many access removals are in progress. Try again shortly.");
                 return;
               }
               var command =
@@ -425,7 +423,8 @@ public final class CorporationConsent {
                       () -> true,
                       System.nanoTime() + REVIEW_LIFETIME,
                       false);
-              reviews.put(player.getUUID(), review);
+              if (prior != null) reviews.remove(prior.token());
+              reviews.put(review.token(), review);
               if (menu == null) submit(player.createCommandSourceStack(), review);
               else office(player, menu);
             },
@@ -438,11 +437,16 @@ public final class CorporationConsent {
 
   static void office(ServerPlayer player, BankingMenu menu) {
     if (!officeLive(player, menu)) return;
-    var review = reviews(player.server).get(player.getUUID());
+    var review = pending(reviews(player.server), player);
     DISPLAYED.remove(menu);
     UUID company = review == null ? null : company(review.command());
     if (company == null) {
-      display(menu, review, "", List.of());
+      display(
+          menu,
+          review,
+          review == null
+              ? List.of("No requests waiting for approval.")
+              : details(review.command(), "", List.of()));
       return;
     }
     long revision = menu.revision();
@@ -478,29 +482,31 @@ public final class CorporationConsent {
               if (!officeLive(player, menu) || menu.revision() != revision) return;
               if (error != null
                   || view.isEmpty()
-                  || reviews(player.server).get(player.getUUID()) != review) {
-                notify(player, menu, "This request changed. Open Connected mods again.");
+                  || reviews(player.server).get(review.token()) != review) {
+                display(
+                    menu,
+                    null,
+                    List.of("This request is unavailable. Reopen Connected mods to refresh it."));
                 return;
               }
-              display(menu, review, view.get().company(), view.get().accounts());
+              display(
+                  menu,
+                  review,
+                  details(review.command(), view.get().company(), view.get().accounts()));
             },
             player.server);
   }
 
   private record ConsentView(String company, List<String> accounts) {}
 
-  private static void display(
-      BankingMenu menu, Review review, String identifier, List<String> accounts) {
+  private static void display(BankingMenu menu, Review review, List<String> lines) {
     menu.setBusy(false);
-    var lines = new ArrayList<String>();
     var choices = new ArrayList<BankingNetwork.Choice>();
-    if (review == null) lines.add("No requests waiting for approval.");
-    else {
+    if (review != null) {
       DISPLAYED.put(menu, review.token());
-      lines.addAll(details(review.command(), identifier, accounts));
-      if (review.submitted()) choices.add(officeChoice("integration_lookup", "Check result"));
-      else choices.add(officeChoice("integration_approve", "Approve this request"));
+      choices.add(officeChoice("integration_approve", "Approve this request"));
     }
+    choices.add(officeChoice("integration_receipts", "Check submitted requests"));
     choices.add(officeChoice("revoke", "Manage access"));
     menu.publish("office_integrations", lines, "", choices);
   }
@@ -514,19 +520,15 @@ public final class CorporationConsent {
         || !menu.page().equals("office_integrations")
         || menu.choices().stream()
             .noneMatch(c -> c.action().equals("office_page") && c.value().equals(action))) return;
-    var review = reviews(player.server).get(player.getUUID());
-    if (review == null
-        || review.player() != player
-        || !review.token().equals(DISPLAYED.get(menu))) {
+    var review = owned(player, DISPLAYED.get(menu));
+    if (review == null) {
       notify(
           player,
           menu,
           "The integration request expired or changed. Open Integration permissions to review it again.");
       return;
     }
-    if (action.equals("integration_lookup") && review.submitted())
-      lookup(player.createCommandSourceStack(), review, menu);
-    else if (action.equals("integration_approve")
+    if (action.equals("integration_approve")
         && !review.submitted()
         && review.providerCurrent().getAsBoolean())
       submit(player.createCommandSourceStack(), review, menu);
@@ -553,16 +555,15 @@ public final class CorporationConsent {
             request(command),
             handler(review, grant.target()),
             null);
-    reviews(review.player().server).put(review.player().getUUID(), submitted);
+    reviews(review.player().server).put(submitted.token(), submitted);
     long revision = menu == null ? -1 : menu.revision();
     if (menu != null) menu.setBusy(true);
-    if (menu == null)
-      message(
-          review.player(),
-          "Operation "
-              + review.operation().value()
-              + " · Original outcome lookup /economy corp lookup "
-              + review.token());
+    message(
+        review.player(),
+        "Operation "
+            + review.operation().value()
+            + " · Original outcome lookup /economy corp lookup "
+            + review.token());
     submission
         .completion()
         .whenCompleteAsync(
@@ -646,7 +647,7 @@ public final class CorporationConsent {
   }
 
   private static Map<UUID, Review> reviews(MinecraftServer server) {
-    var reviews = REVIEWS.computeIfAbsent(server, ignored -> new HashMap<>());
+    var reviews = REVIEWS.computeIfAbsent(server, ignored -> new LinkedHashMap<>());
     long now = System.nanoTime();
     reviews.values().removeIf(entry -> now - entry.deadline() >= 0 || !entry.live());
     return reviews;
@@ -655,14 +656,71 @@ public final class CorporationConsent {
   private static Review review(CommandContext<CommandSourceStack> context) {
     var source = context.getSource();
     if (!direct(source)) return null;
-    var player = source.getPlayer();
-    var review = reviews(player.server).get(player.getUUID());
-    return review != null
-            && review.player() == player
-            && review.live()
-            && review.token().equals(UuidArgument.getUuid(context, "token"))
-        ? review
-        : null;
+    return owned(source.getPlayer(), UuidArgument.getUuid(context, "token"));
+  }
+
+  private static Review owned(ServerPlayer player, UUID token) {
+    var review = reviews(player.server).get(token);
+    return review != null && review.player() == player ? review : null;
+  }
+
+  private static Review pending(Map<UUID, Review> reviews, ServerPlayer player) {
+    return reviews.values().stream()
+        .filter(review -> review.player() == player && !review.submitted())
+        .findFirst()
+        .orElse(null);
+  }
+
+  private static boolean hasCapacity(Map<UUID, Review> reviews, boolean revoke) {
+    // Reserve a separate allowance for founder-initiated removals.
+    return reviews.values().stream()
+            .filter(review -> (review.command() instanceof IntegrationBindings.Revoke) == revoke)
+            .count()
+        < MAX_PER_SERVER;
+  }
+
+  static void receipts(ServerPlayer player, BankingMenu menu, int offset) {
+    if (!officeLive(player, menu)) return;
+    var receipts =
+        reviews(player.server).values().stream()
+            .filter(review -> review.player() == player && review.submitted())
+            .toList()
+            .reversed();
+    int start =
+        Math.min(offset, Math.max(0, receipts.size() - 1) / GRANTS_PER_PAGE * GRANTS_PER_PAGE);
+    var choices = new ArrayList<BankingNetwork.Choice>();
+    for (var review : receipts.subList(start, Math.min(start + GRANTS_PER_PAGE, receipts.size()))) {
+      String provider = review.command().key().provider();
+      String label =
+          (provider.length() <= 80 ? provider : provider.substring(0, 79) + "…")
+              + " · "
+              + review.operation().value();
+      choices.add(
+          new BankingNetwork.Choice("office_pick", "consent:" + review.token(), label, false));
+    }
+    if (start + GRANTS_PER_PAGE < receipts.size())
+      choices.add(
+          officeChoice("integration_receipts:" + (start + GRANTS_PER_PAGE), "Next requests"));
+    if (start > 0)
+      choices.add(
+          officeChoice("integration_receipts:" + (start - GRANTS_PER_PAGE), "Previous requests"));
+    choices.add(officeChoice("integrations", "Back to connected mods"));
+    menu.setBusy(false);
+    menu.publish(
+        "office_choices",
+        List.of(
+            receipts.isEmpty()
+                ? "No recent submitted requests."
+                : "Choose a submitted request to check its result."),
+        "",
+        choices);
+  }
+
+  static void selectReceipt(ServerPlayer player, BankingMenu menu, UUID token) {
+    if (!officeLive(player, menu) || !menu.page().equals("office_choices")) return;
+    var review = owned(player, token);
+    if (review == null || !review.submitted()) notify(player, menu, "This receipt lookup expired.");
+    else lookup(player.createCommandSourceStack(), review, menu);
   }
 
   private static Journal.CanonicalRequest request(IntegrationBindings.Command command) {
@@ -696,6 +754,13 @@ public final class CorporationConsent {
       return;
     }
     if (menu != null) {
+      if (outcome.status() == Journal.Status.COMMITTED
+          && outcome.result().code().equals("INTEGRATION_CREATED")) {
+        menu.setBusy(false);
+        menu.publish(
+            "office_creation_receipt", List.of("Company ID: " + outcome.result().payload()), "");
+        return;
+      }
       notify(
           player,
           menu,
@@ -704,7 +769,7 @@ public final class CorporationConsent {
             case DURABLY_REJECTED, NOT_ACCEPTED ->
                 "Request declined. Review the company and its permissions before trying again.";
             case UNKNOWN ->
-                "The result is still pending. Open Connected mods and choose Check result.";
+                "The result is still pending. Open Connected mods and choose Check submitted requests.";
           });
       return;
     }

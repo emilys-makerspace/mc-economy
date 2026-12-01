@@ -159,10 +159,11 @@ class JournalServiceTest {
     var harness = new FailureHarness();
     var services = new ServerServices(world, harness.store);
     ready(services);
-    var engine = engine(harness.store, new AtomicInteger());
+    // Other work may use the storage worker as soon as the service becomes ready.
+    var engine =
+        engine(harness.store, () -> harness.fault.set(FailureHarness.Fault.LOST_COMMIT_AND_CLOSE));
     var journal = new JournalService(services, engine, publisher());
     Intent request = intent();
-    harness.fault.set(FailureHarness.Fault.LOST_COMMIT_AND_CLOSE);
     var future = journal.submit(request).completion().toCompletableFuture();
     pump(services, future::isDone);
     assertEquals(Status.UNKNOWN, future.join().outcome().status());

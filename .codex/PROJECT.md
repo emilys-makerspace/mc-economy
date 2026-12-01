@@ -1,5 +1,7 @@
 # Current project state
 
+2026-12-01 — The corporation foundation uses storage schema 60, banking transport 18 and corporation API 1. Companies have public identifiers, Class A share capital and corporate cards. See the [integration contracts](../docs/INTEGRATION_API.md) for current versions and founder consent, and the [server guide](../docs/SERVER_GUIDE.md) for backup and restore.
+
 2026-11-18 — [B0-06 native corporate workflows](B0/B0-06.md) completes the B0 corporation foundation. Founder commands and bound kiosks support company registration, manager permissions, banking and receipt recovery. Schema 59, banking wire 15 and corporation API 1.
 
 2026-11-18 — [B0-05 corporation integration API](B0/B0-05.md) delivered version 1 of the founder-approved Java facade. Current schema 59 and banking wire 14. B0-06 awaits selection.
