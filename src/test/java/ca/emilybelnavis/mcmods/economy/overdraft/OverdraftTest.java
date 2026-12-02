@@ -57,7 +57,7 @@ class OverdraftTest {
                 "INSERT INTO account_catalog VALUES(?,?,'BANK','CAD','OPEN',1,1)",
                 List.of(target.value().toString(), UUID.randomUUID().toString()));
             tx.execute(
-                "INSERT INTO bank_account_providers VALUES(?,?,0,1,0)",
+                "INSERT INTO bank_account_providers VALUES(?,?,1,1,0)",
                 List.of(source.value().toString(), BANK.key()));
             return null;
           });

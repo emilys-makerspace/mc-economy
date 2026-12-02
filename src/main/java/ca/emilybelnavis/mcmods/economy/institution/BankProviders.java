@@ -31,7 +31,11 @@ public final class BankProviders {
   }
 
   public record Binding(
-      AccountId account, String bankKey, boolean legacy, long revision, long debitEpoch) {}
+      AccountId account, String bankKey, boolean legacy, long revision, long debitEpoch) {
+    public boolean assigned() {
+      return !UNASSIGNED_PROVIDER.equals(bankKey);
+    }
+  }
 
   /** Eligibility must be computed by a trusted worker service for this exact attempt. */
   public record TierSnapshot(boolean available, boolean eligible, long revision) {
@@ -167,6 +171,10 @@ public final class BankProviders {
                     Long.parseLong(r.get("debit_epoch"))));
   }
 
+  public static Optional<Binding> findAssigned(JournalEngine.ReadView reads, AccountId account) {
+    return find(reads, account).filter(Binding::assigned);
+  }
+
   public static Optional<Binding> find(
       JournalEngine.ReadView reads, PartyRef owner, AccountId account) {
     return AccountCatalog.find(reads, owner, account).flatMap(a -> find(reads, account));
@@ -263,8 +271,6 @@ public final class BankProviders {
             if (primary && existing != null) return reject("PRIMARY_EXISTS");
             if (!primary && (existing == null || existing.revision() != c.accountRevision()))
               return reject("PRIMARY_STALE");
-            if (primary && (!bank.tier1() || bank.baseCurrency() != denomination.currency()))
-              return reject("PRIMARY_BANK_CURRENCY");
             var denied = tier(reads, owner, request, tiers, bank);
             if (denied != null) return denied;
             var banks =
@@ -504,7 +510,7 @@ public final class BankProviders {
         });
   }
 
-  private static boolean enabled(
+  public static boolean enabled(
       JournalEngine.ReadView reads, WorldId world, InstitutionCatalog.Entry bank) {
     var rows =
         reads.query(
@@ -522,7 +528,13 @@ public final class BankProviders {
       case SWITCH_SOURCE -> SWITCH_SOURCE;
       case SWITCH_TARGET -> SWITCH_TARGET;
       case CLOSE -> CLOSE;
-      case CARD_ISSUE, CARD_REPLACE, CREDIT_ISSUE, CREDIT_INCREASE, CREDIT_REPLACE, LOAN_APPLY ->
+      case CARD_ISSUE,
+          CARD_REPLACE,
+          CREDIT_ISSUE,
+          CREDIT_INCREASE,
+          CREDIT_REPLACE,
+          LOAN_APPLY,
+          CORPORATE_BANK ->
           throw new IllegalArgumentException("Use issued-card service");
     };
   }

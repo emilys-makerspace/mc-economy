@@ -130,6 +130,7 @@ public final class SqliteStorage implements FoundationStore {
               "economy.sqlite",
               "economy.sqlite-wal",
               "economy.sqlite-shm",
+              "economy.sqlite-journal",
               "world-identity",
               "identity.pending",
               "upgrade-backup.properties")) StorageFiles.rejectLinks(directory.resolve(file));
@@ -138,7 +139,7 @@ public final class SqliteStorage implements FoundationStore {
       if (Files.exists(directory.resolve(DatabaseUpgrade.INSTALL)))
         throw new StorageException(
             StorageException.Kind.UPGRADE_REQUIRED,
-            "Database installation is incomplete; stop the server and rerun upgradeEconomyDatabase.");
+            DatabaseUpgrade.pendingInstallationMessage(directory.getParent()));
       databasePath = directory.resolve("economy.sqlite");
       identityFile = directory.resolve("world-identity");
       pendingFile = directory.resolve("identity.pending");
@@ -180,7 +181,7 @@ public final class SqliteStorage implements FoundationStore {
         if (serverUpgradeGate && initializingVersion < SchemaMigrations.CURRENT)
           throw new StorageException(
               StorageException.Kind.UPGRADE_REQUIRED,
-              "A logged-in administrator must run /economy upgrade review and confirm, then apply the upgrade offline.");
+              "A logged-in administrator must run /economy upgrade review and confirm, then reopen the world or restart the server.");
         initializingIdentity = readDatabaseIdentity(initializingVersion);
         if (identity == null && pending == null) throw identity("World-side identity missing");
         if (!initializingIdentity.equals(identity != null ? identity : pending))
@@ -224,12 +225,14 @@ public final class SqliteStorage implements FoundationStore {
       }
       if (compatibility != null) {
         boolean done = compatibility.step();
-        storageProgress =
-            new ca.emilybelnavis.mcmods.economy.foundation.StorageLifecycle.Progress(
-                "journal-validation", compatibility.validated(), -1, false);
-        if (!done) return storageProgress;
+        if (!done)
+          return storageProgress =
+              new ca.emilybelnavis.mcmods.economy.foundation.StorageLifecycle.Progress(
+                  "journal-validation", compatibility.validated(), -1, false);
         compatibility = null;
-        return storageProgress;
+        return storageProgress =
+            new ca.emilybelnavis.mcmods.economy.foundation.StorageLifecycle.Progress(
+                "schema-validation", 0, -1, false);
       }
       if (initializingVersion > 0 && initializingVersion < SchemaMigrations.CURRENT)
         UpgradeBackup.validate(databasePath.getParent(), initialFingerprint);
@@ -241,9 +244,15 @@ public final class SqliteStorage implements FoundationStore {
             initializingVersion,
             SchemaMigrations.CURRENT,
             SchemaMigrations.REGISTRY);
+      if (initializingVersion >= 3) JournalSchema.prepareValidationQueries(connection);
       JournalSchema.validate(connection);
       RecoverySchema.validate(connection);
       FxSchema.validate(connection);
+      CorporationSchema.validate(connection);
+      CorporationSchema.validateManagers(connection);
+      CorporationSchema.validateBanking(connection);
+      CorporationSchema.validateIntegrations(connection);
+      CorporationSchema.validateCapital(connection);
       AccountSchema.validate(connection);
       ca.emilybelnavis.mcmods.economy.institution.InstitutionSchema.validate(connection);
       ca.emilybelnavis.mcmods.economy.pricing.PricingSchema.validate(connection);
@@ -616,6 +625,11 @@ public final class SqliteStorage implements FoundationStore {
       JournalSchema.validate(connection);
       RecoverySchema.validate(connection);
       FxSchema.validate(connection);
+      CorporationSchema.validate(connection);
+      CorporationSchema.validateManagers(connection);
+      CorporationSchema.validateBanking(connection);
+      CorporationSchema.validateIntegrations(connection);
+      CorporationSchema.validateCapital(connection);
       AccountSchema.validate(connection);
       ca.emilybelnavis.mcmods.economy.institution.InstitutionSchema.validate(connection);
       ca.emilybelnavis.mcmods.economy.pricing.PricingSchema.validate(connection);

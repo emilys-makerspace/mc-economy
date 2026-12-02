@@ -2,6 +2,119 @@
 
 Completed features, gameplay changes and notable fixes, grouped by date and phase/task. Newest dates appear first. Internal housekeeping, version-only changes and verification logs are omitted.
 
+## 2026-12-01
+
+- USD cash withdrawals at tellers and kiosks, NPC cash trades, and cash payouts when closing accounts round to the nearest five cents. Existing issued pennies can still be deposited at face value. USD coin deposits credit the account down to the cent.
+- Returning to a world after an interrupted deposit now frees completed inventory reservations and preserves cash still owed to the player. Traders can choose payment from inventories holding more than 24 cash stacks.
+- Migrated personal accounts assigned to a bank can apply for overdraft protection. Failed pre-authorized debits on those accounts now follow the same fee rules as other accounts at the bank.
+
+- Database upgrades check for interrupted SQLite writes before reading opening balances. If an earlier release left an installation pending, the recovery message identifies the schema needed to resume it.
+- Migrated personal accounts can fund companies and receive corporate payments after assignment to a bank. The economic simulation records corporate credit draws and repayments using the principal amount.
+- Founders can copy a company’s integration ID from `/economy corp list`. Requests for the wrong founder leave the approval slot available, and founders can grant fresh access after revoking a mod’s permissions.
+- Company receipts retain the name at the time of the transaction. A blocked dissolution tells the founder to close the company’s accounts and settle its obligations.
+
+- Looking up offline players for corporate payments or manager appointments no longer pauses server ticks.
+- Eligible secondary accounts can be closed even when they use the world currency.
+- Winding-down companies can repay and close existing credit facilities. New credit applications and advances are hidden.
+- Clean backups of current worlds can be restored to a separate world directory.
+- Corporation payment quotes now check the issued shares and the exact initial contribution. Integrations receive the recorded payment result even if they disconnect while the result is being delivered.
+- Founders can revoke a mod’s access while another request is pending and look up submitted requests for ten minutes. Incorporation reviews show the mod’s external key and the resulting company ID.
+- Transaction details show recorded traders, merchants and lenders. Previously issued U.S. pennies retain their artwork.
+
+## 2026-11-30
+
+- ATMs and kiosks now match their bank’s debit card colours, emblem and lettering across cabinet signs and banking menus.
+
+- All 23 banks now have full-width 256×256 card textures. Debit cards carry an issuer emblem, and credit cards feature illustrated network designs. Personal and corporate cards share the artwork for each product.
+
+- Bank kiosks now offer revised credit card networks for personal and corporate applications.
+
+- U.S. dollars feature seven portrait notes and five redesigned coins from the nickel through the dollar. Penny artwork has been removed.
+
+- New Zealand dollars feature five Series 7-inspired polymer notes with native bird windows and five 128×128 circulating coin designs.
+
+- Japanese yen now features three 2024-series portrait notes, the ¥2,000 Shureimon Gate note and six 128×128 circulating coin designs.
+
+- Hong Kong cash now features all three 2018-series banknote issuers, the government $10 note and seven bauhinia coins. Each bank design appears in the HKD creative tab and can circulate at its denomination’s face value.
+
+- The four sterling notes pair Charles III with Churchill, Austen, Turner and Turing and feature translucent polymer windows. Eight 128×128 coins carry six Royal Shield fragments, the Nations of the Crown £1 and the Britannia £2 and numeral-only values.
+
+- The six euro notes feature Europa-series architectural styles, with translucent portrait windows on €20 and above. Eight 128×128 coins show the French national designs, from Marianne on the copper cents to the oak-and-olive tree on €1 and €2. The copper coins carry a small cent value beneath the RF monogram.
+
+- The six regular renminbi notes share one Mao Zedong engraving and pair it with fifth-series landscapes and Chinese lettering. The aerospace 100 yuan and Beijing 2022 skating and skiing 20 yuan are collectible designs. All nine bills have the same visible dimensions. Three new 128×128 coin designs feature denomination-specific flowers.
+
+- The four Danish notes now pair their bridges with archaeological finds, and six Danish coins have new 128×128 artwork in their circulation metals.
+
+- Swiss francs have six vertical Series 9-inspired note designs with globes, hand gestures and a particle-collision diagram on the 200-franc note, and seven 128×128 coin engravings in their circulation colours and relative sizes.
+
+- Australian notes feature paired portraits on the $10 through $100 and Queen Elizabeth II with Parliament House on the $5. The notes grow longer with denomination and feature a large right-hand portrait, a curved translucent window with native birds and wattle, and smooth dark lettering. Australian coins have six new 128×128 designs with curved inscriptions, including the twelve-sided 50-cent piece.
+
+- Canadian bills have new portrait and denomination layouts in both orientations, with a clear maple leaf under CANADA. Horizontal notes have lighter semicircles spanning the middle 60% of each short edge, with smooth half-oval edges and extra space between the large value and the portrait. Canadian note lettering uses solid dark ink and smoothly curved strokes for denominations, titles and portrait names. The two-pixel borders match each denomination’s base colour, and wider polymer strips run edge to edge in both orientations.
+
+- Banknote values and portrait names are printed directly on the engraved paper in a darker shade of each note’s base colour. Canadian coins use smaller, smoothly curved lettering with clearance around each motif. The Toonie’s bear and ice floe fit inside the gold centre. Portrait captions are smaller, and the Toonie’s curved inscriptions have more clearance from its gold centre.
+
+## 2026-11-24
+
+- Every bill now uses 256×256 artwork with finer engraving, wider letter spacing and more room around names and denominations.
+
+- Canadian cash now uses double-resolution portraits and coin engravings. Both horizontal $10 designs circulate, including the four-portrait edition. The $1 and $2 coins are named Loonie and Toonie. All six coins carry CANADA along the upper rim, and the Toonie has a wider silver ring.
+
+- Notes and coins across all 11 currencies have new pixel artwork and clearer denomination lettering. The clear windows on Australian, Canadian and New Zealand notes now show a tint over the background.
+
+- Bank names, card labels and terminal lettering use a larger pixel alphabet with clearer letter shapes.
+
+- Kiosks, ATMs, teller stations and banker desks have richer pixel-art finishes. Bankers and Collection Agents have subtle new clothing and accessory details.
+
+- Debit cards carry their bank’s colours. Credit cards pair the issuer’s colours with a distinct pattern and palette for each network. Corporate cards reverse the face colours and carry a CORP badge.
+
+- New credit cards and loans use the kiosk bank’s currency. First-time card applicants see their starter limit before confirming. Credit and loan screens use simpler wording for interest, fees and payments.
+
+- The corporation office opens on your companies. Send payments by choosing an account or entering a player name. Banking history, credit, loans, and trader screens use amounts, dates, and account names in place of internal references. Banking wire 18 requires matching client and server versions.
+
+- After registration, choose a matching bank and open the company account directly. Company menus show the actions available at that stage.
+
+- Corporation registration now asks for the company and share details before asking which personal account will pay the fee.
+
+- Fixed the inventory key closing the corporation registration form while typing a name. The same fix applies to other banking text fields.
+
+## 2026-11-18
+
+- Added the corporation office at `/economy corp gui` for registration, management and banking. Corporations issue Class A shares and fund their matching-currency bank account before starting business. Renaming releases the previous company identifier. Existing worlds require a reviewed upgrade to schema 60.
+- Added corporate credit applications, funded advances, interest, repayments, and closure through the office and bank kiosk. Founders can delegate borrowing by company account.
+- Added 64×64 corporate card variants and simplified the cash and card tooltips. Corporate debit cards issued on account opening use the holder’s current company permissions at a kiosk. Banking wire 17 requires matching clients and servers.
+
+- The kiosk’s Companies page explains how to register a company when the player’s list is empty. The deposit screen shows the full completion message once.
+
+- Bank kiosks accept deposits in all supported currencies and show the exchange fee and account credit before confirmation. ATM owners and operators can change a configured ATM’s bank while keeping its deposit and withdrawal mode.
+
+- Deposits show which currency the terminal accepts and let you correct rejected cash on the same screen. ATM and teller settings now have a **Cash services** menu for choosing deposits, withdrawals, both or neither. Bound kiosks explain that both services are automatic.
+
+- Fixed a singleplayer crash when closing the banking screen.
+
+- Open your first personal account in the local bank’s currency at a branch kiosk or a bank ATM. Your last open personal bank account is protected from closure. Multiplayer clients and servers need matching banking wire version 16.
+
+- Existing worlds check journal and account history in batches when reopening. Branch kiosks display a decline explanation once.
+
+- When a world reopens after time away, Economy can process several overdue financial updates between Minecraft ticks so banking opens sooner.
+
+- `/economy status` now tells players when banking is open, how many financial days remain during catch-up, and the estimated wait. Operators can follow startup checks and offline transaction progress in the server log every five seconds.
+
+- Approve a database upgrade in chat, then reopen the world or restart the server. Economy backs up the world and applies the upgrade during startup. Authorized players can use the review command immediately after joining, including in singleplayer with cheats enabled.
+
+- Players can register companies, appoint managers, and use branch kiosks to open, fund, pay from and close company accounts. Kiosks show the account owners and fees before confirmation and can recover the original payment receipt.
+
+- Integration mods can request founder-approved corporation creation, account access and payments. Founders can review the incorporation charge in chat and revoke a provider’s access.
+
+- Bank kiosks now offer a company selector and scoped corporate balances. Corporate banking supports four native-currency accounts per company and atomic contributions, payments, FX and funded closure through the server service.
+
+- Schema 57 adds server-side manager appointments, account-scoped permissions and revocation. New managers begin with view access.
+
+- Schema 56 adds server-side corporation registration, permanent name reservations and founder-controlled wind-down. Incorporation retires CAD 500 or its equivalent from the selected personal bank account.
+
+## 2026-11-13
+
+- Increased initial institutional seed capital from 28 billion to 2.8 trillion server-currency major units, keeping the allocation proportions. Existing funding manifests and balances are preserved without automatic top-ups.
+
 ## 2026-11-12
 
 ### Administrator-approved database upgrades

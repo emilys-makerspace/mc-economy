@@ -34,20 +34,6 @@ public final class CreditCardDesigns {
     return List.copyOf(result);
   }
 
-  /** Save compatibility only: both old tiers resolve to the current network appearance. */
-  public static Map<String, String> legacyAliases() {
-    var aliases = new LinkedHashMap<String, String>();
-    for (var bank : InstitutionCatalog.banks())
-      for (var network : bank.networks())
-        for (int tier = 1; tier <= 2; tier++) {
-          if (tier == 1 ? bank.tier1() : bank.tier2()) {
-            String current = id(bank.id(), network.key(), tier);
-            aliases.put(current + "_t" + tier, current);
-          }
-        }
-    return Map.copyOf(aliases);
-  }
-
   public static Optional<Design> byId(String id) {
     return all().stream().filter(d -> d.id().equals(id)).findFirst();
   }

@@ -260,23 +260,18 @@ class IssuedCardsTest {
   }
 
   @Test
-  void savedTierSpecificDeliveryRemainsClaimableDuringStartupRecovery() throws Exception {
+  void savedCardDeliveryRemainsClaimableDuringStartupRecovery() throws Exception {
+    IssuedCards.Token token;
     try (var f = new Fixture(true)) {
-      var token = f.first();
-      String legacy = IssuedCards.deliveryItems(token) + "_t" + token.tier();
-      f.store.transaction(
-          tx -> {
-            tx.execute(
-                "UPDATE custody_cases SET items=? WHERE id=?",
-                List.of(legacy, token.id().toString()));
-            return null;
-          });
+      token = f.first();
+    }
+    try (var f = new Fixture(false)) {
       assertTrue(Custody.reconcileBatch(f.store));
       var claim =
           f.store.transaction(
               tx -> Custody.find(tx::query, actor, token.id(), false).orElseThrow());
       assertEquals(Custody.State.CLAIM, claim.state());
-      assertEquals(legacy, claim.terms().items(), "original custody terms remain intact");
+      assertEquals(IssuedCards.deliveryItems(token), claim.terms().items());
       assertEquals(IssuedCards.itemId(token), CardInventory.decode(claim).item());
     }
   }

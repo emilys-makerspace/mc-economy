@@ -73,39 +73,16 @@ class CardItemResourcesTest {
   }
 
   @Test
-  void bothProductsHaveOnlyUntieredItemsAndRetiredNamesResolveForSavedDeliveries()
-      throws Exception {
-    assertEquals(23, CardDesigns.all().size());
-    assertEquals(36, CreditCardDesigns.all().size());
-    assertEquals(CardDesigns.all(), CardDesigns.collectibles());
-    var lang =
-        JsonParser.parseString(Files.readString(ASSETS.resolve("lang/en_us.json")))
-            .getAsJsonObject();
-    var aliases = new HashMap<>(CardDesigns.legacyAliases());
-    aliases.putAll(CreditCardDesigns.legacyAliases());
-    assertEquals(74, aliases.size());
-    var world = new WorldId(UUID.randomUUID());
-    var token = UUID.randomUUID();
-    var owner = new PlayerId(UUID.randomUUID());
-    for (var alias : aliases.entrySet()) {
-      String oldItem = alias.getKey().substring("economy:".length());
-      String currentItem = alias.getValue().substring("economy:".length());
-      assertFalse(currentItem.matches(".*_t[12]$"));
-      assertFalse(Files.exists(ASSETS.resolve("models/item/" + oldItem + ".json")));
-      assertTrue(Files.isRegularFile(ASSETS.resolve("models/item/" + currentItem + ".json")));
-      assertFalse(lang.get("item.economy." + currentItem).getAsString().contains("Tier"));
-      var saved =
-          delivery(
-              world,
-              token,
-              token,
-              owner,
-              alias.getKey(),
-              "issued-card:" + token,
-              Journal.actorKey(owner));
-      assertEquals(
-          new CardInventory.Delivery(world, token, alias.getValue()), CardInventory.decode(saved));
-    }
+  void issuedDesignsFollowTheCurrentBankRosterAcrossTiers() {
+    var crosswind =
+        InstitutionCatalog.require(new InstitutionCatalog.InstitutionId("economy:bank/crosswind"));
+    String current =
+        CreditCardDesigns.id(crosswind.id(), InstitutionCatalog.Network.ORBIT.key(), 1);
+    assertTrue(CreditCardDesigns.byId(current).isPresent());
+    assertTrue(CorporateCards.isDesign(CardDesigns.corporateId(current)));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> CreditCardDesigns.id(crosswind.id(), InstitutionCatalog.Network.EMBER.key(), 1));
     for (var bank : InstitutionCatalog.banks()) {
       if (!bank.tier1() || !bank.tier2()) continue;
       assertEquals(CardDesigns.id(bank.id(), 1), CardDesigns.id(bank.id(), 2));

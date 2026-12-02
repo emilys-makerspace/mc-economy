@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "economy:item/cad_coin_25"
+    "layer0": "economy:item/cash/cad/cad_coin_25"
   }
 }

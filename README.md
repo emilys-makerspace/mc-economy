@@ -39,10 +39,18 @@ Securities trading, variable-rate loans and collateral-backed loans are future w
 
 1. Install the Economy jar in your NeoForge instance's `mods` folder.
 2. Start a world and choose its currency when prompted; `/economy choose CAD` also supports selection.
-3. Right-click an active branch kiosk and review its bank and native currency on Home. Open **Branch Services**. Select **Open primary account** or **Open \<native currency\> account** when offered to submit the request. You can do this directly without speaking to a banker. Machine owners bind their own terminals to a bank through **sneak + empty-hand right-click** and enable cash services separately.
+3. At a bank kiosk, open **Branch Services** and select **Open primary account**. You can also open your first account at the local bank’s active ATM without a card. Your first account uses that bank’s currency, including when it differs from the world currency. You can do this directly without speaking to a banker. Machine owners bind their own terminals to a bank through **sneak + empty-hand right-click** and enable cash services separately.
 4. Use an ATM or teller to deposit, withdraw or exchange funds. An active issued card provides remote banking access.
 
-Credit cash advances have a base fee of **3.00 CAD**. ATMs also charge a base fee of **2.50 CAD** when the card/account belongs to another bank or has no bank provider; tellers have no ATM surcharge. Both fees convert from CAD using the current published exchange rate into the card or funding-account currency, then round to the nearest **0.25** (**25 JPY** for yen); exact halfway values round up. Review shows the converted fees before confirmation. Advance fees are added to the card balance and count toward the 20% advance cap; withdrawing physical cash is a separate transaction.
+### Run a company
+
+1. Open `/economy corp gui` and choose **Register a corporation**. Enter a unique company name of up to 32 characters, the number of Class A shares, their price per share, and your business currency. Then choose the personal account for the registration fee (equivalent to CAD 500), review the details, and approve.
+2. After approval, select **Choose a bank**. Pick a bank and open the company’s first account. The list shows banks that use its business currency. Opening the account issues a corporate debit card. Choose a personal funding account and contribute the required share capital. For example, 100 shares at CAD 2.50 require a CAD 250 deposit.
+3. Select your company from the office. Use **People and permissions** for appointments and permissions, or **Company settings** to rename or wind down. The public identifier for **ABC Corporation LTD** is `abc-corporation-ltd`. Renaming releases the previous identifier. Find receipts and connected mods under **More options**.
+4. Branch kiosks also offer **Branch Services → Companies**. A corporate card at a kiosk gives access according to the player’s current company permissions. Check **Last company receipt** if a banking operation was interrupted.
+5. From a funded company’s account, choose **Corporate credit** to apply for a credit card, borrow into the company account, repay, or close a paid-off facility. The account must use the company’s business currency. The founder can give a manager borrowing permission for selected accounts.
+
+Personal credit cash advances have a base fee of **3.00 CAD**. ATMs also charge a base fee of **2.50 CAD** when the card/account belongs to another bank or has no bank provider; tellers have no ATM surcharge. Both fees convert from CAD using the current published exchange rate into the card or funding-account currency, then round to the nearest **0.25** (**25 JPY** for yen); exact halfway values round up. Review shows the converted fees before confirmation. Advance fees are added to the card balance and count toward the 20% advance cap; withdrawing physical cash is a separate transaction.
 
 FX rates display eight decimal places. New conversions use an eight-place pair rate and truncate the calculated amount to eight places before settlement: received amounts truncate to cents, while yen rounds to the nearest whole unit. A requested exact payout charges the nearest account cent or yen. Interest accruals retain eight decimal places and settle to the nearest cent or yen; exact halfway settlements round up.
 
@@ -84,7 +92,7 @@ Placed agents stay where you put them and persist with the world. Right-click wi
 - [Changelog](CHANGELOG.md): completed features and notable fixes.
 - [Roadmap](ROADMAP.md) covers delivered milestones and planned features.
 
-**Upgrading an existing world?** A logged-in operator must review and confirm the database upgrade in-game. Then stop Minecraft and run the [offline upgrade tool](docs/SERVER_GUIDE.md#schema-upgrades), which backs up the complete world before conversion. Supported legacy databases retain account balances and archive their original tables. Keep world and economy data together.
+**Upgrading an existing world?** Run `/economy upgrade review` with cheats enabled in singleplayer or as a server operator. Click **Confirm upgrade**, press Enter and wait for approval. Reopen the world or restart the server. Economy backs up the world and applies the approved upgrade before loading the levels. [Server guide](docs/SERVER_GUIDE.md#schema-upgrades)
 
 ## Build and run
 

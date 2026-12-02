@@ -29,6 +29,8 @@ class DepositsTest {
   private final Map<String, Deposits.Denomination> catalog =
       Map.of(
           "economy:cad_coin_25", new Deposits.Denomination(CAD, 25, false),
+          "economy:usd_coin_5", new Deposits.Denomination(USD, 5, false),
+          "economy:usd_coin_1", new Deposits.Denomination(USD, 1, false),
           "economy:eur_coin_1", new Deposits.Denomination(EUR, 1, false),
           "economy:cad_bill_5", new Deposits.Denomination(CAD, 500, true),
           "economy:cad_bill_20", new Deposits.Denomination(CAD, 2000, true),
@@ -78,9 +80,11 @@ class DepositsTest {
       assertEquals(64, lot(store, eur).remaining());
       assertEquals(
           1, store.transaction(tx -> DepositReturns.list(tx::query, owner, skippedId)).size());
-      assertThrows(
-          IllegalArgumentException.class,
-          () -> preview(store, List.of(slot(store, 0, cad, 4), slot(store, 1, eur, 1))));
+      var mismatch =
+          assertThrows(
+              Deposits.WrongCurrency.class,
+              () -> preview(store, List.of(slot(store, 0, cad, 4), slot(store, 1, eur, 1))));
+      assertEquals(List.of(CAD), mismatch.accepted);
       var mixed = preview(store, List.of(slot(store, 0, cad, 4)));
       assertEquals(100L, mixed.credit().minorUnits());
       assertEquals(1, skipped.returned().size());
@@ -356,6 +360,123 @@ class DepositsTest {
   }
 
   @Test
+  void usdDepositCreditsCoinFaceValueAndRedeemsOnlyPreviouslyIssuedPennies() throws Exception {
+    var store = open();
+    Intent commit;
+    Journal.Outcome outcome;
+    try {
+      seed(store, USD);
+      var worldId = store.snapshot().worldId();
+      var pennyLot = UUID.randomUUID();
+      store.transaction(
+          tx -> {
+            tx.execute(
+                "INSERT INTO cash_issuance VALUES(?,?,?,2,2,'ACTIVE',1,'old issued pennies')",
+                List.of(pennyLot.toString(), worldId.value().toString(), "economy:usd_coin_1"));
+            return null;
+          });
+      var binding = new Deposits.Binding(account, 1, USD, anchor, generation, 3, fxRevision);
+      var pennies =
+          new Deposits.Slot(
+              0, new CashIssuance.Claim(worldId, pennyLot, "economy:usd_coin_1", 2), "old-pennies");
+      var nickel =
+          new Deposits.Slot(
+              1,
+              new CashIssuance.Claim(worldId, UUID.randomUUID(), "economy:usd_coin_5", 1),
+              "nickel",
+              true);
+      var unissued = new Deposits.Slot(0, pennies.claim(), "unmarked-pennies", true);
+      assertEquals(
+          "DEPOSIT_UNISSUED_PENNY",
+          assertThrows(
+                  IllegalArgumentException.class,
+                  () ->
+                      store.transaction(
+                          tx ->
+                              Deposits.preview(
+                                  tx::query,
+                                  worldId,
+                                  owner,
+                                  binding,
+                                  List.of(unissued),
+                                  catalog,
+                                  this::fx)))
+              .getMessage());
+      var quote =
+          store.transaction(
+              tx ->
+                  Deposits.preview(
+                      tx::query,
+                      worldId,
+                      owner,
+                      binding,
+                      List.of(pennies, nickel),
+                      catalog,
+                      this::fx));
+      assertEquals(new Money(USD, 7), quote.credit());
+      var id = reserve(store, quote);
+      assertEquals(
+          Status.COMMITTED, change(store, Deposits.Action.SAVED, id, "saved", "confirm").status());
+      commit = intent(Deposits.Action.COMMIT, Deposits.request(id, "saved", "confirm"));
+      var engine = engine(store, Deposits.Action.COMMIT);
+      outcome = engine.submit(commit);
+      assertEquals(Status.COMMITTED, outcome.status());
+      assertEquals(outcome, engine.submit(commit));
+      assertEquals(0, lot(store, pennyLot).remaining());
+      assertEquals(
+          7L, store.transaction(tx -> Holds.available(tx::query, account, USD)).longValue());
+    } finally {
+      store.close();
+    }
+    var reopened = open();
+    try {
+      assertEquals(outcome, engine(reopened, Deposits.Action.COMMIT).submit(commit));
+    } finally {
+      reopened.close();
+    }
+  }
+
+  @Test
+  void boundKioskSettlesNativeAndForeignCashTogetherInTheAccountCurrency() throws Exception {
+    var store = open();
+    try {
+      seed(store);
+      store.transaction(
+          tx ->
+              tx.execute(
+                  "UPDATE terminal_settings SET terminal_kind='KIOSK',mode='DISABLED',currencies='',denominations='' WHERE generation=?",
+                  List.of(generation.toString())));
+      var coin = slot(store, 0, cad, 4);
+      var foreign = slot(store, 1, eur, 50);
+      var note =
+          new Deposits.Slot(
+              2,
+              new CashIssuance.Claim(
+                  store.snapshot().worldId(),
+                  UUID.randomUUID(),
+                  "economy:cad_bill_100_horizontal",
+                  1),
+              "creative-cad-bill",
+              true);
+      var preview = preview(store, List.of(coin, foreign, note));
+      var converted =
+          preview.groups().stream().filter(g -> g.currency() == EUR).findFirst().orElseThrow();
+      assertEquals(new Money(EUR, 50), converted.subtotal());
+      assertEquals(new Money(CAD, 100), converted.credit());
+      assertEquals(64, lot(store, eur).remaining());
+      var id = reserve(store, preview);
+      assertEquals(
+          Status.COMMITTED, change(store, Deposits.Action.SAVED, id, "saved", "confirm").status());
+      assertEquals(
+          Status.COMMITTED, change(store, Deposits.Action.COMMIT, id, "saved", "confirm").status());
+      assertEquals(10200L, balance(store));
+      assertEquals(14, lot(store, eur).remaining());
+    } finally {
+      store.close();
+    }
+  }
+
+  @Test
   void creativeHorizontalBillReviewDistinguishesDisabledUnacceptedAndEnabledTerminal()
       throws Exception {
     var store = open();
@@ -387,6 +508,11 @@ class DepositsTest {
       var unaccepted =
           assertThrows(IllegalArgumentException.class, () -> preview(store, List.of(creative)));
       assertEquals("DEPOSIT_DENOMINATION", unaccepted.getMessage());
+      var coin =
+          assertThrows(
+              IllegalArgumentException.class,
+              () -> preview(store, List.of(slot(store, 0, cad, 1))));
+      assertEquals("DEPOSIT_ATM_COIN", coin.getMessage());
       store.transaction(
           tx ->
               tx.execute(
@@ -717,7 +843,9 @@ class DepositsTest {
   private Deposits.FxSnapshot fx(JournalEngine.ReadView reads) {
     return new Deposits.FxSnapshot(
         fxRevision,
-        new CurrencyConversion.Rates(CAD, Map.of(CAD, BigDecimal.ONE, EUR, new BigDecimal("2"))));
+        new CurrencyConversion.Rates(
+            CAD,
+            Map.of(CAD, BigDecimal.ONE, EUR, new BigDecimal("2"), USD, new BigDecimal("1.25"))));
   }
 
   private Deposits.Slot slot(SqliteStorage store, int index, UUID lot, int count) {
@@ -829,11 +957,15 @@ class DepositsTest {
   }
 
   private void seed(SqliteStorage store) {
+    seed(store, CAD);
+  }
+
+  private void seed(SqliteStorage store, EconomyCurrency nativeCurrency) {
     store.transaction(
         tx -> {
           tx.execute(
-              "INSERT INTO account_catalog VALUES(?,?,'BANK','CAD','OPEN',1,0)",
-              List.of(account.toString(), owner.value().toString()));
+              "INSERT INTO account_catalog VALUES(?,?,'BANK',?,'OPEN',1,0)",
+              List.of(account.toString(), owner.value().toString(), nativeCurrency.code()));
           for (var id : List.of(cad, eur))
             tx.execute(
                 "INSERT INTO cash_issuance VALUES(?,?,?,?,?,'ACTIVE',1,'fixture')",
@@ -849,9 +981,10 @@ class DepositsTest {
     catalog.forEach(
         (id, d) ->
             terminalCatalog.put(id, new TerminalPolicy.Denomination(d.currency(), d.bill())));
-    for (var currency : List.of(CAD, EUR)) {
-      var at = terminal(currency);
-      var physicalGeneration = physicalGeneration(currency);
+    for (var currency : List.of(nativeCurrency, EUR)) {
+      var at = currency == nativeCurrency ? anchor : terminal(currency);
+      var physicalGeneration =
+          currency == nativeCurrency ? generation : physicalGeneration(currency);
       var place = TerminalPolicy.Action.PLACE;
       assertEquals(
           Status.COMMITTED,
@@ -879,7 +1012,12 @@ class DepositsTest {
               .status());
       var bank =
           new ca.emilybelnavis.mcmods.economy.institution.InstitutionCatalog.InstitutionId(
-              "economy:bank/" + (currency == CAD ? "crownstone" : "meridian_grove"));
+              "economy:bank/"
+                  + switch (currency) {
+                    case USD -> "crosswind";
+                    case CAD -> "crownstone";
+                    default -> "meridian_grove";
+                  });
       assertEquals(
           Status.COMMITTED,
           new JournalEngine(

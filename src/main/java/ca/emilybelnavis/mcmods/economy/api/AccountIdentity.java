@@ -29,9 +29,15 @@ public record AccountIdentity(
     Objects.requireNonNull(owner);
     Objects.requireNonNull(purpose);
     Objects.requireNonNull(status);
-    if (!(owner.owner() instanceof PartyRef.Player)
+    boolean supportedOwner =
+        owner.owner() instanceof PartyRef.Player
+            || owner.owner() instanceof PartyRef.Organization
+                && purpose == Purpose.BANK
+                && !primary;
+    boolean validCurrency = purpose == Purpose.BANK ? currency != null : currency == null;
+    if (!supportedOwner
         || revision < 1
-        || (purpose == Purpose.BANK) != (currency != null)
+        || !validCurrency
         || primary && purpose != Purpose.BANK
         || purpose == Purpose.TRADING && status != Status.OPEN) {
       throw new IllegalArgumentException("Invalid account identity");

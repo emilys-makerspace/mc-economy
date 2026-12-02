@@ -12,12 +12,16 @@ import ca.emilybelnavis.mcmods.economy.journal.*;
 import ca.emilybelnavis.mcmods.economy.terminal.*;
 import java.nio.file.*;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.*;
@@ -36,6 +40,21 @@ public final class BankingDashboardClient {
   private static final BlockPos KIOSK = new BlockPos(520, 110, 520),
       TELLER = new BlockPos(528, 110, 520);
   private static final String BANK = "economy:bank/crownstone";
+  private final boolean corporateMode = Boolean.getBoolean("economy.corporateWorkflowProbe");
+  private String approveCommand, companyKey, personalAccount;
+  private boolean commandCommitted;
+  private final String witnessManager = UUID.randomUUID().toString();
+  private int corporateTransfers, creditActions;
+  private UUID companyAccount;
+  private final String payrollKey = "cedar-payroll";
+  private final UUID payrollOperation = UUID.randomUUID();
+  private UUID lastCorporateOperation, consentCompany;
+  private final UUID consentCreation = UUID.randomUUID();
+  private final String consentKey = UUID.randomUUID().toString();
+  private final String pendingKey = UUID.randomUUID().toString();
+  private CorporationIntegration consentProvider;
+  private CompletableFuture<CorporationIntegration.Status> consentReply;
+  private final String witnessName = "Cedar Field Studio";
   private final boolean historyMode = Boolean.getBoolean("economy.bankingHistoryProbe");
   private final long started = System.nanoTime();
   private final ArrayDeque<String> captures = new ArrayDeque<>();
@@ -63,6 +82,7 @@ public final class BankingDashboardClient {
   public BankingDashboardClient() {
     if (!Boolean.getBoolean("economy.bankingDashboardProbe") && !historyMode)
       throw new IllegalStateException("Explicit banking fixture required");
+    if (corporateMode) NeoForge.EVENT_BUS.addListener(this::corporateMessage);
     NeoForge.EVENT_BUS.addListener(this::tick);
     NeoForge.EVENT_BUS.addListener(this::captureFrame);
   }
@@ -77,7 +97,9 @@ public final class BankingDashboardClient {
         Path root =
             DisposableProbeWorld.requireClientDirectory(
                 client.gameDirectory.toPath(),
-                historyMode ? "economy-a10-02-02-" : "economy-a10-02-01-");
+                corporateMode
+                    ? "economy-b0-06-"
+                    : historyMode ? "economy-a10-02-02-" : "economy-a10-02-01-");
         fixtureRoot = root;
         String name =
             (historyMode ? "economy-banking-history-" : "economy-banking-dashboard-")
@@ -107,7 +129,7 @@ public final class BankingDashboardClient {
         finish(client, false);
         return;
       }
-      if (System.nanoTime() - started > 300_000_000_000L)
+      if (System.nanoTime() - started > (corporateMode ? 480_000_000_000L : 300_000_000_000L))
         throw new IllegalStateException("Dashboard fixture wall deadline step=" + step);
       if (client.player == null || client.getSingleplayerServer() == null) return;
       ticks++;
@@ -166,6 +188,10 @@ public final class BankingDashboardClient {
           || menu.worldSetup()
           || menu.busy()
           || ticks % 10 != 0) return;
+      if (corporateMode && step >= 8) {
+        corporateStep(client, menu);
+        return;
+      }
       switch (step) {
         case 0 -> {
           if (menu.access() == BankingMenu.Access.ADMIN && offered(menu, "brand_preview", "")) {
@@ -690,6 +716,606 @@ public final class BankingDashboardClient {
     }
   }
 
+  private void corporateMessage(
+      net.neoforged.neoforge.client.event.ClientChatReceivedEvent.System event) {
+    String line = event.getMessage().getString();
+    String prefix = "/economy corp approve ";
+    int at = line.indexOf(prefix);
+    if (at >= 0) approveCommand = line.substring(at + 1, at + prefix.length() + 36);
+    if (line.contains("COMMITTED")) commandCommitted = true;
+  }
+
+  private void corporateStep(Minecraft client, BankingMenu menu) {
+    switch (step) {
+      case 8 -> {
+        if (!fresh(menu) || menu.dashboard() == null) return;
+        personalAccount = menu.dashboard().accounts().rows().getFirst().id().toString();
+        client.player.connection.sendCommand("economy corp gui");
+        next(60);
+      }
+      case 60 -> {
+        if (menu.page().equals("office_home")) {
+          pressOffered(client, menu, "office_page", "register");
+          next(61);
+        }
+      }
+      case 61 -> {
+        if (!menu.page().equals("office_register")) return;
+        var screen = (BankingScreen) client.screen;
+        var boxes =
+            screen.children().stream()
+                .filter(net.minecraft.client.gui.components.EditBox.class::isInstance)
+                .map(net.minecraft.client.gui.components.EditBox.class::cast)
+                .toList();
+        require(boxes.size() == 3, "Company name, share quantity and share price inputs");
+        screen.setFocused(boxes.getFirst());
+        for (char letter : witnessName.toCharArray()) {
+          if (letter == 'e') screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_E, 0, 0);
+          screen.charTyped(letter, 0);
+        }
+        require(
+            client.screen == screen && witnessName.equals(boxes.getFirst().getValue()),
+            "Typing a company name keeps the office open");
+        boxes.get(1).setValue("10");
+        boxes.get(2).setValue("1.00");
+        button(screen, "Choose fee account").orElseThrow().onPress();
+        next(62);
+      }
+      case 62 -> {
+        if (!offered(menu, "office_pick", "fee:" + personalAccount)) return;
+        pressOffered(client, menu, "office_pick", "fee:" + personalAccount);
+        next(63);
+      }
+      case 63 -> {
+        if (!menu.page().equals("office_review")) return;
+        var approve =
+            menu.choices().stream()
+                .filter(c -> c.action().equals("office_approve"))
+                .findFirst()
+                .orElseThrow();
+        require(
+            menu.lines().stream().noneMatch(line -> line.contains(personalAccount)),
+            "Fee account uses a player-friendly name");
+        pressChoice(client, approve);
+        next(64);
+      }
+      case 64 -> {
+        if (!offered(menu, "office_page", "banks")) return;
+        pressOffered(client, menu, "office_page", "banks");
+        next(65);
+      }
+      case 65 -> {
+        if (!offered(menu, "office_pick", "bank:" + BANK)) return;
+        pressOffered(client, menu, "office_pick", "bank:" + BANK);
+        next(66);
+      }
+      case 66 -> {
+        if (!offered(menu, "corp_open", "CAD")) return;
+        var server = client.getSingleplayerServer();
+        var id = client.player.getUUID();
+        server.execute(
+            () -> {
+              var player = server.getPlayerList().getPlayer(id);
+              player.closeContainer();
+              BankingController.open(player, KIOSK);
+            });
+        next(41);
+      }
+      case 41 -> {
+        if (menu.access() != BankingMenu.Access.KIOSK || menu.dashboard() == null) return;
+        send(menu, "manage_accounts", "");
+        next(42);
+      }
+      case 44 -> {
+        if (approveCommand == null) return;
+        client.player.connection.sendCommand(approveCommand);
+        approveCommand = null;
+        commandCommitted = false;
+        next(45);
+      }
+      case 42 -> {
+        if (!offered(menu, "corp_list", "")) return;
+        pressOffered(client, menu, "corp_list", "");
+        next(43);
+      }
+      case 43 -> {
+        var company =
+            menu.choices().stream()
+                .filter(c -> c.action().equals("corp_select") && c.label().equals(witnessName))
+                .findFirst();
+        if (company.isEmpty()) return;
+        companyKey = company.get().value();
+        client.player.connection.sendCommand(
+            "economy corp appoint cedar-field-studio " + witnessManager);
+        next(44);
+      }
+      case 45 -> {
+        if (!commandCommitted) return;
+        send(menu, "corp_list", "");
+        next(46);
+      }
+      case 46 -> {
+        if (!fresh(menu) || !offered(menu, "corp_select", companyKey)) return;
+        pressOffered(client, menu, "corp_select", companyKey);
+        next(47);
+      }
+      case 47 -> {
+        if (!fresh(menu)) return;
+        if (offered(menu, "corp_open", "CAD")) {
+          pressOffered(client, menu, "corp_open", "CAD");
+          next(48);
+        } else {
+          var account =
+              menu.choices().stream()
+                  .filter(c -> c.action().equals("corp_account"))
+                  .findFirst()
+                  .orElseThrow();
+          companyAccount = UUID.fromString(account.value());
+          pressOffered(client, menu, "corp_account", account.value());
+          next(50);
+        }
+      }
+      case 48 -> {
+        if (!fresh(menu) || menu.operation().state() != BankingOperation.State.REVIEW) return;
+        require(
+            menu.lines().stream().anyMatch(l -> l.contains(witnessName)),
+            "Review displays company owner");
+        pressOffered(client, menu, "corp_confirm", "");
+        next(49);
+      }
+      case 49 -> {
+        if (!fresh(menu)) return;
+        require(
+            menu.operation().state() == BankingOperation.State.COMPLETED,
+            "Company transaction committed: " + menu.lines());
+        lastCorporateOperation = menu.operation().operationId();
+        send(menu, "corp_list", "");
+        next(46);
+      }
+      case 50 -> {
+        if (!fresh(menu)) return;
+        if (corporateTransfers == 2) {
+          pressOffered(client, menu, "corp_history", "");
+          next(51);
+        } else if (corporateTransfers == 0) {
+          pressOffered(client, menu, "corp_funding", "");
+          next(54);
+        } else if (creditActions < 4) {
+          pressOffered(client, menu, "corp_credit", "");
+          next(86);
+        } else {
+          pressOffered(client, menu, "corp_pay", "");
+          next(55);
+        }
+      }
+      case 51 -> {
+        if (!fresh(menu)) return;
+        String statement = String.join(" ", menu.lines());
+        require(
+            menu.page().equals("corp_history")
+                && statement.contains("10.00")
+                && statement.contains("4.00"),
+            "Both company postings visible: " + statement);
+        send(menu, "corp_list", "");
+        next(52);
+      }
+      case 52 -> {
+        if (!fresh(menu) || !offered(menu, "corp_recover", "")) return;
+        var label =
+            net.minecraft.network.chat.Component.translatable("screen.economy.corp_receipt")
+                .getString();
+        button((BankingScreen) client.screen, label).orElseThrow().onPress();
+        sentRevision = menu.revision();
+        next(53);
+      }
+      case 53 -> {
+        if (!fresh(menu)) return;
+        require(
+            lastCorporateOperation.equals(menu.operation().operationId())
+                && menu.lines().stream()
+                    .noneMatch(l -> l.contains(lastCorporateOperation.toString())),
+            "Recovered same corporate operation");
+        requestConsent(
+            client,
+            player -> {
+              var mod =
+                  net.neoforged.fml.ModList.get()
+                      .getModContainerById("economy_inventory_probe")
+                      .orElseThrow();
+              consentProvider =
+                  CorporationIntegration.register(
+                      player.server,
+                      mod,
+                      "economy_inventory_probe:corporations",
+                      Set.of(
+                          CorporationIntegration.Capability.CREATE,
+                          CorporationIntegration.Capability.FIND,
+                          CorporationIntegration.Capability.ACCOUNTS,
+                          CorporationIntegration.Capability.PAYMENTS));
+              return consentProvider.requestCreate(
+                  player,
+                  consentCreation,
+                  consentKey,
+                  "Spruce Field Studio",
+                  UUID.fromString(personalAccount));
+            });
+        next(70);
+      }
+      case 54 -> {
+        if (!fresh(menu)) return;
+        pressOffered(client, menu, "corp_source", personalAccount);
+        corporateTransfers++;
+        next(48);
+      }
+      case 55 -> {
+        if (!fresh(menu)) return;
+        pressOffered(client, menu, "corp_destination", personalAccount);
+        next(56);
+      }
+      case 56 -> {
+        if (!fresh(menu)) return;
+        var amount =
+            client.screen.children().stream()
+                .filter(net.minecraft.client.gui.components.EditBox.class::isInstance)
+                .map(net.minecraft.client.gui.components.EditBox.class::cast)
+                .findFirst()
+                .orElseThrow();
+        amount.setValue("4.00");
+        corporateTransfers++;
+        pressOffered(client, menu, "corp_send", "");
+        next(48);
+      }
+      case 70, 73, 77 -> {
+        var expected =
+            step == 77
+                ? CorporationIntegration.Status.UNAVAILABLE
+                : CorporationIntegration.Status.APPROVAL_REQUIRED;
+        if (!consentReplied(expected)) return;
+        client.player.connection.sendCommand("economy corp gui");
+        next(step + 1);
+      }
+      case 71, 74, 78, 81 -> {
+        if (!openConnectedMods(client, menu)) return;
+        if (step == 71 || step == 74) {
+          require(
+              menu.lines().stream().anyMatch(line -> line.contains(consentKey)),
+              "Exact UUID-shaped external key in consent terms");
+          pressOffered(client, menu, "office_page", "integration_approve");
+        } else {
+          require(
+              menu.lines().stream().anyMatch(line -> line.contains(pendingKey)),
+              "Second creation request still pending");
+          pressOffered(client, menu, "office_page", step == 78 ? "integration_receipts" : "revoke");
+        }
+        next(step + 1);
+      }
+      case 72 -> {
+        if (!menu.page().equals("office_creation_receipt")) return;
+        String prefix = "Company ID: ";
+        String receipt = menu.lines().getFirst();
+        require(receipt.startsWith(prefix), "Creation receipt identifies the company");
+        consentCompany = UUID.fromString(receipt.substring(prefix.length()));
+        requestConsent(
+            client,
+            player ->
+                consentProvider.requestPermissions(
+                    player,
+                    UUID.randomUUID(),
+                    consentKey,
+                    new CorporationIntegration.Permission(
+                        consentCompany,
+                        1,
+                        0,
+                        Set.of(CorporationIntegration.Capability.FIND),
+                        Set.of())));
+        next(73);
+      }
+      case 75 -> {
+        if (!menu.page().equals("office_result")) return;
+        require(menu.lines().contains("Request completed."), "FIND permission approved");
+        requestConsent(
+            client,
+            player ->
+                consentProvider.requestCreate(
+                    player,
+                    UUID.randomUUID(),
+                    pendingKey,
+                    "Elm Field Studio",
+                    UUID.fromString(personalAccount)));
+        next(76);
+      }
+      case 76 -> {
+        if (!consentReplied(CorporationIntegration.Status.APPROVAL_REQUIRED)) return;
+        requestConsent(
+            client,
+            player ->
+                consentProvider.requestCreate(
+                    player,
+                    UUID.randomUUID(),
+                    "conflict",
+                    "Fir Field Studio",
+                    UUID.fromString(personalAccount)));
+        next(77);
+      }
+      case 79 -> {
+        if (!menu.page().equals("office_choices")) return;
+        var receipt =
+            menu.choices().stream()
+                .filter(
+                    c ->
+                        c.value().startsWith("consent:")
+                            && c.label().contains(consentCreation.toString()))
+                .findFirst()
+                .orElseThrow();
+        pressChoice(client, receipt);
+        next(80);
+      }
+      case 80 -> {
+        if (!menu.page().equals("office_creation_receipt")) return;
+        require(
+            menu.lines().contains("Company ID: " + consentCompany),
+            "Original incorporation receipt recovered while another review is pending");
+        client.player.connection.sendCommand("economy corp gui");
+        next(81);
+      }
+      case 82 -> {
+        if (!offered(menu, "office_pick", "grant:0")) return;
+        pressOffered(client, menu, "office_pick", "grant:0");
+        next(83);
+      }
+      case 83 -> {
+        if (!offered(menu, "office_page", "integration_approve")) return;
+        require(
+            menu.lines().stream()
+                .anyMatch(line -> line.contains("Remove access") && line.contains(consentKey)),
+            "Founder revocation replaces pending provider proposal");
+        pressOffered(client, menu, "office_page", "integration_approve");
+        next(84);
+      }
+      case 84 -> {
+        if (!menu.page().equals("office_result")) return;
+        require(menu.lines().contains("Request completed."), "Revocation committed");
+        requestConsent(client, player -> consentProvider.permissions(consentKey));
+        next(85);
+      }
+      case 85 -> {
+        if (!consentReplied(CorporationIntegration.Status.DENIED)) return;
+        requestConsent(
+            client,
+            player ->
+                new CorporationService(player)
+                    .find(UUID.fromString(companyKey))
+                    .thenCompose(
+                        company ->
+                            consentProvider.requestBinding(
+                                player,
+                                UUID.randomUUID(),
+                                payrollKey,
+                                company.orElseThrow().id(),
+                                company.orElseThrow().revision())));
+        next(88);
+      }
+      case 86 -> {
+        if (!fresh(menu) || !menu.page().equals("corp_cc")) return;
+        String label =
+            List.of("Apply for a", "Borrow money", "Make a payment", "Close credit account")
+                .get(creditActions);
+        if (creditActions == 2)
+          require(
+              menu.lines().stream()
+                  .anyMatch(line -> line.contains("Balance due") && line.contains("3.00")),
+              "Borrowed CAD 3.00 is shown as outstanding");
+        var offer =
+            menu.choices().stream()
+                .filter(
+                    choice ->
+                        choice.action().equals("corp_cc_pick") && choice.label().startsWith(label))
+                .findFirst()
+                .orElseThrow();
+        pressOffered(client, menu, offer.action(), offer.value());
+        next(87);
+      }
+      case 87 -> {
+        if (!fresh(menu) || !offered(menu, "corp_cc_submit", "")) return;
+        if (creditActions < 3) {
+          var field =
+              client.screen.children().stream()
+                  .filter(net.minecraft.client.gui.components.EditBox.class::isInstance)
+                  .map(net.minecraft.client.gui.components.EditBox.class::cast)
+                  .findFirst()
+                  .orElseThrow();
+          field.setValue(creditActions == 0 ? "5.00" : "3.00");
+        }
+        creditActions++;
+        pressOffered(client, menu, "corp_cc_submit", "");
+        next(48);
+      }
+      case 88, 91 -> {
+        if (!consentReplied(CorporationIntegration.Status.APPROVAL_REQUIRED)) return;
+        client.player.connection.sendCommand("economy corp gui");
+        next(step + 1);
+      }
+      case 89, 92 -> {
+        if (!openConnectedMods(client, menu)) return;
+        require(
+            menu.lines().stream().anyMatch(line -> line.contains(payrollKey)),
+            "Review displays the intended integration key");
+        pressOffered(client, menu, "office_page", "integration_approve");
+        next(step + 1);
+      }
+      case 90 -> {
+        if (!menu.page().equals("office_result")) return;
+        require(
+            menu.lines().contains("Request completed."),
+            "Native company linked after founder consent");
+        requestConsent(
+            client,
+            player ->
+                new CorporationService(player)
+                    .find(UUID.fromString(companyKey))
+                    .thenCompose(
+                        company ->
+                            consentProvider.requestPermissions(
+                                player,
+                                UUID.randomUUID(),
+                                payrollKey,
+                                new CorporationIntegration.Permission(
+                                    UUID.fromString(companyKey),
+                                    company.orElseThrow().revision(),
+                                    0,
+                                    Set.of(
+                                        CorporationIntegration.Capability.FIND,
+                                        CorporationIntegration.Capability.ACCOUNTS,
+                                        CorporationIntegration.Capability.PAYMENTS),
+                                    Set.of(companyAccount)))));
+        next(91);
+      }
+      case 93 -> {
+        if (!menu.page().equals("office_result")) return;
+        require(menu.lines().contains("Request completed."), "Scoped payroll mandate approved");
+        requestConsent(client, this::verifyPayroll);
+        next(94);
+      }
+      case 94 -> {
+        if (consentReplied(CorporationIntegration.Status.OK)) finish(client, true);
+      }
+      default -> throw new IllegalStateException("Corporate witness stage " + step);
+    }
+  }
+
+  private CompletionStage<CorporationIntegration.Result<CorporationIntegration.Receipt>>
+      verifyPayroll(ServerPlayer player) {
+    var services = Economy.serverServices(player.server);
+    var actor = new PlayerId(player.getUUID());
+    var owner = new PartyRef(services.worldId(), new PartyRef.Player(actor));
+    var grant = PartyAuthorization.player(player, Economy::serverServices, owner).orElseThrow();
+    var account = new AccountId(UUID.fromString(personalAccount));
+    var target =
+        services
+            .ledger()
+            .primaryFunds(grant)
+            .thenCombine(
+                services.accountProvider(grant, account),
+                (personal, provider) ->
+                    new CorporationIntegration.Endpoint(
+                        CorporationIntegration.OwnerKind.PLAYER,
+                        player.getUUID(),
+                        account.value(),
+                        personal.orElseThrow().account().revision(),
+                        provider.orElseThrow().bankKey(),
+                        provider.orElseThrow().revision(),
+                        0));
+    return target.thenCompose(
+        destination ->
+            consentProvider
+                .permissions(payrollKey)
+                .thenCompose(
+                    result -> {
+                      var grantTerms = result.value().orElseThrow();
+                      require(
+                          grantTerms.accounts().equals(Set.of(companyAccount)),
+                          "Only the approved account is visible");
+                      return verifyPayroll(destination, grantTerms);
+                    }));
+  }
+
+  private CompletionStage<CorporationIntegration.Result<CorporationIntegration.Receipt>>
+      verifyPayroll(
+          CorporationIntegration.Endpoint destination, CorporationIntegration.Permission grant) {
+    var accounts = consentProvider.accounts(payrollKey, grant.companyRevision(), grant.revision());
+    return accounts
+        .thenCompose(
+            list -> {
+              var values = list.value().orElseThrow();
+              require(values.size() == 1, "Only one corporate account is in the payment mandate");
+              var source = values.getFirst();
+              require(
+                  source.endpoint().account().equals(companyAccount)
+                      && source.funds().postedMinorUnits() == 600,
+                  "Company retains CAD 6 after credit repayment and its native CAD 4 payment");
+              var route =
+                  new CorporationIntegration.Route(
+                      payrollKey, grant.revision(), source.endpoint(), destination);
+              return consentProvider
+                  .quote(route, 125)
+                  .thenCompose(
+                      result -> {
+                        var quote = result.value().orElseThrow();
+                        require(
+                            quote.principalMinor() == 125
+                                && quote.creditMinor() == 125
+                                && quote.feeMinor() == 0,
+                            "Same-currency payroll quote pays exactly CAD 1.25");
+                        return consentProvider
+                            .pay(payrollOperation, quote)
+                            .thenCompose(
+                                first -> {
+                                  require(
+                                      first.status() == CorporationIntegration.Status.OK,
+                                      "Approved payroll succeeded: " + first.code());
+                                  return consentProvider
+                                      .pay(payrollOperation, quote)
+                                      .thenApply(
+                                          replay -> {
+                                            require(
+                                                first.equals(replay),
+                                                "Replaying payroll returns the original receipt");
+                                            return first;
+                                          });
+                                });
+                      });
+            })
+        .thenCompose(
+            receipt ->
+                consentProvider
+                    .accounts(payrollKey, grant.companyRevision(), grant.revision())
+                    .thenCompose(
+                        remaining -> {
+                          require(
+                              remaining.value().orElseThrow().getFirst().funds().postedMinorUnits()
+                                  == 475,
+                              "Replaying payroll debited the balance once");
+                          return consentProvider
+                              .lookup(payrollOperation)
+                              .thenApply(
+                                  lookup -> {
+                                    require(
+                                        lookup.equals(receipt),
+                                        "The provider resolves the original receipt");
+                                    return lookup;
+                                  });
+                        }));
+  }
+
+  private boolean openConnectedMods(Minecraft client, BankingMenu menu) {
+    if (menu.page().equals("office_integrations")) return true;
+    if (offered(menu, "office_page", "more")) pressOffered(client, menu, "office_page", "more");
+    else if (offered(menu, "office_page", "integrations"))
+      pressOffered(client, menu, "office_page", "integrations");
+    return false;
+  }
+
+  private <T> void requestConsent(
+      Minecraft client,
+      Function<ServerPlayer, CompletionStage<CorporationIntegration.Result<T>>> request) {
+    var server = client.getSingleplayerServer();
+    var founder = client.player.getUUID();
+    consentReply =
+        CompletableFuture.supplyAsync(
+                () -> request.apply(server.getPlayerList().getPlayer(founder)), server)
+            .thenCompose(stage -> stage)
+            .thenApply(CorporationIntegration.Result::status);
+  }
+
+  private boolean consentReplied(CorporationIntegration.Status expected) {
+    if (!consentReply.isDone()) return false;
+    var actual = consentReply.join();
+    require(
+        actual == expected,
+        "Provider consent result expected " + expected + ", received " + actual);
+    return true;
+  }
+
   private static void press(BankingScreen screen, String action) {
     var label =
         net.minecraft.network.chat.Component.translatable("screen.economy.action." + action)
@@ -862,7 +1488,7 @@ public final class BankingDashboardClient {
                   new SameCurrency.Adjustment(
                       actor,
                       new SameCurrency.Revision(account.id(), account.revision()),
-                      new Money(account.currency(), 10_000));
+                      new Money(account.currency(), corporateMode ? 200_000 : 10_000));
               var intent =
                   new Journal.Intent(
                       new OperationId(fundingOperation),
@@ -1056,7 +1682,13 @@ public final class BankingDashboardClient {
                 + " retained; CAD80 bank and independently observed CAD20 cash. Explicit fixture CAD100 funding "
                 + fundingOperation
                 + ". Three post-render History screenshots plus reused setup captures, GUI scale2. Local single-client evidence only; no latency/multiplayer/restart/debt claim.\n";
-      String prefix = historyMode ? "banking-history" : "banking-dashboard";
+      if (success && corporateMode)
+        evidence =
+            "PASS founder registration, manager appointment, company selection, CAD account opening, CAD 10 contribution, CAD 4 payment, corporate statement showing both original postings and lookup of the original payment receipt. Integration creation displayed the exact external key and returned the company ID. A conflicting creation was refused, the founder retrieved the original receipt with another proposal pending, and revocation preempted that proposal and removed FIND access. A native credit facility was opened, drawn, repaid and closed. A scoped provider payment was quoted, paid, replayed and looked up at its original amount. Fresh singleplayer kiosk.\n";
+      String prefix =
+          corporateMode
+              ? "corporate-workflow"
+              : historyMode ? "banking-history" : "banking-dashboard";
       if (fixtureRoot != null)
         Files.writeString(
             fixtureRoot.resolve(prefix + (success ? "-passed.txt" : "-failed.txt")), evidence);

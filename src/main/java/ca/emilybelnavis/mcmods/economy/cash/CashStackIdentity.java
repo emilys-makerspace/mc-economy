@@ -60,6 +60,7 @@ public final class CashStackIdentity {
         || collectible.getCount() < 1
         || collectible.getCount() > 64) throw new IllegalArgumentException("Cash stack required");
     var stack = collectible.copy();
+    if (stack.getItem() instanceof HongKongNote note) note.assignIssuer(stack, lot);
     stack.set(CASH_LOT.get(), new Mark(world.value(), lot));
     return stack;
   }

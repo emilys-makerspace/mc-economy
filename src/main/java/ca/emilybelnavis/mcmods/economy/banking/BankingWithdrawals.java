@@ -183,6 +183,15 @@ public final class BankingWithdrawals {
               final Parsed parsed;
               try {
                 parsed = parse(cashCurrency(context.terminal()).code() + " " + value.trim());
+                if (context.terminal().kind() != TerminalPolicy.Kind.ATM
+                    && parsed.cash().roundUsdCash().minorUnits() == 0) {
+                  show(
+                      player,
+                      menu,
+                      List.of(UiText.t("ui.bank.usd_cash_minimum")),
+                      UiText.t("ui.bank.check_the_amount_and_try_again.7a6dde"));
+                  return;
+                }
               } catch (IllegalArgumentException | ArithmeticException invalid) {
                 show(
                     player,
@@ -234,7 +243,7 @@ public final class BankingWithdrawals {
                           return;
                         }
                         state.preview = quote;
-                        var catalog = ca.emilybelnavis.mcmods.economy.cash.CashCatalog.all();
+                        var catalog = ca.emilybelnavis.mcmods.economy.cash.CashCatalog.issuable();
                         var terminalCatalog =
                             catalog.stream()
                                 .collect(
@@ -282,6 +291,8 @@ public final class BankingWithdrawals {
                           state.mix.put(denomination.id(), count);
                         }
                         var lines = new ArrayList<String>();
+                        if (!parsed.cash().equals(quote.cash()))
+                          lines.add(UiText.t("ui.bank.usd_cash_rounded", money(parsed.cash())));
                         lines.add(UiText.t("ui.bank.cash.f016dc") + money(quote.cash()));
                         lines.add(UiText.t("ui.bank.bank_debit.c90280") + money(quote.debit()));
                         if (quote.atmFee() != null)

@@ -10,10 +10,22 @@ gradle.projectsEvaluated {
             extensions.getByName('jacoco').destinationFile = project.file("${batchDir}/jacoco.exec")
         }
     }
+    def clientCoverage = project.findProperty('circleciClientCoverage')
+    if (clientCoverage != null) {
+        project.tasks.named('runClient') { run ->
+            project.jacoco.applyTo(run)
+            run.extensions.getByName('jacoco').with {
+                destinationFile = project.file(clientCoverage)
+                includes = [
+                    'ca.emilybelnavis.mcmods.economy.*'
+                ]
+            }
+        }
+    }
     project.tasks.named('jacocoTestReport') {
         def aggregateDir = project.findProperty('circleciAggregateDir')
         executionData.setFrom(project.fileTree(aggregateDir == null ? 'build/circleci' : aggregateDir) {
-            include '**/batches/**/jacoco.exec'
+            include '**/batches/**/jacoco.exec', 'client/*.exec'
         })
         reports.xml.required = true
         reports.html.required = true

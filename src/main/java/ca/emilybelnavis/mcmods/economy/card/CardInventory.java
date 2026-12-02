@@ -48,11 +48,10 @@ public final class CardInventory {
     if (fields.length != 3) throw new IllegalArgumentException("CARD_DELIVERY_FORMAT");
     var world = new WorldId(canonical(fields[0]));
     var token = canonical(fields[1]);
-    String item =
-        CardDesigns.legacyAliases()
-            .getOrDefault(
-                fields[2], CreditCardDesigns.legacyAliases().getOrDefault(fields[2], fields[2]));
-    if ((CardDesigns.byId(item).isEmpty() && CreditCardDesigns.byId(item).isEmpty())
+    String item = fields[2];
+    if ((CardDesigns.byId(item).isEmpty()
+            && CreditCardDesigns.byId(item).isEmpty()
+            && !CorporateCards.isDesign(item))
         || !delivery.id().equals(token)
         || !token.equals(delivery.financialOperation())
         || !delivery.terms().source().equals("issued-card:" + token)

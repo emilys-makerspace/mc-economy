@@ -28,7 +28,8 @@ final class TraderCash {
       EconomyCurrency currency,
       List<Deposits.Slot> slots,
       UUID inputCustody,
-      boolean own) {
+      boolean own,
+      String manifest) {
     long total = 0, unmarked = 0;
     var lots = new TreeMap<String, CashIssuance.Lot>();
     for (var slot : slots) {
@@ -39,6 +40,8 @@ final class TraderCash {
       total = Math.addExact(total, value);
       var lot = CashIssuance.find(reads, world, slot.claim().lot()).orElse(null);
       if (slot.unmarked()) {
+        if (!CashDenominations.issues(manifest, slot.claim().item()))
+          throw new IllegalArgumentException("CASH_DENOMINATION_RETIRED");
         if (lot != null) throw new IllegalArgumentException("Unmarked cash has tracked identity");
         unmarked = Math.addExact(unmarked, value);
       } else {
@@ -116,6 +119,38 @@ final class TraderCash {
     return List.copyOf(values);
   }
 
+  record Amounts(long required, long output) {}
+
+  private static long tenderPrice(Pricing.Side side, long goods, NpcCashFx.Quote fx) {
+    if (fx == null) return goods;
+    return side == Pricing.Side.BUY
+        ? Math.addExact(fx.conversion().debit().minorUnits(), fx.pricing().fee().minorUnits())
+        : fx.conversion().credit().minorUnits();
+  }
+
+  static Amounts amounts(
+      String manifest,
+      Pricing.Side side,
+      EconomyCurrency currency,
+      long goods,
+      NpcCashFx.Quote fx,
+      long input) {
+    long price = tenderPrice(side, goods, fx);
+    if (CashDenominations.CURRENT_SHA256.equals(manifest)) {
+      price = new Money(currency, price).roundUsdCash().minorUnits();
+      if (price == 0) throw new IllegalArgumentException("LARGER_POSITIVE_BATCH_REQUIRED");
+    }
+    if (side == Pricing.Side.SELL) return new Amounts(0, price);
+    if (input < price) throw new IllegalArgumentException("Cash input insufficient");
+    return new Amounts(price, input - price);
+  }
+
+  static long roundingAdjustment(Pricing.Side side, long raw, long input, long output) {
+    return side == Pricing.Side.BUY
+        ? Math.subtractExact(raw, Math.subtractExact(input, output))
+        : Math.subtractExact(output, raw);
+  }
+
   static List<NpcSettlement.Group> expectedGroups(
       WorldId world,
       PlayerId actor,
@@ -129,66 +164,73 @@ final class TraderCash {
     var out = new ArrayList<NpcSettlement.Group>();
     if (inputCash > 0) out.add(issue(world, cashCurrency, inputCash));
     if (side == Pricing.Side.SELL) out.add(issue(world, goodsCurrency, goods));
-    if (fx != null) {
-      var from = fx.conversion().pair().source();
-      var to = fx.conversion().pair().target();
-      long fee = fx.pricing().fee().minorUnits();
-      if (fee > 0) {
-        var bank = fx.supplier();
-        var depositor = new InstitutionCatalog.InstitutionId("economy:depositor/" + actor.value());
-        out.add(
-            new NpcSettlement.Group(
-                PostingBatch.Authority.TRANSFER,
-                List.of(
-                    leg(NpcSettlement.bridge(world, from), NPC_BRIDGE, from, -fee),
-                    leg(
-                        FinancialAccounts.id(world, bank, FinancialAccounts.Role.CASH, from),
-                        INSTITUTION_CASH,
-                        from,
-                        fee))));
-        out.add(
-            new NpcSettlement.Group(
-                PostingBatch.Authority.TRANSFER,
-                List.of(
-                    leg(
-                        FinancialAccounts.id(
-                            world, depositor, FinancialAccounts.Role.EXPENSE, from),
-                        INSTITUTION_CLAIM,
-                        from,
-                        fee),
-                    leg(
-                        FinancialAccounts.id(world, bank, FinancialAccounts.Role.INCOME, from),
-                        INSTITUTION_CLAIM,
-                        from,
-                        -fee))));
-      }
-      out.add(
-          new NpcSettlement.Group(
-              PostingBatch.Authority.FX,
-              List.of(
-                  leg(
-                      NpcSettlement.bridge(world, from),
-                      NPC_BRIDGE,
-                      from,
-                      -fx.conversion().debit().minorUnits()),
-                  leg(
-                      Settlement.clearingAccount(from),
-                      CLEARING,
-                      from,
-                      fx.conversion().debit().minorUnits()),
-                  leg(
-                      Settlement.clearingAccount(to),
-                      CLEARING,
-                      to,
-                      -fx.conversion().credit().minorUnits()),
-                  leg(
-                      NpcSettlement.bridge(world, to),
-                      NPC_BRIDGE,
-                      to,
-                      fx.conversion().credit().minorUnits()))));
-    }
+    long adjustment = roundingAdjustment(side, tenderPrice(side, goods, fx), inputCash, outputCash);
+    // Fund a rounded-up payout or discounted purchase before debiting the bridge.
+    if (adjustment > 0) out.add(issue(world, cashCurrency, adjustment));
+    if (fx != null) out.addAll(fxGroups(world, actor, fx));
     if (side == Pricing.Side.BUY) out.add(redeem(world, goodsCurrency, goods));
     if (outputCash > 0) out.add(redeem(world, cashCurrency, outputCash));
+    if (adjustment < 0) out.add(redeem(world, cashCurrency, Math.negateExact(adjustment)));
+    return List.copyOf(out);
+  }
+
+  static List<NpcSettlement.Group> fxGroups(WorldId world, PlayerId actor, NpcCashFx.Quote fx) {
+    var out = new ArrayList<NpcSettlement.Group>();
+    var from = fx.conversion().pair().source();
+    var to = fx.conversion().pair().target();
+    long fee = fx.pricing().fee().minorUnits();
+    if (fee > 0) {
+      var bank = fx.supplier();
+      var depositor = new InstitutionCatalog.InstitutionId("economy:depositor/" + actor.value());
+      out.add(
+          new NpcSettlement.Group(
+              PostingBatch.Authority.TRANSFER,
+              List.of(
+                  leg(NpcSettlement.bridge(world, from), NPC_BRIDGE, from, -fee),
+                  leg(
+                      FinancialAccounts.id(world, bank, FinancialAccounts.Role.CASH, from),
+                      INSTITUTION_CASH,
+                      from,
+                      fee))));
+      out.add(
+          new NpcSettlement.Group(
+              PostingBatch.Authority.TRANSFER,
+              List.of(
+                  leg(
+                      FinancialAccounts.id(world, depositor, FinancialAccounts.Role.EXPENSE, from),
+                      INSTITUTION_CLAIM,
+                      from,
+                      fee),
+                  leg(
+                      FinancialAccounts.id(world, bank, FinancialAccounts.Role.INCOME, from),
+                      INSTITUTION_CLAIM,
+                      from,
+                      -fee))));
+    }
+    out.add(
+        new NpcSettlement.Group(
+            PostingBatch.Authority.FX,
+            List.of(
+                leg(
+                    NpcSettlement.bridge(world, from),
+                    NPC_BRIDGE,
+                    from,
+                    -fx.conversion().debit().minorUnits()),
+                leg(
+                    Settlement.clearingAccount(from),
+                    CLEARING,
+                    from,
+                    fx.conversion().debit().minorUnits()),
+                leg(
+                    Settlement.clearingAccount(to),
+                    CLEARING,
+                    to,
+                    -fx.conversion().credit().minorUnits()),
+                leg(
+                    NpcSettlement.bridge(world, to),
+                    NPC_BRIDGE,
+                    to,
+                    fx.conversion().credit().minorUnits()))));
     return List.copyOf(out);
   }
 

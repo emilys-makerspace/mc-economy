@@ -13,6 +13,14 @@ public record Money(EconomyCurrency currency, long minorUnits) {
     return BigDecimal.valueOf(minorUnits, currency.fractionDigits());
   }
 
+  /** Round a final physical USD payment or payout to the nearest nickel. */
+  public Money roundUsdCash() {
+    if (currency != EconomyCurrency.USD) return this;
+    long remainder = Math.floorMod(minorUnits, 5L);
+    return new Money(
+        currency, Math.addExact(minorUnits, remainder <= 2 ? -remainder : 5 - remainder));
+  }
+
   public Money add(Money other) {
     requireSameCurrency(other);
     return new Money(currency, Math.addExact(minorUnits, other.minorUnits));

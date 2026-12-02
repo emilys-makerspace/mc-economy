@@ -1931,6 +1931,21 @@ public final class LedgerService implements ca.emilybelnavis.mcmods.economy.api.
                 }));
   }
 
+  public CompletionStage<Optional<ca.emilybelnavis.mcmods.economy.card.CardAccess>>
+      corporateCardAccess(PlayerId actor, WorldId world, UUID token) {
+    return services.storage(
+        actor,
+        () ->
+            store.transaction(
+                tx ->
+                    ca.emilybelnavis.mcmods.economy.card.CorporateCards.resolve(
+                            tx::query, world, token, actor)
+                        .map(
+                            card ->
+                                new ca.emilybelnavis.mcmods.economy.card.CardAccess(
+                                    token, card.design()))));
+  }
+
   public JournalService.Submission revokeCard(
       PartyAuthorization.Grant grant,
       OperationId operation,
@@ -2625,8 +2640,12 @@ public final class LedgerService implements ca.emilybelnavis.mcmods.economy.api.
       CashIssuance.Financial financial,
       JournalService.Publisher publisher) {
     var world = services.partyWorld();
+    var denominations =
+        action == CashIssuance.Action.ISSUE
+            ? ca.emilybelnavis.mcmods.economy.cash.CashCatalog.issuable()
+            : ca.emilybelnavis.mcmods.economy.cash.CashCatalog.all();
     var items =
-        ca.emilybelnavis.mcmods.economy.cash.CashCatalog.all().stream()
+        denominations.stream()
             .map(value -> "economy:" + value.id())
             .collect(java.util.stream.Collectors.toUnmodifiableSet());
     CashIssuance.Authority catalogAuthority =

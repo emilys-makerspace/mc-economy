@@ -5,6 +5,7 @@
 - For an ordinary runnable package delivery, run `./gradlew build -x test`, `./gradlew help --task runClient`, and `./gradlew runClient --dry-run` once, plus at most one focused test invocation where useful. Run the full suite only for a concrete need that focused checks cannot address, or an explicit user request; completing a sub-task, phase or release does not automatically require it. See [.codex/VERIFICATION.md](.codex/VERIFICATION.md).
 - Keep code readable and assets original or appropriately licensed. Provide an API for separate integration mods; add specific integrations only on request.
 - Keep README user-facing. Preserve the root changelog; update it for usable releases and user-facing release changes, not routine internal tasks.
+- During private alpha, use the current issued-card catalog. The first public release establishes the compatibility baseline for issued cards.
 - The one-time reset is complete. Preserve existing code, worlds and backups.
 
 ## Context and execution
@@ -16,7 +17,7 @@
 
 ## Delegation
 
-- Main agent: `gpt-6.1-sol` medium, shared contracts, integration and final checks. Use `economy_researcher` (`gpt-6.1-terra` low) for researching and fleshing out ideas or bounded read-only review, and `economy_worker` (`gpt-6.1-sol` low) for implementation. For substantial independent work, delegate using these project profiles with a maximum concurrency of five subagent threads per session. Routine work stays with the main agent.
+- The main agent uses `gpt-6.2-astra` with medium reasoning effort and owns shared contracts, integration and final checks. Use `economy_researcher` (`gpt-6.2-astra`, medium) for research or bounded read-only review and `economy_worker` (`gpt-6.2-astra`, low) for implementation. For substantial independent work, delegate using these project profiles with a maximum concurrency of five subagent threads per session. Routine work stays with the main agent.
 - Establish shared interfaces first. Assign narrow acceptance criteria, explicit disjoint write ownership or read-only boundaries, and allowed checks. Only the main agent delegates. One owner runs Gradle/game tasks sequentially.
 - Respect the user's settings and task-specific check limits. Do not silently substitute unavailable models.
 

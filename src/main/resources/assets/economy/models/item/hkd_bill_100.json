@@ -1,6 +1,20 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "economy:item/hkd_bill_100"
-  }
+    "layer0": "economy:item/cash/hkd/hkd_bill_100"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "economy:hkd_issuer": 1
+      },
+      "model": "economy:item/hkd_bill_100_bochk"
+    },
+    {
+      "predicate": {
+        "economy:hkd_issuer": 2
+      },
+      "model": "economy:item/hkd_bill_100_scbhk"
+    }
+  ]
 }

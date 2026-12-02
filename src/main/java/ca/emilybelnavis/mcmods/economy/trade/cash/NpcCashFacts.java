@@ -150,7 +150,7 @@ public final class NpcCashFacts {
       Objects.requireNonNull(supplier);
       inputLots = List.copyOf(inputLots);
       outputLots = List.copyOf(outputLots);
-      if (!CashDenominations.SHA256.equals(denominationManifest)
+      if (!CashDenominations.knownManifest(denominationManifest)
           || !quoteId(world, terms.operation()).equals(id)
           || inputCashMinor < 0
           || operatorCashMinor < 0
@@ -227,6 +227,17 @@ public final class NpcCashFacts {
           || fxSourceCurrency == fxTargetCurrency
           || fxSourcePrincipal <= 0
           || fxTargetPrincipal <= 0) throw new IllegalArgumentException("Cash FX principal");
+    }
+
+    /** Positive values issue the rounding difference, negative values retire it. */
+    public long cashRoundingAdjustment() {
+      long raw =
+          publication == null
+              ? goodsPrincipal
+              : side == Pricing.Side.BUY
+                  ? Math.addExact(fxSourcePrincipal, feeMinor)
+                  : fxTargetPrincipal;
+      return TraderCash.roundingAdjustment(side, raw, inputCashMinor, cashOutputMinor);
     }
   }
 

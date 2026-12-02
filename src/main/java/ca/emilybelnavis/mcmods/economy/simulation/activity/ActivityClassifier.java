@@ -4,6 +4,10 @@ import static ca.emilybelnavis.mcmods.economy.simulation.activity.ActivityFacts.
 
 import ca.emilybelnavis.mcmods.economy.api.EconomyCurrency;
 import ca.emilybelnavis.mcmods.economy.cash.CashCatalog;
+import ca.emilybelnavis.mcmods.economy.corporation.CorporateCredit;
+import ca.emilybelnavis.mcmods.economy.corporation.CorporatePayments;
+import ca.emilybelnavis.mcmods.economy.corporation.Corporations;
+import ca.emilybelnavis.mcmods.economy.corporation.IntegrationBindings;
 import ca.emilybelnavis.mcmods.economy.credit.CreditAuditFacts;
 import ca.emilybelnavis.mcmods.economy.credit.CreditFacilities;
 import ca.emilybelnavis.mcmods.economy.debt.DebtFinance;
@@ -207,6 +211,8 @@ public final class ActivityClassifier {
         case CreditAuditFacts.PAYMENT -> cardPayment(fact);
         case DebtFinance.ACCOUNTING_FACT -> collection(fact);
         case FxSettlement.FACT -> fx(fact);
+        case CorporatePayments.FACT -> corporateFx(fact);
+        case CorporateCredit.FACT -> corporateCredit(fact);
         case LoanDisbursementFx.FACT -> loanFx(fact);
         case Deposits.FACT -> deposit(fact);
         case Withdrawals.FACT -> withdrawal(fact);
@@ -231,7 +237,8 @@ public final class ActivityClassifier {
       if (!npcCashAdapter) {
         var rows =
             reads.query(
-                "SELECT payload FROM journal_records WHERE record_type=? AND record_version=1 LIMIT 1",
+                "SELECT payload FROM journal_records WHERE record_type=? AND record_version=1 LIMIT"
+                    + " 1",
                 List.of(NpcCashFacts.ADAPTER),
                 1);
         if (rows.isEmpty()
@@ -261,6 +268,11 @@ public final class ActivityClassifier {
           trade.effectiveMillis(),
           null,
           null);
+      cashRounding(
+          trade.cashRoundingAdjustment(),
+          trade.cashCurrency(),
+          trade.quote(),
+          trade.effectiveMillis());
       if (trade.operatorCashMinor() > 0)
         add(
             "npc-cash",
@@ -309,7 +321,8 @@ public final class ActivityClassifier {
       if (!npcAdapter) {
         var rows =
             reads.query(
-                "SELECT payload FROM journal_records WHERE record_type=? AND record_version=1 LIMIT 1",
+                "SELECT payload FROM journal_records WHERE record_type=? AND record_version=1 LIMIT"
+                    + " 1",
                 List.of(NpcFacts.ADAPTER),
                 1);
         if (rows.isEmpty()
@@ -377,7 +390,8 @@ public final class ActivityClassifier {
       if (!npcCashAdapter) {
         var rows =
             reads.query(
-                "SELECT payload FROM journal_records WHERE record_type=? AND record_version=1 LIMIT 1",
+                "SELECT payload FROM journal_records WHERE record_type=? AND record_version=1 LIMIT"
+                    + " 1",
                 List.of(ReferenceCashFacts.ADAPTER),
                 1);
         if (rows.isEmpty()
@@ -407,6 +421,11 @@ public final class ActivityClassifier {
           trade.effectiveMillis(),
           null,
           null);
+      cashRounding(
+          trade.cashRoundingAdjustment(),
+          trade.cashCurrency(),
+          trade.quote(),
+          trade.effectiveMillis());
       if (trade.operatorCashMinor() > 0)
         add(
             "npc-cash",
@@ -442,6 +461,21 @@ public final class ActivityClassifier {
       }
     }
 
+    private void cashRounding(
+        long adjustment, EconomyCurrency cashCurrency, UUID quote, long effective) {
+      if (adjustment == 0) return;
+      add(
+          "npc-cash",
+          1,
+          adjustment > 0 ? NPC_CREATE : NPC_RETIRE,
+          cashCurrency,
+          adjustment > 0 ? adjustment : Math.negateExact(adjustment),
+          quote,
+          effective,
+          null,
+          null);
+    }
+
     private void referenceNpc(Journal.Record fact) {
       version(fact, 1);
       var trade = ReferenceNpcFacts.decodeReceipt(fact.payload());
@@ -455,7 +489,8 @@ public final class ActivityClassifier {
       if (!npcAdapter) {
         var rows =
             reads.query(
-                "SELECT payload FROM journal_records WHERE record_type=? AND record_version=1 LIMIT 1",
+                "SELECT payload FROM journal_records WHERE record_type=? AND record_version=1 LIMIT"
+                    + " 1",
                 List.of(ReferenceNpcFacts.ADAPTER),
                 1);
         if (rows.isEmpty()
@@ -611,6 +646,38 @@ public final class ActivityClassifier {
           null);
     }
 
+    private void corporateCredit(Journal.Record fact) {
+      version(fact, 1);
+      CorporateCredit.validateFact(fact.payload());
+      var fields = fact.payload().split("\\|", -1);
+      boolean draw = fields[0].equals("BORROW");
+      if (!draw && !fields[0].equals("REPAY")) return;
+      var account = uuid(fields[2]);
+      // The journal observer runs before the credit-line projection applies the new principal.
+      var rows =
+          reads.query(
+              """
+          SELECT l.principal,a.currency FROM corporate_credit_lines l
+          JOIN account_catalog a ON a.account_id=l.account_id
+          WHERE l.account_id=? AND l.active=1 AND a.owner_id=?
+          """,
+              List.of(account.toString(), "organization:" + fields[1]),
+              1);
+      if (rows.isEmpty()) throw invalid("Missing corporate credit line");
+      var prior = rows.getFirst();
+      long before = number(prior.get("principal")), after = number(fields[5]);
+      add(
+          "credit",
+          fact.version(),
+          draw ? CREDIT_DRAW : CREDIT_REPAYMENT,
+          currency(prior.get("currency")),
+          draw ? Math.subtractExact(after, before) : Math.subtractExact(before, after),
+          account,
+          ordinaryEffective,
+          null,
+          null);
+    }
+
     private void cardPayment(Journal.Record fact) {
       var payment = CreditAuditFacts.decodePayment(fact.payload());
       if (!principalPayments.add(payment.facility()))
@@ -681,6 +748,39 @@ public final class ActivityClassifier {
           ordinaryEffective);
     }
 
+    private void corporateFx(Journal.Record fact) {
+      version(fact, 1, 2);
+      CorporatePayments.Receipt receipt;
+      if (fact.version() == 1) {
+        receipt = CorporatePayments.decodeFact(fact.payload());
+      } else {
+        var integration = CorporatePayments.decodeIntegrationFact(fact.payload());
+        if (!intent
+            .request()
+            .fields()
+            .entrySet()
+            .containsAll(integration.access().fields().entrySet()))
+          throw invalid("Corporate activity integration identity");
+        receipt = integration.receipt();
+      }
+      var payment = receipt.payment();
+      if (!receipt.actor().equals(intent.actor())
+          || !intent.request().fields().entrySet().containsAll(payment.fields().entrySet()))
+        throw invalid("Corporate activity original identity");
+      var terms = payment.terms();
+      if (terms.publication() == null) return;
+      exchange(
+          "fx",
+          fact.version(),
+          intent.operationId().value(),
+          terms.publication(),
+          receipt.sourceCurrency(),
+          terms.principal(),
+          receipt.targetCurrency(),
+          terms.credit(),
+          ordinaryEffective);
+    }
+
     private void loanFx(Journal.Record fact) {
       version(fact, 1, 2);
       var fields = fields(fact.payload(), 15);
@@ -702,13 +802,9 @@ public final class ActivityClassifier {
     }
 
     private void deposit(Journal.Record fact) {
-      version(fact, 1, 2, 3);
-      if (fact.version() == 1) Deposits.validateFact(fact.payload());
-      else if (fact.version() == 2) Deposits.validateFactV2(fact.payload());
-      else Deposits.validateFactV3(fact.payload());
-      var fields = fields(fact.payload(), 8);
-      if (!fields[0].equals("COMMIT")) return;
-      UUID id = uuid(fields[1]);
+      var deposit = Deposits.decodeFact(fact.payload(), fact.version());
+      if (deposit.action() != Deposits.Action.COMMIT) return;
+      UUID id = deposit.reservation().id();
       var reservation =
           Deposits.find(reads, intent.actor(), id)
               .orElseThrow(() -> invalid("Missing committed deposit"));
@@ -751,15 +847,9 @@ public final class ActivityClassifier {
     }
 
     private void withdrawal(Journal.Record fact) {
-      version(fact, 1, 2, 3, 4, 5);
-      if (fact.version() == 1) Withdrawals.validateFact(fact.payload());
-      else if (fact.version() == 2) Withdrawals.validateFactV2(fact.payload());
-      else if (fact.version() == 3) Withdrawals.validateFactV3(fact.payload());
-      else if (fact.version() == 4) Withdrawals.validateFactV4(fact.payload());
-      else Withdrawals.validateFactV5(fact.payload());
-      var fields = fields(fact.payload(), 8);
-      if (!fields[0].equals("COMMIT")) return;
-      UUID id = uuid(fields[1]);
+      var withdrawal = Withdrawals.decodeFact(fact.payload(), fact.version());
+      if (withdrawal.action() != Withdrawals.Action.COMMIT) return;
+      UUID id = withdrawal.reservation().id();
       var preview =
           Withdrawals.find(reads, intent.actor(), id)
               .orElseThrow(() -> invalid("Missing committed withdrawal"))
@@ -783,6 +873,23 @@ public final class ActivityClassifier {
     }
 
     private void operator(Journal.Record fact) {
+      if (intent.kind().equals(Corporations.KIND) || IntegrationBindings.isRegistration(intent)) {
+        version(fact, 2);
+        var leg = fields(fact.payload(), 5);
+        if (leg[1].equals("ACCOUNT") && leg[4].equals("REDEEM")) {
+          add(
+              "registration-fee",
+              1,
+              REGISTRATION_RETIRE,
+              currency(leg[2]),
+              Math.negateExact(signedNumber(leg[3])),
+              uuid(leg[0]),
+              ordinaryEffective,
+              null,
+              null);
+        }
+        return;
+      }
       if (!intent.kind().equals(SameCurrency.CREDIT) && !intent.kind().equals(SameCurrency.DEBIT))
         return;
       version(fact, 1, 2, 3);

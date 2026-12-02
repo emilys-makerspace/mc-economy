@@ -5,6 +5,9 @@ import ca.emilybelnavis.mcmods.economy.account.AccountLifecycle;
 import ca.emilybelnavis.mcmods.economy.api.*;
 import ca.emilybelnavis.mcmods.economy.cash.CashCatalog;
 import ca.emilybelnavis.mcmods.economy.institution.BranchAdmission;
+import ca.emilybelnavis.mcmods.economy.institution.FinancialAccounts;
+import ca.emilybelnavis.mcmods.economy.institution.InstitutionCapital;
+import ca.emilybelnavis.mcmods.economy.institution.InstitutionCatalog;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.function.BiPredicate;
@@ -18,26 +21,40 @@ public final class CashClosure {
       Objects.requireNonNull(close);
       Objects.requireNonNull(amount);
       if (amount.minorUnits() < 0) throw new IllegalArgumentException("Closure amount");
-      if (amount.minorUnits() > 0) plan(amount);
+      var cash = amount.roundUsdCash();
+      if (cash.minorUnits() > 0) plan(cash);
+    }
+
+    public Money cash() {
+      return amount.roundUsdCash();
+    }
+
+    public Money adjustment() {
+      return cash().subtract(amount);
     }
 
     public Journal.CanonicalRequest request() {
       var fields = new HashMap<>(close.request().fields());
       fields.put("payout", "physical-cash-v1");
+      if (adjustment().minorUnits() != 0) {
+        fields.put("payout", "physical-cash-v2");
+        fields.put("cash", Long.toString(cash().minorUnits()));
+        fields.put("adjustment", Long.toString(adjustment().minorUnits()));
+      }
       fields.put("currency", amount.currency().code());
       fields.put("amount", Long.toString(amount.minorUnits()));
       return new Journal.CanonicalRequest(1, fields);
     }
 
     public int stacks() {
-      return amount.minorUnits() == 0
+      return cash().minorUnits() == 0
           ? 0
-          : plan(amount).lines().stream().mapToInt(l -> (l.count() + 63) / 64).sum();
+          : plan(cash()).lines().stream().mapToInt(l -> (l.count() + 63) / 64).sum();
     }
   }
 
   public static WithdrawalPlanner.Plan plan(Money amount) {
-    var catalog = CashCatalog.all();
+    var catalog = CashCatalog.issuable();
     var ids =
         catalog.stream()
             .map(CashCatalog.Denomination::id)
@@ -89,29 +106,74 @@ public final class CashClosure {
                                 && Settlement.posted(reads, source.id().value(), source.currency())
                                     == instruction.amount().minorUnits())
                     .orElse(false),
-        (intent, reads) -> payout(owner, instruction, intent, reads));
+        (intent, reads) -> payout(owner, proof.context().bank(), instruction, intent, reads));
   }
 
   private static JournalEngine.Decision payout(
       PartyRef owner,
+      InstitutionCatalog.InstitutionId bank,
       Instruction instruction,
       Journal.Intent intent,
       JournalEngine.ReadView reads) {
-    var amount = instruction.amount();
-    var legs =
-        List.of(
-            new PostingBatch.Leg(
-                instruction.close().source().value(),
-                PostingBatch.Role.ACCOUNT,
-                amount.currency(),
-                amount.negate()),
-            new PostingBatch.Leg(
-                Settlement.issuanceAccount(amount.currency()),
-                PostingBatch.Role.ISSUANCE,
-                amount.currency(),
-                amount));
-    var debit = Settlement.prepareMinor(reads, legs, PostingBatch.Authority.REDEEM, null);
-    if (!(debit instanceof JournalEngine.Commit financial)) return debit;
+    var amount = instruction.cash();
+    var adjustment = instruction.adjustment();
+    var source = instruction.close().source().value();
+    var currency = amount.currency();
+    var stages = new ArrayList<JournalEngine.Commit>();
+    var records = new ArrayList<Journal.Record>();
+    var rounding =
+        FinancialAccounts.account(owner.world(), bank, FinancialAccounts.Role.ROUNDING, currency);
+    if (adjustment.minorUnits() != 0) {
+      var legs =
+          List.of(
+              new PostingBatch.Leg(source, PostingBatch.Role.ACCOUNT, currency, adjustment),
+              new PostingBatch.Leg(
+                  rounding.id(),
+                  PostingBatch.Role.INSTITUTION_CLAIM,
+                  currency,
+                  adjustment.negate()));
+      var adjusted = InstitutionSettlement.prepare(reads, legs, List.of(rounding));
+      if (!(adjusted instanceof JournalEngine.Commit commit)) return adjusted;
+      if (FinancialAccounts.find(reads, rounding.id()).isEmpty())
+        records.add(
+            new Journal.Record(
+                InstitutionCapital.ACCOUNT,
+                1,
+                rounding.id()
+                    + "|"
+                    + owner.world().value()
+                    + "|"
+                    + bank.key()
+                    + "|ROUNDING|"
+                    + currency));
+      records.addAll(commit.records());
+      stages.add(commit);
+    }
+    if (amount.minorUnits() > 0) {
+      var legs =
+          List.of(
+              new PostingBatch.Leg(source, PostingBatch.Role.ACCOUNT, currency, amount.negate()),
+              new PostingBatch.Leg(
+                  Settlement.issuanceAccount(currency),
+                  PostingBatch.Role.ISSUANCE,
+                  currency,
+                  amount));
+      var debit =
+          Settlement.prepareMinor(
+              FeeSettlement.overlay(reads, records), legs, PostingBatch.Authority.REDEEM, null);
+      if (!(debit instanceof JournalEngine.Commit commit)) return debit;
+      records.addAll(commit.records());
+      stages.add(commit);
+    }
+    var financial =
+        new JournalEngine.Commit(
+            records,
+            new Journal.Result(1, "POSTED", ""),
+            tx -> {
+              if (adjustment.minorUnits() != 0) FinancialAccounts.register(tx, rounding);
+              for (var stage : stages) stage.projections().apply(tx);
+            });
+    if (amount.minorUnits() == 0) return financial;
     var lots = new ArrayList<CashIssuance.Lot>();
     for (var line : plan(amount).lines()) {
       var id =
@@ -141,10 +203,10 @@ public final class CashClosure {
             "closure:" + instruction.close().source().value(),
             Journal.actorKey(player),
             reads);
-    var records = new ArrayList<>(issued.records());
-    records.addAll(custody.records());
+    var deliveredRecords = new ArrayList<>(issued.records());
+    deliveredRecords.addAll(custody.records());
     return new JournalEngine.Commit(
-        records,
+        deliveredRecords,
         issued.result(),
         tx -> {
           issued.projections().apply(tx);

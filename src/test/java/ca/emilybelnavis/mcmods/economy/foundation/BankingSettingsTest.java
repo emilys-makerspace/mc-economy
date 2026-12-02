@@ -24,6 +24,7 @@ class BankingSettingsTest {
       List.of(
           new CashCatalog.Denomination("cad_bill_20", EconomyCurrency.CAD, 2_000, true, null),
           new CashCatalog.Denomination("cad_coin_25", EconomyCurrency.CAD, 25, false, null),
+          new CashCatalog.Denomination("usd_coin_1", EconomyCurrency.USD, 1, false, null),
           new CashCatalog.Denomination("usd_bill_20", EconomyCurrency.USD, 2_000, true, null));
 
   private static CashCatalog.Denomination denomination(String id) {
@@ -212,9 +213,10 @@ class BankingSettingsTest {
     assertTrue(
         UiText.render(BankingAccounts.failureMessage("BANK_CURRENCY_EXISTS"), "en_gb")
             .contains("already have"));
-    assertTrue(
-        UiText.render(BankingAccounts.failureMessage("ACCOUNT_PROTECTED"), "en_gb")
-            .contains("cannot be closed"));
+    String protectedAccount =
+        UiText.render(BankingAccounts.failureMessage("ACCOUNT_PROTECTED"), "en_gb");
+    assertTrue(protectedAccount.contains("primary account"));
+    assertTrue(protectedAccount.contains("last open bank account"));
     assertTrue(
         UiText.render(BankingAccounts.failureMessage("ACTIVE_HOLD"), "en_gb").contains("reserved"));
     assertTrue(
@@ -232,6 +234,19 @@ class BankingSettingsTest {
       assertTrue(denomination.bill(), "ATM may not enable a coin through all");
       assertTrue(atm.currencies().contains(denomination.currency()));
     }
+    assertFalse(
+        BankingAccounts.parseSettings("WITHDRAW USD", TerminalPolicy.Kind.TELLER, CATALOG)
+            .denominations()
+            .contains(CashCatalog.RETIRED_US_PENNY));
+    assertTrue(
+        BankingAccounts.parseSettings("BOTH USD", TerminalPolicy.Kind.TELLER, CATALOG)
+            .denominations()
+            .contains(CashCatalog.RETIRED_US_PENNY));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            BankingAccounts.parseSettings(
+                "BOTH;USD;usd_coin_1", TerminalPolicy.Kind.TELLER, CATALOG));
     var teller =
         BankingAccounts.parseSettings("DEPOSIT;CAD;all", TerminalPolicy.Kind.TELLER, CATALOG);
     assertTrue(

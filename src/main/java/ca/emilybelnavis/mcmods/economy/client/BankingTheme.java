@@ -7,11 +7,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 
 /** Uses the same original issuer palette and emblem as the physical bank hardware. */
-record BankingTheme(String name, int primary, int accent, ResourceLocation logo) {
+record BankingTheme(
+    String name, int primary, int accent, ResourceLocation logo, ResourceLocation wordmark) {
   static final int CREAM = 0xfff5f0e4;
-  static final BankingTheme DEFAULT = new BankingTheme("Banking", 0xff263b50, 0xffd4a84c, null);
+  static final BankingTheme DEFAULT =
+      new BankingTheme("Banking", 0xff263b50, 0xffd4a84c, null, null);
 
-  static BankingTheme load(String institution) {
+  static BankingTheme load(String institution, boolean terminalBranding) {
     if (institution.isEmpty()) return DEFAULT;
     var location = ResourceLocation.fromNamespaceAndPath("economy", "banking/art_manifest.json");
     try (var reader =
@@ -22,12 +24,17 @@ record BankingTheme(String name, int primary, int accent, ResourceLocation logo)
           JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("issuers")) {
         var entry = element.getAsJsonObject();
         if (!entry.get("institution").getAsString().equals(institution)) continue;
-        var palette = entry.getAsJsonObject("palette");
+        var palette =
+            entry.getAsJsonObject(
+                terminalBranding && entry.has("terminal_palette") ? "terminal_palette" : "palette");
         return new BankingTheme(
             entry.get("name").getAsString(),
             color(palette.get("primary").getAsString()),
             color(palette.get("accent").getAsString()),
-            ResourceLocation.parse(entry.get("sprite").getAsString()));
+            ResourceLocation.parse(entry.get("sprite").getAsString()),
+            terminalBranding && entry.has("terminal_wordmark")
+                ? ResourceLocation.tryParse(entry.get("terminal_wordmark").getAsString())
+                : null);
       }
     } catch (java.io.IOException | RuntimeException unavailable) {
       return DEFAULT;

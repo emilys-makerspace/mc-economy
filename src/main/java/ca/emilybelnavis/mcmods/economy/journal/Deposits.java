@@ -20,6 +20,7 @@ public final class Deposits {
   public static final int MAX_SLOTS = 24;
   private static final String CHF_SETTLEMENT = "CHF_MINOR_V2";
   private static final String PRICED_SETTLEMENT = "PRICED_MINOR_V3";
+  private static final String USD_SETTLEMENT = "USD_CASH_MINOR_V4";
   public static final int MAX_COMPONENT_BYTES = 32_768;
   private static final SystemActorId RECOVERY =
       new SystemActorId(UUID.fromString("45d57bca-f394-4c34-8fb4-df79bf99c520"));
@@ -48,6 +49,19 @@ public final class Deposits {
     public Denomination {
       Objects.requireNonNull(currency);
       if (minorUnits <= 0) throw new IllegalArgumentException("DEPOSIT_DENOMINATION");
+    }
+  }
+
+  public static final class WrongCurrency extends IllegalArgumentException {
+    public final int slot;
+    public final EconomyCurrency currency;
+    public final List<EconomyCurrency> accepted;
+
+    private WrongCurrency(int slot, EconomyCurrency currency, Set<EconomyCurrency> accepted) {
+      super("DEPOSIT_WRONG_CURRENCY");
+      this.slot = slot;
+      this.currency = currency;
+      this.accepted = accepted.stream().sorted().toList();
     }
   }
 
@@ -117,7 +131,18 @@ public final class Deposits {
       List<Group> groups,
       Money credit,
       List<Slot> payable,
-      List<Slot> returned) {
+      List<Slot> returned,
+      boolean usdCashSettlement) {
+    public Preview(
+        Binding binding,
+        List<Slot> slots,
+        List<Group> groups,
+        Money credit,
+        List<Slot> payable,
+        List<Slot> returned) {
+      this(binding, slots, groups, credit, payable, returned, false);
+    }
+
     public Preview {
       Objects.requireNonNull(binding);
       Objects.requireNonNull(credit);
@@ -126,8 +151,11 @@ public final class Deposits {
       payable = List.copyOf(payable);
       returned = List.copyOf(returned);
       validateSlots(slots);
+      if (usdCashSettlement && groups.stream().noneMatch(g -> g.currency() == EconomyCurrency.USD))
+        throw invalid("DEPOSIT_SETTLEMENT_VERSION");
       boolean minorSettlement =
-          binding.currency() == EconomyCurrency.CHF
+          usdCashSettlement
+              || binding.currency() == EconomyCurrency.CHF
               || groups.stream()
                   .anyMatch(
                       group -> group.currency() == EconomyCurrency.CHF || group.pricing() != null);
@@ -148,8 +176,14 @@ public final class Deposits {
             || group.credit().currency() != binding.currency()
             || group.credit().minorUnits() < 0
             || group.credit().minorUnits()
-                    % (group.pricing() != null ? 1 : quantum(group.currency(), binding.currency()))
+                    % (group.pricing() != null
+                        ? 1
+                        : quantum(group.currency(), binding.currency(), usdCashSettlement))
                 != 0
+            || usdCashSettlement
+                && group.currency() == EconomyCurrency.USD
+                && binding.currency() == EconomyCurrency.USD
+                && !group.credit().equals(group.subtotal())
             || group.skipped() != (group.credit().minorUnits() == 0))
           throw invalid("DEPOSIT_GROUP");
         total = Math.addExact(total, group.credit().minorUnits());
@@ -213,7 +247,8 @@ public final class Deposits {
     if (!TerminalBanking.bound(reads, world, binding.terminal(), binding.generation()))
       throw invalid("UNBOUND_BANK");
     var result =
-        calculate(reads, world, owner, binding, slots, Map.copyOf(catalog), fx, null, Map.of());
+        calculate(
+            reads, world, owner, binding, slots, Map.copyOf(catalog), fx, null, Map.of(), true);
     // Reject an unreservable preview before an adapter moves any originals.
     var validationId = new UUID(0, 0);
     new Intent(
@@ -236,7 +271,8 @@ public final class Deposits {
       Map<String, Denomination> catalog,
       FxReader fx,
       UUID ownDeposit,
-      Map<EconomyCurrency, String> capturedPricing) {
+      Map<EconomyCurrency, String> capturedPricing,
+      boolean currentCashRules) {
     validateSlots(slots);
     if (!(owner instanceof PlayerId player)) throw invalid("DEPOSIT_ACCOUNT");
     var account =
@@ -263,7 +299,7 @@ public final class Deposits {
                     entry ->
                         new TerminalPolicy.Denomination(
                             entry.getValue().currency(), entry.getValue().bill())));
-    terminal = TerminalPolicy.effective(terminal, terminalCatalog);
+    terminal = TerminalPolicy.effectiveForDeposit(terminal, terminalCatalog);
     if (!terminal.active()
         || !terminal.generation().equals(binding.generation())
         || terminal.revision() != binding.terminalRevision())
@@ -310,10 +346,17 @@ public final class Deposits {
     for (var slot : slots) {
       var claim = slot.claim();
       var denomination = catalog.get(claim.item());
-      if (denomination == null
-          || !terminal.settings().denominations().contains(claim.item())
-          || !terminal.settings().currencies().contains(denomination.currency())
-          || (terminal.kind() == TerminalPolicy.Kind.ATM && !denomination.bill()))
+      if (denomination == null) throw invalid("DEPOSIT_UNKNOWN_ITEM");
+      if (currentCashRules
+          && slot.unmarked()
+          && ca.emilybelnavis.mcmods.economy.cash.CashCatalog.RETIRED_US_PENNY.equals(claim.item()))
+        throw invalid("DEPOSIT_UNISSUED_PENNY");
+      if (!terminal.settings().currencies().contains(denomination.currency()))
+        throw new WrongCurrency(
+            slot.index(), denomination.currency(), terminal.settings().currencies());
+      if (terminal.kind() == TerminalPolicy.Kind.ATM && !denomination.bill())
+        throw invalid("DEPOSIT_ATM_COIN");
+      if (!terminal.settings().denominations().contains(claim.item()))
         throw invalid("DEPOSIT_DENOMINATION");
       if (!claim.world().equals(world)) throw invalid("DEPOSIT_WORLD");
       if (!slot.unmarked()) {
@@ -387,7 +430,8 @@ public final class Deposits {
         if (rejection.failure() != CurrencyConversion.Failure.ZERO_CREDIT) throw rejection;
         credit = 0;
       }
-      long quantum = price == null ? quantum(entry.getKey(), binding.currency()) : 1;
+      long quantum =
+          price == null ? quantum(entry.getKey(), binding.currency(), currentCashRules) : 1;
       credit = Math.multiplyExact(credit / quantum, quantum);
       if (credit > 0) payableCurrencies.add(entry.getKey());
       groups.add(
@@ -410,7 +454,13 @@ public final class Deposits {
                 slot -> !payableCurrencies.contains(catalog.get(slot.claim().item()).currency()))
             .toList();
     return new Preview(
-        binding, slots, groups, new Money(binding.currency(), total), payable, returned);
+        binding,
+        slots,
+        groups,
+        new Money(binding.currency(), total),
+        payable,
+        returned,
+        currentCashRules && amounts.containsKey(EconomyCurrency.USD));
   }
 
   /**
@@ -421,8 +471,8 @@ public final class Deposits {
     fields.put("binding", encodeBinding(preview.binding()));
     fields.put("groups", encodeGroups(preview.groups()));
     fields.put("credit", Long.toString(preview.credit().minorUnits()));
-    if (priced(preview)) fields.put("settlement", PRICED_SETTLEMENT);
-    else if (minorSettlement(preview)) fields.put("settlement", CHF_SETTLEMENT);
+    var settlement = settlementMarker(preview);
+    if (settlement != null) fields.put("settlement", settlement);
     for (var slot : preview.slots()) fields.put("slot_" + slot.index(), encodeSlot(slot));
     return new CanonicalRequest(1, fields);
   }
@@ -477,7 +527,8 @@ public final class Deposits {
                 catalog,
                 fx,
                 null,
-                pricing(supplied));
+                pricing(supplied),
+                true);
         if (!reserveRequest(actual).equals(intent.request())) return reject("DEPOSIT_PREVIEW");
         supplied = actual;
       } catch (IllegalArgumentException | ArithmeticException | NullPointerException malformed) {
@@ -547,7 +598,8 @@ public final class Deposits {
                 catalog,
                 fx,
                 current.id(),
-                pricing(current.preview()));
+                pricing(current.preview()),
+                current.preview().usdCashSettlement());
         if (!reserveRequest(checked).equals(reserveRequest(current.preview())))
           return reject("DEPOSIT_STALE");
       } catch (IllegalArgumentException | ArithmeticException stale) {
@@ -648,10 +700,7 @@ public final class Deposits {
     var records = new ArrayList<Journal.Record>();
     if (base != null) records.addAll(base.records());
     records.add(
-        new Journal.Record(
-            FACT,
-            priced(value.preview()) ? 3 : minorSettlement(value.preview()) ? 2 : 1,
-            encodeReservation(action, value)));
+        new Journal.Record(FACT, factVersion(value.preview()), encodeReservation(action, value)));
     return new Commit(
         records,
         new Result(1, "DEPOSIT_" + action.name(), value.id().toString()),
@@ -917,7 +966,8 @@ public final class Deposits {
             groups,
             new Money(binding.currency(), Long.parseLong(fields.get("credit"))),
             payable,
-            returned);
+            returned,
+            USD_SETTLEMENT.equals(fields.get("settlement")));
     if (!reserveRequest(preview).equals(request)) throw invalid("DEPOSIT_REQUEST");
     return preview;
   }
@@ -958,8 +1008,8 @@ public final class Deposits {
             .map(s -> Integer.toString(s.index()))
             .reduce((a, b) -> a + "," + b)
             .orElse(""));
-    if (priced(preview)) fields.add(PRICED_SETTLEMENT);
-    else if (minorSettlement(preview)) fields.add(CHF_SETTLEMENT);
+    var settlement = settlementMarker(preview);
+    if (settlement != null) fields.add(settlement);
     return String.join(";", fields);
   }
 
@@ -982,10 +1032,9 @@ public final class Deposits {
             groups,
             new Money(binding.currency(), Long.parseLong(parts[1])),
             slots.stream().filter(s -> payableIndexes.contains(s.index())).toList(),
-            slots.stream().filter(s -> !payableIndexes.contains(s.index())).toList());
-    if (minorSettlement(preview) != (parts.length == 6)
-        || parts.length == 6
-            && !(priced(preview) ? PRICED_SETTLEMENT : CHF_SETTLEMENT).equals(parts[5]))
+            slots.stream().filter(s -> !payableIndexes.contains(s.index())).toList(),
+            parts.length == 6 && USD_SETTLEMENT.equals(parts[5]));
+    if (!Objects.equals(settlementMarker(preview), parts.length == 6 ? parts[5] : null))
       throw invalid("DEPOSIT_SETTLEMENT_VERSION");
     return preview;
   }
@@ -1024,6 +1073,10 @@ public final class Deposits {
     validateFact(payload, 3);
   }
 
+  public static void validateFactV4(String payload) {
+    validateFact(payload, 4);
+  }
+
   /**
    * Immutable retained fact adapter; validation and canonical-version rules remain identical to
    * startup.
@@ -1046,11 +1099,25 @@ public final class Deposits {
     text(reservation.evidence(), 512);
     text(reservation.reason(), 512);
     if (reservation.revision() < 1) throw invalid("DEPOSIT_REVISION");
-    if ((priced(reservation.preview()) ? 3 : minorSettlement(reservation.preview()) ? 2 : 1)
-        != version) throw invalid("DEPOSIT_SETTLEMENT_VERSION");
+    if (factVersion(reservation.preview()) != version) throw invalid("DEPOSIT_SETTLEMENT_VERSION");
     if (version >= 2 && !encodeReservation(action, reservation).equals(payload))
       throw invalid("DEPOSIT_FACT");
     return new Fact(action, reservation);
+  }
+
+  private static int factVersion(Preview preview) {
+    if (preview.usdCashSettlement()) return 4;
+    if (priced(preview)) return 3;
+    return minorSettlement(preview) ? 2 : 1;
+  }
+
+  private static String settlementMarker(Preview preview) {
+    return switch (factVersion(preview)) {
+      case 4 -> USD_SETTLEMENT;
+      case 3 -> PRICED_SETTLEMENT;
+      case 2 -> CHF_SETTLEMENT;
+      default -> null;
+    };
   }
 
   private static boolean priced(Preview preview) {
@@ -1065,17 +1132,21 @@ public final class Deposits {
   }
 
   /**
-   * CHF-aware groups settle to account minor units; all legacy groups keep their historical
-   * quantum.
+   * Physical USD deposits under V4 preserve the converted account cents, including the exact face
+   * value of previously issued pennies. Earlier receipts keep their reviewed terms.
    */
-  private static long quantum(EconomyCurrency source, EconomyCurrency account) {
-    return source == EconomyCurrency.CHF || account == EconomyCurrency.CHF
+  private static long quantum(
+      EconomyCurrency source, EconomyCurrency account, boolean currentCashRules) {
+    return currentCashRules && source == EconomyCurrency.USD
+            || source == EconomyCurrency.CHF
+            || account == EconomyCurrency.CHF
         ? 1
         : account.minorUnitsPerMajor();
   }
 
   private static boolean minorSettlement(Preview preview) {
-    return priced(preview)
+    return preview.usdCashSettlement()
+        || priced(preview)
         || preview.binding().currency() == EconomyCurrency.CHF
         || preview.groups().stream().anyMatch(group -> group.currency() == EconomyCurrency.CHF);
   }

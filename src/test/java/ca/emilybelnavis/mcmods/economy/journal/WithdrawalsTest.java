@@ -1,11 +1,13 @@
 package ca.emilybelnavis.mcmods.economy.journal;
 
 import static ca.emilybelnavis.mcmods.economy.api.EconomyCurrency.CAD;
+import static ca.emilybelnavis.mcmods.economy.api.EconomyCurrency.USD;
 import static ca.emilybelnavis.mcmods.economy.journal.Journal.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import ca.emilybelnavis.mcmods.economy.api.*;
 import ca.emilybelnavis.mcmods.economy.api.Identifiers.*;
+import ca.emilybelnavis.mcmods.economy.institution.InstitutionCatalog;
 import ca.emilybelnavis.mcmods.economy.storage.SqliteStorage;
 import java.math.BigDecimal;
 import java.nio.file.Path;
@@ -22,6 +24,7 @@ class WithdrawalsTest {
       new TerminalPolicy.Anchor("minecraft:overworld", 3, 64, 4);
   private boolean fits = true;
   private boolean live = true;
+  private EconomyCurrency nativeCurrency = CAD;
   private String fxRevision = "fx-1";
   private final Map<String, WithdrawalPlanner.Denomination> catalog =
       Map.of(
@@ -30,7 +33,13 @@ class WithdrawalsTest {
           "economy:cad_bill_50",
               new WithdrawalPlanner.Denomination("economy:cad_bill_50", CAD, 5000, true),
           "economy:cad_coin_25",
-              new WithdrawalPlanner.Denomination("economy:cad_coin_25", CAD, 25, false));
+              new WithdrawalPlanner.Denomination("economy:cad_coin_25", CAD, 25, false),
+          "economy:usd_bill_1",
+              new WithdrawalPlanner.Denomination("economy:usd_bill_1", USD, 100, true),
+          "economy:usd_coin_5",
+              new WithdrawalPlanner.Denomination("economy:usd_coin_5", USD, 5, false),
+          "economy:usd_coin_1",
+              new WithdrawalPlanner.Denomination("economy:usd_coin_1", USD, 1, false));
 
   @Test
   void fullFitRequiredBeforeIntentAndBeforeDebitThenReplaySettlesOnce() throws Exception {
@@ -140,6 +149,45 @@ class WithdrawalsTest {
               .submit(commit(reserve.operationId().value()))
               .status());
       assertEquals(9900L, balance(store));
+    } finally {
+      store.close();
+    }
+  }
+
+  @Test
+  void usdTellerRoundsPayoutAndDebitsItsReviewedFaceValue() throws Exception {
+    var store = open();
+    try {
+      nativeCurrency = USD;
+      seed(store, TerminalPolicy.Kind.TELLER);
+      assertThrows(IllegalArgumentException.class, () -> preview(store, 2, null));
+      assertEquals(new Money(USD, 100), preview(store, 102, null).cash());
+      var preview = preview(store, 103, Map.of("economy:usd_bill_1", 1));
+      assertEquals(new Money(USD, 105), preview.cash());
+      assertEquals(preview.cash(), preview.debit());
+      assertEquals(Map.of("economy:usd_coin_5", 1), preview.plan().coins());
+      var reserve = intent(Withdrawals.Action.RESERVE, Withdrawals.reserveRequest(preview));
+      assertEquals(
+          Status.COMMITTED,
+          engine(store, Withdrawals.Action.RESERVE, WithdrawalDelivery::prepare)
+              .submit(reserve)
+              .status());
+      var commit = commit(reserve.operationId().value());
+      var engine = engine(store, Withdrawals.Action.COMMIT, WithdrawalDelivery::prepare);
+      var outcome = engine.submit(commit);
+      assertEquals(Status.COMMITTED, outcome.status());
+      assertEquals(outcome, engine.submit(commit));
+      assertEquals(9895L, balance(store));
+      var fact =
+          store.transaction(
+              tx ->
+                  tx.query(
+                          "SELECT record_version,payload FROM journal_records WHERE record_type=? AND sequence=(SELECT sequence FROM journal_transactions WHERE operation_id=?)",
+                          List.of(Withdrawals.FACT, commit.operationId().value().toString()),
+                          1)
+                      .getFirst());
+      assertEquals("6", fact.get("record_version"));
+      assertEquals(preview, Withdrawals.decodeFact(fact.get("payload"), 6).reservation().preview());
     } finally {
       store.close();
     }
@@ -563,7 +611,8 @@ class WithdrawalsTest {
 
   private Withdrawals.Preview preview(
       SqliteStorage store, long amount, Map<String, Integer> edits) {
-    var binding = new Withdrawals.Binding(account, 1, CAD, anchor, generation, 3, fxRevision);
+    var binding =
+        new Withdrawals.Binding(account, 1, nativeCurrency, anchor, generation, 3, fxRevision);
     return store.transaction(
         tx ->
             Withdrawals.preview(
@@ -571,7 +620,7 @@ class WithdrawalsTest {
                 store.snapshot().worldId(),
                 owner,
                 binding,
-                new Money(CAD, amount),
+                new Money(nativeCurrency, amount),
                 edits,
                 catalog,
                 this::fx));
@@ -579,7 +628,8 @@ class WithdrawalsTest {
 
   private Withdrawals.FxSnapshot fx(JournalEngine.ReadView reads) {
     return new Withdrawals.FxSnapshot(
-        fxRevision, new CurrencyConversion.Rates(CAD, Map.of(CAD, BigDecimal.ONE)));
+        fxRevision,
+        new CurrencyConversion.Rates(nativeCurrency, Map.of(nativeCurrency, BigDecimal.ONE)));
   }
 
   private JournalEngine engine(
@@ -616,7 +666,7 @@ class WithdrawalsTest {
   }
 
   private long balance(SqliteStorage store) {
-    return store.transaction(tx -> Holds.available(tx::query, account, CAD));
+    return store.transaction(tx -> Holds.available(tx::query, account, nativeCurrency));
   }
 
   private String count(SqliteStorage store, String table) {
@@ -628,19 +678,19 @@ class WithdrawalsTest {
   }
 
   private void seed(SqliteStorage store, TerminalPolicy.Kind kind) {
+    var bank =
+        new InstitutionCatalog.InstitutionId(
+            nativeCurrency == USD ? "economy:bank/crosswind" : "economy:bank/crownstone");
     store.transaction(
         tx ->
             tx.execute(
-                "INSERT INTO account_catalog VALUES(?,?,'BANK','CAD','OPEN',1,0)",
-                List.of(account.toString(), owner.value().toString())));
+                "INSERT INTO account_catalog VALUES(?,?,'BANK',?,'OPEN',1,0)",
+                List.of(account.toString(), owner.value().toString(), nativeCurrency.code())));
     store.transaction(
         tx -> {
           tx.execute(
-              "INSERT INTO bank_account_providers VALUES(?, 'economy:bank/crownstone',0,1,0)",
-              List.of(account.toString()));
-          var bank =
-              new ca.emilybelnavis.mcmods.economy.institution.InstitutionCatalog.InstitutionId(
-                  "economy:bank/crownstone");
+              "INSERT INTO bank_account_providers VALUES(?,?,0,1,0)",
+              List.of(account.toString(), bank.key()));
           tx.execute(
               "INSERT INTO institution_parties VALUES(?,?,?,?,?,'HYBRID',1)",
               List.of(
@@ -651,8 +701,8 @@ class WithdrawalsTest {
                       .actorId()
                       .value()
                       .toString(),
-                  "Crownstone Bank",
-                  "CAD"));
+                  InstitutionCatalog.require(bank).name(),
+                  nativeCurrency.code()));
           return null;
         });
     var funding = new Journal.Kind("economy:withdrawal_fixture", "economy:fund");
@@ -675,12 +725,15 @@ class WithdrawalsTest {
                     Settlement.request(
                         List.of(
                             new PostingBatch.Leg(
-                                account, PostingBatch.Role.ACCOUNT, CAD, new Money(CAD, 10000)),
+                                account,
+                                PostingBatch.Role.ACCOUNT,
+                                nativeCurrency,
+                                new Money(nativeCurrency, 10000)),
                             new PostingBatch.Leg(
-                                Settlement.issuanceAccount(CAD),
+                                Settlement.issuanceAccount(nativeCurrency),
                                 PostingBatch.Role.ISSUANCE,
-                                CAD,
-                                new Money(CAD, -10000)))),
+                                nativeCurrency,
+                                new Money(nativeCurrency, -10000)))),
                     null,
                     null))
             .status());
@@ -715,9 +768,6 @@ class WithdrawalsTest {
                     null,
                     null))
             .status());
-    var bank =
-        new ca.emilybelnavis.mcmods.economy.institution.InstitutionCatalog.InstitutionId(
-            "economy:bank/crownstone");
     assertEquals(
         Status.COMMITTED,
         new JournalEngine(

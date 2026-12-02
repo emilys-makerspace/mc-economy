@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "economy:item/banking/mariner_crest_debit"
+    "layer0": "economy:item/banking/mariner_crest/mariner_crest_debit"
   }
 }

@@ -1,6 +1,12 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "neoforge:item/default",
   "textures": {
-    "layer0": "economy:item/gbp_bill_20"
+    "layer0": "economy:item/cash/gbp/gbp_bill_20"
+  },
+  "loader": "neoforge:item_layers",
+  "render_types": {
+    "minecraft:translucent": [
+      0
+    ]
   }
 }

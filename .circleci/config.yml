@@ -63,6 +63,29 @@ jobs:
               echo "JUnit failed or did not complete; see the saved reports and logs." >&2
               exit 1
             fi
+  client-coverage:
+    docker:
+      - image: cimg/openjdk:21.0
+    resource_class: large
+    environment:
+      LIBGL_ALWAYS_SOFTWARE: "true"
+      ALSOFT_DRIVERS: "null"
+    steps:
+      - checkout
+      - run:
+          name: Install the virtual display and Mesa software renderer
+          command: |
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 libxrandr2 libxi6 libxcursor1 libxinerama1 libxxf86vm1
+      - run:
+          name: Exercise corporate banking, personal banking and physical cash in disposable worlds
+          command: bash .circleci/run-client-coverage.sh
+      - store_artifacts:
+          path: build/circleci/client
+      - persist_to_workspace:
+          root: .
+          paths:
+            - coverage/client
   aggregate-coverage:
     docker:
       - image: cimg/openjdk:21.0
@@ -71,7 +94,7 @@ jobs:
       - attach_workspace:
           at: .
       - run:
-          name: Aggregate coverage from all JUnit shards
+          name: Aggregate coverage from JUnit and Minecraft clients
           command: |
             # Still produce diagnostic HTML when inputs are incomplete, but never publish it as full coverage.
             set +e
@@ -99,8 +122,10 @@ workflows:
   test:
     jobs:
       - test
+      - client-coverage
       - aggregate-coverage:
           requires:
+            - client-coverage
             - test:
                 - success
                 - failed

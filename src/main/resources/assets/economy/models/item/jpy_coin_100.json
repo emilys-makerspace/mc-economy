@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "economy:item/jpy_coin_100"
+    "layer0": "economy:item/cash/jpy/jpy_coin_100"
   }
 }

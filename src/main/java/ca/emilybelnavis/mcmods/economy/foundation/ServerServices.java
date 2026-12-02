@@ -58,6 +58,8 @@ public final class ServerServices {
 
   public static final int STORAGE_CAPACITY = 256;
   public static final int CALCULATION_CAPACITY = 64;
+  private static final int MAX_STARTUP_STEPS = 32;
+  private static final long STARTUP_BATCH_BUDGET_NANOS = TimeUnit.MILLISECONDS.toNanos(25);
   private final UUID sessionId = UUID.randomUUID();
   private final Thread owner = Thread.currentThread();
   private final StorageLifecycle storage;
@@ -104,6 +106,8 @@ public final class ServerServices {
       ca.emilybelnavis.mcmods.economy.clock.CalendarDiagnostics snapshot, String readFailure) {}
 
   private volatile CalendarSample calendarSample = new CalendarSample(null, null);
+  private final CatchUpEstimate catchUpEstimate = new CatchUpEstimate();
+  private long nextCatchUpSample;
   private long nextStartupDiagnosticsSample;
   private String economicRetry;
   private long nextDiagnosticsSample;
@@ -780,6 +784,7 @@ public final class ServerServices {
               CREDIT_REPLACE,
               LOAN_APPLY ->
               throw new IllegalArgumentException("Use issued-card service");
+          case CORPORATE_BANK -> throw new IllegalArgumentException("Use corporate banking");
           case CLOSE ->
               throw new IllegalArgumentException("Use protected funded closure composition");
         };
@@ -1098,12 +1103,37 @@ public final class ServerServices {
     return state;
   }
 
+  public boolean financialWorkPending() {
+    return !economy.ready();
+  }
+
+  public long lastSampledJournalSequence() {
+    var sample = storageDetails;
+    return sample == null ? -1 : sample.lastCommittedSequence();
+  }
+
   public Throwable failure() {
     return failure;
   }
 
   public OperationDiagnostics operationDiagnostics() {
     return operationDiagnostics;
+  }
+
+  public List<String> status() {
+    return status(false);
+  }
+
+  public List<String> status(boolean privileged) {
+    checkOwner();
+    var estimate = catchUpEstimate.latest();
+    return DiagnosticsReport.status(
+        state,
+        metrics(),
+        failure == null ? null : failureCode(failure),
+        privileged,
+        estimate == null ? null : estimate.days(),
+        estimate == null ? null : estimate.recentSeconds(System.nanoTime()));
   }
 
   public List<String> diagnostics(boolean privileged, boolean detailed) {
@@ -1122,7 +1152,12 @@ public final class ServerServices {
     }
     var details = storageDetails;
     if (details != null && state != State.READY) {
-      String health = state == State.UNAVAILABLE ? "unavailable" : "closed";
+      String health =
+          switch (state) {
+            case INITIALIZING -> "initializing";
+            case UNAVAILABLE -> "unavailable";
+            default -> "closed";
+          };
       details =
           new DiagnosticsReport.StorageDetails(
               details.worldId(), details.schemaVersion(), details.lastCommittedSequence(), health);
@@ -1174,7 +1209,21 @@ public final class ServerServices {
   }
 
   private StorageLifecycle.Progress startupStep() {
+    long started = System.nanoTime();
     var step = storage.startupStep();
+    // Keep paged checks and financial steps on the worker while there is spare capacity.
+    int steps = 1;
+    while (batchableStartupPhase(step.phase())
+        && !step.ready()
+        && steps < MAX_STARTUP_STEPS
+        && state == State.INITIALIZING
+        && !Thread.currentThread().isInterrupted()
+        && storageWorker.getQueue().isEmpty()
+        && System.nanoTime() - started < STARTUP_BATCH_BUDGET_NANOS) {
+      step = storage.startupStep();
+      steps++;
+    }
+    sampleCatchUp(step.phase().equals("catch-up"));
     if (step.ready() && storage instanceof FoundationStore store) {
       if (!RegisterSales.reconcileBatch(store, RegisterSaleSettlement::returnOriginals))
         return new StorageLifecycle.Progress("register-reconciliation", 0, -1, false);
@@ -1197,6 +1246,30 @@ public final class ServerServices {
       sampleDiagnosticsOnWorker();
     }
     return step;
+  }
+
+  private static boolean batchableStartupPhase(String phase) {
+    return switch (phase) {
+      case "journal-validation", "owner-history", "catch-up" -> true;
+      default -> false;
+    };
+  }
+
+  private void sampleCatchUp(boolean catchingUp) {
+    if (!catchingUp) {
+      if (nextCatchUpSample != 0) catchUpEstimate.reset();
+      nextCatchUpSample = 0;
+      return;
+    }
+    long now = System.nanoTime();
+    if (nextCatchUpSample != 0 && now - nextCatchUpSample < 0) return;
+    nextCatchUpSample = now + TimeUnit.SECONDS.toNanos(1);
+    try {
+      catchUpEstimate.observe(storage.catchUpCalendar(), now);
+    } catch (RuntimeException error) {
+      // A missed read-only sample must not interrupt financial processing.
+      catchUpEstimate.reset();
+    }
   }
 
   private void sampleStorage() {
@@ -1532,7 +1605,14 @@ public final class ServerServices {
     }
     if (nextEconomicProbe == 0 || System.nanoTime() - nextEconomicProbe >= 0) {
       nextEconomicProbe = 0;
-      prepared = runOn(storage::prepareEconomicStep, storageWorker);
+      prepared =
+          runOn(
+              () -> {
+                var step = storage.prepareEconomicStep();
+                sampleCatchUp(!step.progress().ready() && !step.progress().waitingForWall());
+                return step;
+              },
+              storageWorker);
     }
   }
 

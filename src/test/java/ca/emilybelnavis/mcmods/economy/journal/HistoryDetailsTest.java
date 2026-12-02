@@ -174,7 +174,7 @@ class HistoryDetailsTest {
       assertEquals(HistoryDetails.Availability.KNOWN, detail.fx().getFirst().availability());
       assertTrue(
           detail.provenance().stream()
-              .anyMatch(p -> p.type().equals(Withdrawals.FACT) && p.version() == 3));
+              .anyMatch(p -> p.type().equals(Withdrawals.FACT) && p.version() == 6));
       var payload =
           store.transaction(
               tx ->
@@ -184,8 +184,8 @@ class HistoryDetailsTest {
                           1)
                       .getFirst()
                       .get("payload"));
-      assertEquals(preview, Withdrawals.decodeFact(payload, 3).reservation().preview());
-      assertThrows(IllegalArgumentException.class, () -> Withdrawals.decodeFact(payload, 2));
+      assertEquals(preview, Withdrawals.decodeFact(payload, 6).reservation().preview());
+      assertThrows(IllegalArgumentException.class, () -> Withdrawals.decodeFact(payload, 3));
     } finally {
       store.close();
     }

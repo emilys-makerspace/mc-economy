@@ -3,6 +3,7 @@ package ca.emilybelnavis.mcmods.economy.probe;
 import ca.emilybelnavis.mcmods.economy.api.Identifiers.WorldId;
 import ca.emilybelnavis.mcmods.economy.banking.BankingController;
 import ca.emilybelnavis.mcmods.economy.cash.*;
+import ca.emilybelnavis.mcmods.economy.journal.DepositReturns;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
@@ -95,8 +96,31 @@ public final class DepositInventoryProbe {
     require(
         storage.load(creativeRestored).isPresent(),
         "Creative originals survive real player save/load");
-    DepositInventory.consumeCommitted(creativeRestored, creativeDeposit, creativeOriginals);
-    DepositInventory.consumeCommitted(creativeRestored, creativeDeposit, creativeOriginals);
+    require(
+        DepositInventory.reconcileCommitted(
+            creativeRestored, creativeDeposit, creativeOriginals, java.util.List.of()),
+        "committed originals reconciled after player reload");
+    require(
+        !DepositInventory.reconcileCommitted(
+            creativeRestored, creativeDeposit, creativeOriginals, java.util.List.of()),
+        "completed reservation replay is idempotent");
+    require(
+        !DepositInventory.heldDeposits(creativeRestored).contains(creativeDeposit)
+            && DepositInventory.heldDeposits(creativeRestored).contains(deposit),
+        "completed deposit frees capacity while skipped originals are preserved");
+    var reservations =
+        creativeRestored.getPersistentData().getCompound("economy_deposit_originals");
+    var oldConsumed = new net.minecraft.nbt.CompoundTag();
+    var oldSlot = new net.minecraft.nbt.CompoundTag();
+    oldSlot.putBoolean("consumed", true);
+    oldSlot.put("stack", new net.minecraft.nbt.CompoundTag());
+    oldConsumed.put("0", oldSlot);
+    reservations.put(creativeDeposit.toString(), oldConsumed);
+    require(
+        DepositInventory.reconcileCommitted(
+                creativeRestored, creativeDeposit, creativeOriginals, java.util.List.of())
+            && !DepositInventory.heldDeposits(creativeRestored).contains(creativeDeposit),
+        "historical consumed reservation frees capacity on reconciliation");
     boolean creativeReturnDenied = false;
     try {
       DepositInventory.returnOnce(creativeRestored, creativeDeposit, 0, UUID.randomUUID(), 64);
@@ -106,6 +130,44 @@ public final class DepositInventoryProbe {
     require(
         creativeReturnDenied, "committed Creative originals cannot be returned or consumed twice");
     DepositInventory.clearDelivered(creativeRestored, creativeDeposit);
+    var mixed = UUID.randomUUID();
+    var mixedInput = new SimpleContainer(24);
+    mixedInput.setItem(0, creativeCash.copyWithCount(1));
+    mixedInput.setItem(1, cash.copyWithCount(1));
+    var mixedSlots = DepositInventory.snapshot(creativeRestored, mixedInput, world);
+    DepositInventory.reserve(creativeRestored, mixedInput, world, mixed, mixedSlots);
+    var payable = java.util.List.of(mixedSlots.getFirst());
+    DepositInventory.consumeCommitted(creativeRestored, mixed, payable);
+    creativeRestored.getInventory().setItem(0, ItemStack.EMPTY);
+    var returnAttempt = UUID.randomUUID();
+    var returned = DepositInventory.returnOnce(creativeRestored, mixed, 1, returnAttempt, 1);
+    require(returned.delivered() == 1, "full skipped stack returned");
+    var skipped = mixedSlots.get(1);
+    var row =
+        new DepositReturns.Return(
+            mixed,
+            1,
+            BankingController.actor(creativeRestored),
+            world,
+            skipped.claim().lot(),
+            skipped.claim().item(),
+            1,
+            skipped.components(),
+            DepositReturns.State.DELIVERED,
+            3,
+            returnAttempt,
+            1,
+            1,
+            "saved",
+            "");
+    require(
+        !DepositInventory.reconcileCommitted(creativeRestored, mixed, payable, java.util.List.of()),
+        "unconfirmed return attempt survives recovery");
+    require(
+        DepositInventory.reconcileCommitted(
+                creativeRestored, mixed, payable, java.util.List.of(row))
+            && !DepositInventory.heldDeposits(creativeRestored).contains(mixed),
+        "confirmed full return frees a completed mixed deposit");
     creativeInputs.setItem(
         0,
         CashStackIdentity.marked(creativeCash, new WorldId(UUID.randomUUID()), UUID.randomUUID()));

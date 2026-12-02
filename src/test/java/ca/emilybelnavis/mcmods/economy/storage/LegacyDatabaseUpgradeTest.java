@@ -133,6 +133,41 @@ class LegacyDatabaseUpgradeTest {
   }
 
   @Test
+  void interruptedRollbackJournalRequiresRecoveryBeforeReviewOrImport() throws Exception {
+    Path writer = legacy("writer");
+    Path interrupted = Files.createDirectory(temporary.resolve("interrupted-write"));
+    Files.createDirectory(interrupted.resolve("economy"));
+    Path journal = interrupted.resolve("economy/economy.sqlite-journal");
+    try (var connection = connect(writer);
+        var statement = connection.createStatement()) {
+      statement.execute("PRAGMA journal_mode=DELETE");
+      statement.execute("PRAGMA cache_size=3");
+      connection.setAutoCommit(false);
+      statement.execute("UPDATE accounts SET balance=balance+10000");
+      statement.execute("UPDATE ledger SET memo=hex(zeroblob(131072))");
+      // Snapshot the pair while the uncommitted transaction has spilled dirty pages.
+      Files.copy(database(writer), database(interrupted));
+      Files.copy(writer.resolve("economy/economy.sqlite-journal"), journal);
+      connection.rollback();
+    }
+    String dbHash = StorageFiles.hash(database(interrupted));
+    String journalHash = StorageFiles.hash(journal);
+    var error = assertThrows(IOException.class, () -> DatabaseUpgrade.review(interrupted));
+    assertTrue(error.getMessage().contains("rollback journal"), error::getMessage);
+    assertThrows(IOException.class, () -> DatabaseUpgrade.apply(interrupted));
+    assertEquals(dbHash, StorageFiles.hash(database(interrupted)));
+    assertEquals(journalHash, StorageFiles.hash(journal));
+
+    // A normal open recovers the original committed balances and permits a fresh review.
+    try (var recovered = connect(interrupted)) {
+      assertEquals(
+          BALANCES.getFirst().longValue(),
+          scalar(recovered, "SELECT balance FROM accounts WHERE is_primary=1"));
+    }
+    assertTrue(DatabaseUpgrade.review(interrupted).summary().contains("CAD 166.66"));
+  }
+
+  @Test
   void missingRevokedAndStaleApprovalCannotChangeSource() throws Exception {
     Path world = legacy("approval");
     String original = StorageFiles.hash(database(world));
@@ -150,7 +185,7 @@ class LegacyDatabaseUpgradeTest {
     }
     String changed = StorageFiles.hash(database(world));
     assertNotEquals(original, changed);
-    assertThrows(IOException.class, () -> DatabaseUpgrade.apply(world));
+    assertThrows(IOException.class, () -> DatabaseUpgrade.applyApprovedAtStartup(world));
     assertThrows(
         IOException.class, () -> DatabaseUpgrade.approve(world, review, ADMIN, () -> true));
     assertEquals(changed, StorageFiles.hash(database(world)));
@@ -213,6 +248,7 @@ class LegacyDatabaseUpgradeTest {
     }
     StorageFiles.writeNew(
         world.resolve("economy/world-identity"), SqliteStorage.encodeIdentity(identity));
+    assertNull(DatabaseUpgrade.applyApprovedAtStartup(world));
     assertUpgradeRequired(world);
     UpgradeBackup.prepare(world);
     assertUpgradeRequired(world);
@@ -220,7 +256,10 @@ class LegacyDatabaseUpgradeTest {
     var review = DatabaseUpgrade.review(world);
     assertEquals(sourceVersion, review.sourceSchema());
     DatabaseUpgrade.approve(world, review, ADMIN, () -> true);
-    DatabaseUpgrade.apply(world);
+    try (var minecraft = WorldOwnership.acquire(world.resolve("session.lock"))) {
+      assertNotNull(DatabaseUpgrade.applyApprovedAtStartup(world));
+      assertNull(DatabaseUpgrade.applyApprovedAtStartup(world));
+    }
     var store = SqliteStorage.serverStorage(RecordCatalog.core(), 5000);
     try {
       store.initialize(world);
@@ -250,9 +289,23 @@ class LegacyDatabaseUpgradeTest {
                 () -> {
                   throw new IllegalStateException("simulated stop after database swap");
                 }));
-    assertTrue(Files.exists(world.resolve("economy/" + DatabaseUpgrade.INSTALL)));
+    Path marker = world.resolve("economy/" + DatabaseUpgrade.INSTALL);
+    var saved = Files.readString(marker);
+    var older = UpgradeBackup.load(marker);
+    int previous = SchemaMigrations.CURRENT - 1;
+    older.setProperty("target-schema", Integer.toString(previous));
+    StorageFiles.replace(marker, UpgradeBackup.properties(older));
+    var reviewError = assertThrows(IOException.class, () -> DatabaseUpgrade.review(world));
+    assertTrue(reviewError.getMessage().contains("targets schema " + previous));
+    assertTrue(reviewError.getMessage().contains("release that started"));
+    var restartError =
+        assertThrows(IOException.class, () -> DatabaseUpgrade.applyApprovedAtStartup(world));
+    assertEquals(reviewError.getMessage(), restartError.getMessage());
+    StorageFiles.replace(marker, saved);
     assertUpgradeRequired(world);
-    DatabaseUpgrade.apply(world);
+    try (var minecraft = WorldOwnership.acquire(world.resolve("session.lock"))) {
+      assertNotNull(DatabaseUpgrade.applyApprovedAtStartup(world));
+    }
     assertFalse(Files.exists(world.resolve("economy/" + DatabaseUpgrade.INSTALL)));
     reopen(world);
     try (var connection = connect(world)) {

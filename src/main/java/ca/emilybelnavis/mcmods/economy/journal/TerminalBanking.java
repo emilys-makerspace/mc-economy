@@ -5,6 +5,7 @@ import static ca.emilybelnavis.mcmods.economy.journal.JournalEngine.*;
 
 import ca.emilybelnavis.mcmods.economy.api.EconomyCurrency;
 import ca.emilybelnavis.mcmods.economy.api.Identifiers.*;
+import ca.emilybelnavis.mcmods.economy.cash.CashCatalog;
 import ca.emilybelnavis.mcmods.economy.institution.InstitutionCatalog;
 import ca.emilybelnavis.mcmods.economy.storage.FoundationStore;
 import java.nio.charset.StandardCharsets;
@@ -135,6 +136,20 @@ public final class TerminalBanking {
     if (!current.active()
         || !current.generation().equals(generation)
         || current.revision() != revision) return reject("TERMINAL_STALE");
+    if (current.kind() == TerminalPolicy.Kind.ATM
+        && current.binding() != null
+        && current.binding().bound()) {
+      if (!Branches.serviceUsable(reads, world, generation)) return decline("TERMINAL_ACCESS");
+      var settings = current.settings();
+      if (settings.mode() == TerminalPolicy.Mode.DISABLED)
+        settings = TerminalPolicy.Settings.disabled();
+      else if (current.binding().nativeCurrency() != bank.baseCurrency()) {
+        var bills = nativeDenominations(current.kind(), bank.baseCurrency(), catalog);
+        if (bills.isEmpty()) return decline("TERMINAL_BANK_CASH_UNAVAILABLE");
+        settings = new TerminalPolicy.Settings(settings.mode(), Set.of(bank.baseCurrency()), bills);
+      }
+      return prepareBinding(world, bank, current, reads, settings);
+    }
     return prepareBinding(world, bank, current, reads);
   }
 
@@ -176,11 +191,16 @@ public final class TerminalBanking {
     var anchor = current.anchor();
     var generation = current.generation();
     if (!KioskUpgrades.usable(reads, world, generation)) return decline("KIOSK_UPGRADE_PENDING");
-    if (!Branches.providerMatches(reads, world, generation, bank.id().key()))
+    boolean boundAtm =
+        current.kind() == TerminalPolicy.Kind.ATM
+            && current.binding() != null
+            && current.binding().bound();
+    if (!boundAtm && !Branches.providerMatches(reads, world, generation, bank.id().key()))
       return reject("TERMINAL_GENERATED_BANK_LOCKED");
     if (current.kind() == TerminalPolicy.Kind.REGISTER) return reject("TERMINAL_BANK_KIND");
     if (revision == Long.MAX_VALUE) return reject("TERMINAL_REVISION_LIMIT");
-    if (current.binding() != null
+    if (!boundAtm
+        && current.binding() != null
         && current.binding().migrationState() == MigrationState.ENABLED
         && !current.binding().institution().equals(bank.id()))
       return reject("TERMINAL_BANK_LOCKED");
@@ -274,8 +294,9 @@ public final class TerminalBanking {
       throw new IllegalArgumentException("UNBOUND_BANK");
     if (snapshot.kind() == TerminalPolicy.Kind.KIOSK) return TerminalPolicy.Settings.disabled();
     var currency = snapshot.binding().nativeCurrency();
-    return new TerminalPolicy.Settings(
-        mode, Set.of(currency), nativeDenominations(snapshot.kind(), currency, catalog));
+    var denominations = nativeDenominations(snapshot.kind(), currency, catalog);
+    if (mode == TerminalPolicy.Mode.WITHDRAW) denominations.remove(CashCatalog.RETIRED_US_PENNY);
+    return new TerminalPolicy.Settings(mode, Set.of(currency), denominations);
   }
 
   private static Set<String> nativeDenominations(
@@ -291,6 +312,12 @@ public final class TerminalBanking {
     return ids;
   }
 
+  public static boolean supportsPayout(TerminalPolicy.Settings settings) {
+    if (!settings.mode().withdrawals()
+        || !settings.denominations().contains(CashCatalog.RETIRED_US_PENNY)) return true;
+    return settings.mode().deposits() && settings.denominations().size() > 1;
+  }
+
   static boolean validSettings(
       TerminalPolicy.Snapshot snapshot,
       TerminalPolicy.Settings settings,
@@ -301,7 +328,8 @@ public final class TerminalBanking {
     if (snapshot.kind() == TerminalPolicy.Kind.KIOSK)
       return settings.equals(TerminalPolicy.Settings.disabled());
     var currency = snapshot.binding().nativeCurrency();
-    if (settings.currencies().stream().anyMatch(c -> c != currency)) return false;
+    if (!supportsPayout(settings) || settings.currencies().stream().anyMatch(c -> c != currency))
+      return false;
     for (var id : settings.denominations()) {
       var d = catalog.get(id);
       if (d == null

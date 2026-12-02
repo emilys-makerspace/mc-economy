@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "economy:item/eur_bill_10"
+    "layer0": "economy:item/cash/eur/eur_bill_10"
   }
 }

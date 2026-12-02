@@ -20,6 +20,7 @@ import java.util.*;
 public final class Withdrawals {
   public static final String FACT = "economy:withdrawal";
   public static final int MAX_LINES = 24;
+  private static final String USD_CASH_SETTLEMENT = "USD_CASH_V6";
   private static final String CHF_SETTLEMENT = "CHF_MINOR_V2";
   private static final String PRICED_SETTLEMENT = "PRICED_MINOR_V3";
   private static final String ATM_SETTLEMENT = "ATM_FEE_MINOR_V4";
@@ -84,7 +85,20 @@ public final class Withdrawals {
       WithdrawalPlanner.Plan plan,
       Money debit,
       String pricing,
-      String atmFee) {
+      String atmFee,
+      boolean usdCashSettlement) {
+    public Preview(
+        Binding binding,
+        Money cash,
+        boolean edited,
+        Map<String, Integer> billEdits,
+        WithdrawalPlanner.Plan plan,
+        Money debit,
+        String pricing,
+        String atmFee) {
+      this(binding, cash, edited, billEdits, plan, debit, pricing, atmFee, false);
+    }
+
     public Preview(
         Binding binding,
         Money cash,
@@ -114,6 +128,13 @@ public final class Withdrawals {
       billEdits = Collections.unmodifiableMap(new TreeMap<>(billEdits));
       if (pricing != null) bounded(pricing, 1024);
       if (atmFee != null) validateAtmFee(atmFee, debit.currency());
+      if (usdCashSettlement
+          && (cash.currency() != EconomyCurrency.USD
+              || cash.minorUnits() % 5 != 0
+              || atmFee != null
+              || binding.currency() == EconomyCurrency.USD && !debit.equals(cash)
+              || plan.lines().stream().anyMatch(line -> line.denomination().minorUnits() % 5 != 0)))
+        throw invalid("WITHDRAWAL_USD_CASH");
       if ((!edited && !billEdits.isEmpty())
           || cash.minorUnits() <= 0
           || plan.currency() != cash.currency()
@@ -122,7 +143,7 @@ public final class Withdrawals {
           || debit.minorUnits() <= 0
           || debit.minorUnits()
                   % (pricing == null && atmFee == null
-                      ? quantum(cash.currency(), binding.currency())
+                      ? debitQuantum(cash.currency(), binding.currency(), usdCashSettlement)
                       : 1)
               != 0) throw invalid("WITHDRAWAL_PREVIEW");
       validatePlan(plan);
@@ -179,7 +200,8 @@ public final class Withdrawals {
     if (!TerminalBanking.bound(reads, world, binding.terminal(), binding.generation()))
       throw invalid("UNBOUND_BANK");
     var result =
-        calculate(reads, world, owner, binding, cash, billEdits, Map.copyOf(catalog), fx, null);
+        calculate(
+            reads, world, owner, binding, cash, billEdits, Map.copyOf(catalog), fx, null, true);
     var terminalCatalog =
         catalog.entrySet().stream()
             .collect(
@@ -214,7 +236,8 @@ public final class Withdrawals {
               artwork,
               result.debit(),
               result.pricing(),
-              result.atmFee());
+              result.atmFee(),
+              result.usdCashSettlement());
     }
     var id = new UUID(0, 0);
     new Intent(
@@ -237,7 +260,8 @@ public final class Withdrawals {
       Map<String, Integer> edits,
       Map<String, WithdrawalPlanner.Denomination> catalog,
       FxReader fx,
-      String capturedPricing) {
+      String capturedPricing,
+      boolean currentCashRules) {
     if (!(owner instanceof PlayerId player)) throw invalid("WITHDRAWAL_ACCOUNT");
     if (reads
         .query(
@@ -290,13 +314,17 @@ public final class Withdrawals {
             || !publication.pricing().owner().equals(player)
             || !publication.pricing().account().equals(binding.account())))
       throw invalid("PRICING_CONTEXT_MISMATCH");
+    boolean atm = terminal.kind() == TerminalPolicy.Kind.ATM;
+    boolean usdCashSettlement = currentCashRules && !atm && cash.currency() == EconomyCurrency.USD;
+    if (usdCashSettlement) cash = cash.roundUsdCash();
     var denominations = new ArrayList<WithdrawalPlanner.Denomination>();
     for (var id : terminal.settings().denominations()) {
       var denomination = catalog.get(id);
       if (denomination == null) throw invalid("WITHDRAWAL_DENOMINATION");
-      if (denomination.currency() == cash.currency()) denominations.add(denomination);
+      if (denomination.currency() == cash.currency()
+          && (!usdCashSettlement || denomination.minorUnits() % 5 == 0))
+        denominations.add(denomination);
     }
-    boolean atm = terminal.kind() == TerminalPolicy.Kind.ATM;
     var plan =
         WithdrawalPlanner.plan(cash.currency(), cash.minorUnits(), denominations, atm, edits);
     var raw =
@@ -317,7 +345,8 @@ public final class Withdrawals {
               || price.principalMinor() != raw
               || price.fee().currency() != binding.currency())) throw invalid("WITHDRAWAL_PRICING");
     } else if (capturedPricing != null) throw invalid("WITHDRAWAL_PRICING");
-    long quantum = price == null ? quantum(cash.currency(), binding.currency()) : 1;
+    long quantum =
+        price == null ? debitQuantum(cash.currency(), binding.currency(), usdCashSettlement) : 1;
     long principal = Math.multiplyExact(Math.addExact(raw, quantum - 1) / quantum, quantum);
     long debit = price == null ? principal : Math.addExact(principal, price.fee().minorUnits());
     String atmFee = null;
@@ -359,7 +388,8 @@ public final class Withdrawals {
         plan,
         new Money(binding.currency(), debit),
         price == null ? null : price.encoded(),
-        atmFee);
+        atmFee,
+        usdCashSettlement);
   }
 
   public static CanonicalRequest reserveRequest(Preview preview) {
@@ -370,15 +400,13 @@ public final class Withdrawals {
     fields.put("edits", encodeCounts(preview.billEdits()));
     fields.put("plan", encodePlan(preview.plan()));
     fields.put("debit", Long.toString(preview.debit().minorUnits()));
-    if (preview.pricing() != null) {
-      fields.put("settlement", PRICED_SETTLEMENT);
-      fields.put("pricing", preview.pricing());
-    }
-    if (preview.atmFee() != null) {
+    if (preview.pricing() != null) fields.put("pricing", preview.pricing());
+    if (preview.usdCashSettlement()) fields.put("settlement", USD_CASH_SETTLEMENT);
+    else if (preview.atmFee() != null) {
       fields.put("settlement", atmFactVersion(preview) == 5 ? CAD_ATM_SETTLEMENT : ATM_SETTLEMENT);
       fields.put("atm_fee", preview.atmFee());
-    } else if (preview.pricing() == null && minorSettlement(preview))
-      fields.put("settlement", CHF_SETTLEMENT);
+    } else if (preview.pricing() != null) fields.put("settlement", PRICED_SETTLEMENT);
+    else if (minorSettlement(preview)) fields.put("settlement", CHF_SETTLEMENT);
     return new CanonicalRequest(1, fields);
   }
 
@@ -440,7 +468,8 @@ public final class Withdrawals {
                 supplied.edited() ? supplied.billEdits() : null,
                 catalog,
                 fx,
-                supplied.pricing());
+                supplied.pricing(),
+                true);
         if (!reserveRequest(actual).equals(intent.request())) return reject("WITHDRAWAL_PREVIEW");
       } catch (IllegalArgumentException | ArithmeticException | NullPointerException invalid) {
         return rejected(invalid);
@@ -493,7 +522,8 @@ public final class Withdrawals {
                 current.preview().edited() ? current.preview().billEdits() : null,
                 catalog,
                 fx,
-                current.preview().pricing());
+                current.preview().pricing(),
+                current.preview().usdCashSettlement());
         if (!reserveRequest(checked).equals(reserveRequest(current.preview())))
           return reject("WITHDRAWAL_STALE");
       } catch (IllegalArgumentException | ArithmeticException stale) {
@@ -621,13 +651,7 @@ public final class Withdrawals {
   private static Commit commit(Action action, Reservation value, Commit base, boolean insert) {
     var records = new ArrayList<Journal.Record>();
     if (base != null) records.addAll(base.records());
-    records.add(
-        new Journal.Record(
-            FACT,
-            value.preview().atmFee() != null
-                ? atmFactVersion(value.preview())
-                : value.preview().pricing() != null ? 3 : minorSettlement(value.preview()) ? 2 : 1,
-            encode(action, value)));
+    records.add(new Journal.Record(FACT, factVersion(value.preview()), encode(action, value)));
     return new Commit(
         records,
         new Result(1, "WITHDRAWAL_" + action.name(), value.id().toString()),
@@ -896,7 +920,8 @@ public final class Withdrawals {
             plan,
             new Money(binding.currency(), Long.parseLong(f.get("debit"))),
             f.get("pricing"),
-            f.get("atm_fee"));
+            f.get("atm_fee"),
+            USD_CASH_SETTLEMENT.equals(f.get("settlement")));
     if (!reserveRequest(result).equals(request)) throw invalid("WITHDRAWAL_REQUEST");
     return result;
   }
@@ -961,6 +986,10 @@ public final class Withdrawals {
     validateFact(value, 5);
   }
 
+  public static void validateFactV6(String value) {
+    validateFact(value, 6);
+  }
+
   /**
    * Immutable retained fact adapter; validation and canonical-version rules remain identical to
    * startup.
@@ -983,29 +1012,24 @@ public final class Withdrawals {
     bounded(reservation.evidence(), 256);
     bounded(reservation.reason(), 256);
     if (reservation.revision() < 1) throw invalid("WITHDRAWAL_REVISION");
-    if ((reservation.preview().atmFee() != null
-            ? atmFactVersion(reservation.preview())
-            : reservation.preview().pricing() != null
-                ? 3
-                : minorSettlement(reservation.preview()) ? 2 : 1)
-        != version) throw invalid("WITHDRAWAL_SETTLEMENT_VERSION");
+    if (factVersion(reservation.preview()) != version)
+      throw invalid("WITHDRAWAL_SETTLEMENT_VERSION");
     if (version >= 2 && !encode(action, reservation).equals(value))
       throw invalid("WITHDRAWAL_FACT");
     return new Fact(action, reservation);
   }
 
-  /**
-   * CHF cash/account settlement preserves cents; legacy cash/account pairs retain the old bank
-   * quantum.
-   */
-  private static long quantum(EconomyCurrency cash, EconomyCurrency account) {
-    return cash == EconomyCurrency.CHF || account == EconomyCurrency.CHF
+  /** New USD teller payouts and CHF settlements preserve account minor units. */
+  private static long debitQuantum(
+      EconomyCurrency cash, EconomyCurrency account, boolean usdCashSettlement) {
+    return cash == EconomyCurrency.CHF || account == EconomyCurrency.CHF || usdCashSettlement
         ? 1
         : account.minorUnitsPerMajor();
   }
 
   private static boolean minorSettlement(Preview preview) {
-    return preview.atmFee() != null
+    return preview.usdCashSettlement()
+        || preview.atmFee() != null
         || preview.pricing() != null
         || preview.cash().currency() == EconomyCurrency.CHF
         || preview.binding().currency() == EconomyCurrency.CHF;
@@ -1061,6 +1085,13 @@ public final class Withdrawals {
         || !Long.toString(amount).equals(fields[3])
         || fields[0].equals(fields[1])
         || expected != amount) throw invalid("WITHDRAWAL_ATM_FEE");
+  }
+
+  private static int factVersion(Preview preview) {
+    if (preview.usdCashSettlement()) return 6;
+    if (preview.atmFee() != null) return atmFactVersion(preview);
+    if (preview.pricing() != null) return 3;
+    return minorSettlement(preview) ? 2 : 1;
   }
 
   private static int atmFactVersion(Preview preview) {

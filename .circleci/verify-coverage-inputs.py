@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reject a partial or duplicated four-node suite before publishing aggregate coverage."""
+"""Verify all JUnit assignments and game-client reports before publishing coverage."""
 from collections import Counter
 from pathlib import Path
 import sys
@@ -39,7 +39,11 @@ def verify(root: Path) -> None:
             raise ValueError(f'Missing or empty JUnit execution data: {node}')
     if set(assignments) != expected or any(count != 1 for count in assignments.values()):
         raise ValueError("Full suite assignments must contain each discovered class exactly once")
-    print(f'Verified all {len(expected)} JUnit classes across {NODES} nodes')
+    for name in ('corporate-workflow', 'banking-dashboard', 'trader-custody'):
+        data = root / 'client' / f'{name}.exec'
+        if not data.is_file() or data.stat().st_size == 0:
+            raise ValueError(f'Missing or empty Minecraft client execution data: {name}')
+    print(f'Verified {len(expected)} JUnit classes across {NODES} nodes and three Minecraft clients')
 
 
 if __name__ == "__main__":

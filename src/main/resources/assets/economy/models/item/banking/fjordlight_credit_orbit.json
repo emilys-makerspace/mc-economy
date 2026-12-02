@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "economy:item/banking/fjordlight_credit_orbit"
+    "layer0": "economy:item/banking/fjordlight/fjordlight_credit_orbit"
   }
 }

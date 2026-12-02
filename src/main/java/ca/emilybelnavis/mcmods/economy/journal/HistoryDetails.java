@@ -295,7 +295,7 @@ public final class HistoryDetails {
       String type = record.get("record_type"), payload = record.get("payload");
       int version = Integer.parseInt(record.get("record_version"));
       try {
-        if (type.equals(Withdrawals.FACT) && version >= 1 && version <= 5) {
+        if (type.equals(Withdrawals.FACT) && version >= 1 && version <= 6) {
           var fact = Withdrawals.decodeFact(payload, version);
           var value = fact.reservation();
           var preview = value.preview();
@@ -325,7 +325,7 @@ public final class HistoryDetails {
                   preview.cash().currency(),
                   version);
           } else additional = true;
-        } else if (type.equals(Deposits.FACT) && version >= 1 && version <= 3) {
+        } else if (type.equals(Deposits.FACT) && version >= 1 && version <= 4) {
           var fact = Deposits.decodeFact(payload, version);
           var value = fact.reservation();
           var preview = value.preview();

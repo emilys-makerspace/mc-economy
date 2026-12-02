@@ -6,7 +6,14 @@
     "art.py",
     "brands.json",
     "hardware.py",
-    "agent.py"
+    "agent.py",
+    "crownstone.py",
+    "card_faces.py",
+    "card_emblems.py",
+    "west_card_art.py",
+    "east_card_art.py",
+    "terminal_brand.py",
+    "sources/wordmarks/"
   ],
   "scope": "Artwork and model resources only. No issuer, facility, entity, hardware registration or world migration.",
   "issuers": [
@@ -25,7 +32,12 @@
         "accent": "#D4A84C"
       },
       "sprite": "economy:banking/issuers/crownstone",
-      "texture": "economy:gui/sprites/banking/issuers/crownstone"
+      "texture": "economy:gui/sprites/banking/issuers/crownstone",
+      "terminal_wordmark": "economy:banking/terminals/crownstone",
+      "terminal_palette": {
+        "primary": "#184984",
+        "accent": "#EFC761"
+      }
     },
     {
       "key": "orchard_direct",
@@ -41,7 +53,12 @@
         "accent": "#202C3E"
       },
       "sprite": "economy:banking/issuers/orchard_direct",
-      "texture": "economy:gui/sprites/banking/issuers/orchard_direct"
+      "texture": "economy:gui/sprites/banking/issuers/orchard_direct",
+      "terminal_wordmark": "economy:banking/terminals/orchard_direct",
+      "terminal_palette": {
+        "primary": "#ce520c",
+        "accent": "#f5932e"
+      }
     },
     {
       "key": "tidecrest",
@@ -50,14 +67,21 @@
       "currency": "CAD",
       "tier": "TIER1",
       "networks": [
-        "wayline"
+        "wayline",
+        "orbit",
+        "keystone"
       ],
       "palette": {
         "primary": "#7FCBB8",
         "accent": "#51324F"
       },
       "sprite": "economy:banking/issuers/tidecrest",
-      "texture": "economy:gui/sprites/banking/issuers/tidecrest"
+      "texture": "economy:gui/sprites/banking/issuers/tidecrest",
+      "terminal_wordmark": "economy:banking/terminals/tidecrest",
+      "terminal_palette": {
+        "primary": "#145e74",
+        "accent": "#49b9bd"
+      }
     },
     {
       "key": "crosswind",
@@ -67,14 +91,19 @@
       "tier": "TIER1",
       "networks": [
         "wayline",
-        "ember"
+        "orbit"
       ],
       "palette": {
         "primary": "#A34F39",
         "accent": "#F4E6CE"
       },
       "sprite": "economy:banking/issuers/crosswind",
-      "texture": "economy:gui/sprites/banking/issuers/crosswind"
+      "texture": "economy:gui/sprites/banking/issuers/crosswind",
+      "terminal_wordmark": "economy:banking/terminals/crosswind",
+      "terminal_palette": {
+        "primary": "#144b86",
+        "accent": "#73b6df"
+      }
     },
     {
       "key": "lantern_union",
@@ -83,15 +112,20 @@
       "currency": "USD",
       "tier": "HYBRID",
       "networks": [
-        "orbit",
-        "keystone"
+        "wayline",
+        "orbit"
       ],
       "palette": {
         "primary": "#3C386B",
         "accent": "#BC815B"
       },
       "sprite": "economy:banking/issuers/lantern_union",
-      "texture": "economy:gui/sprites/banking/issuers/lantern_union"
+      "texture": "economy:gui/sprites/banking/issuers/lantern_union",
+      "terminal_wordmark": "economy:banking/terminals/lantern_union",
+      "terminal_palette": {
+        "primary": "#74352e",
+        "accent": "#d08447"
+      }
     },
     {
       "key": "mesa_trail",
@@ -101,14 +135,19 @@
       "tier": "TIER1",
       "networks": [
         "wayline",
-        "ember"
+        "orbit"
       ],
       "palette": {
         "primary": "#D9BB84",
         "accent": "#266D71"
       },
       "sprite": "economy:banking/issuers/mesa_trail",
-      "texture": "economy:gui/sprites/banking/issuers/mesa_trail"
+      "texture": "economy:gui/sprites/banking/issuers/mesa_trail",
+      "terminal_wordmark": "economy:banking/terminals/mesa_trail",
+      "terminal_palette": {
+        "primary": "#933f32",
+        "accent": "#d77c55"
+      }
     },
     {
       "key": "asterbridge",
@@ -117,15 +156,20 @@
       "currency": "GBP",
       "tier": "HYBRID",
       "networks": [
-        "orbit",
-        "keystone"
+        "wayline",
+        "orbit"
       ],
       "palette": {
         "primary": "#68557F",
         "accent": "#CCD3DD"
       },
       "sprite": "economy:banking/issuers/asterbridge",
-      "texture": "economy:gui/sprites/banking/issuers/asterbridge"
+      "texture": "economy:gui/sprites/banking/issuers/asterbridge",
+      "terminal_wordmark": "economy:banking/terminals/asterbridge",
+      "terminal_palette": {
+        "primary": "#324f77",
+        "accent": "#9a9bc7"
+      }
     },
     {
       "key": "greenhaven",
@@ -134,14 +178,20 @@
       "currency": "GBP",
       "tier": "TIER1",
       "networks": [
-        "wayline"
+        "wayline",
+        "orbit"
       ],
       "palette": {
         "primary": "#526B45",
         "accent": "#DE977F"
       },
       "sprite": "economy:banking/issuers/greenhaven",
-      "texture": "economy:gui/sprites/banking/issuers/greenhaven"
+      "texture": "economy:gui/sprites/banking/issuers/greenhaven",
+      "terminal_wordmark": "economy:banking/terminals/greenhaven",
+      "terminal_palette": {
+        "primary": "#246044",
+        "accent": "#70a871"
+      }
     },
     {
       "key": "meridian_grove",
@@ -149,16 +199,18 @@
       "name": "Meridian Grove",
       "currency": "EUR",
       "tier": "HYBRID",
-      "networks": [
-        "orbit",
-        "keystone"
-      ],
+      "networks": [],
       "palette": {
         "primary": "#244D91",
         "accent": "#D6A546"
       },
       "sprite": "economy:banking/issuers/meridian_grove",
-      "texture": "economy:gui/sprites/banking/issuers/meridian_grove"
+      "texture": "economy:gui/sprites/banking/issuers/meridian_grove",
+      "terminal_wordmark": "economy:banking/terminals/meridian_grove",
+      "terminal_palette": {
+        "primary": "#195665",
+        "accent": "#70aa8a"
+      }
     },
     {
       "key": "slate_harbor",
@@ -167,14 +219,19 @@
       "currency": "EUR",
       "tier": "TIER1",
       "networks": [
-        "wayline"
+        "orbit"
       ],
       "palette": {
         "primary": "#303B45",
         "accent": "#BDCB6E"
       },
       "sprite": "economy:banking/issuers/slate_harbor",
-      "texture": "economy:gui/sprites/banking/issuers/slate_harbor"
+      "texture": "economy:gui/sprites/banking/issuers/slate_harbor",
+      "terminal_wordmark": "economy:banking/terminals/slate_harbor",
+      "terminal_palette": {
+        "primary": "#37566e",
+        "accent": "#90b3c1"
+      }
     },
     {
       "key": "fjordlight",
@@ -190,7 +247,12 @@
         "accent": "#A65142"
       },
       "sprite": "economy:banking/issuers/fjordlight",
-      "texture": "economy:gui/sprites/banking/issuers/fjordlight"
+      "texture": "economy:gui/sprites/banking/issuers/fjordlight",
+      "terminal_wordmark": "economy:banking/terminals/fjordlight",
+      "terminal_palette": {
+        "primary": "#9bc4d6",
+        "accent": "#344B55"
+      }
     },
     {
       "key": "harbor_meridian",
@@ -200,14 +262,19 @@
       "tier": "HYBRID",
       "networks": [
         "wayline",
-        "keystone"
+        "orbit"
       ],
       "palette": {
         "primary": "#245864",
         "accent": "#D9BC68"
       },
       "sprite": "economy:banking/issuers/harbor_meridian",
-      "texture": "economy:gui/sprites/banking/issuers/harbor_meridian"
+      "texture": "economy:gui/sprites/banking/issuers/harbor_meridian",
+      "terminal_wordmark": "economy:banking/terminals/harbor_meridian",
+      "terminal_palette": {
+        "primary": "#d9cbc5",
+        "accent": "#344B55"
+      }
     },
     {
       "key": "jade_terrace",
@@ -216,6 +283,7 @@
       "currency": "CNY",
       "tier": "TIER1",
       "networks": [
+        "wayline",
         "orbit"
       ],
       "palette": {
@@ -223,7 +291,12 @@
         "accent": "#F1ECD6"
       },
       "sprite": "economy:banking/issuers/jade_terrace",
-      "texture": "economy:gui/sprites/banking/issuers/jade_terrace"
+      "texture": "economy:gui/sprites/banking/issuers/jade_terrace",
+      "terminal_wordmark": "economy:banking/terminals/jade_terrace",
+      "terminal_palette": {
+        "primary": "#17665d",
+        "accent": "#e4c589"
+      }
     },
     {
       "key": "southern_arc",
@@ -232,14 +305,19 @@
       "currency": "AUD",
       "tier": "TIER1",
       "networks": [
-        "wayline"
+        "orbit"
       ],
       "palette": {
         "primary": "#C69B48",
         "accent": "#243B59"
       },
       "sprite": "economy:banking/issuers/southern_arc",
-      "texture": "economy:gui/sprites/banking/issuers/southern_arc"
+      "texture": "economy:gui/sprites/banking/issuers/southern_arc",
+      "terminal_wordmark": "economy:banking/terminals/southern_arc",
+      "terminal_palette": {
+        "primary": "#e4ad30",
+        "accent": "#344B55"
+      }
     },
     {
       "key": "fernreach",
@@ -248,14 +326,19 @@
       "currency": "NZD",
       "tier": "TIER1",
       "networks": [
-        "orbit"
+        "wayline"
       ],
       "palette": {
         "primary": "#603D60",
         "accent": "#A0B9A0"
       },
       "sprite": "economy:banking/issuers/fernreach",
-      "texture": "economy:gui/sprites/banking/issuers/fernreach"
+      "texture": "economy:gui/sprites/banking/issuers/fernreach",
+      "terminal_wordmark": "economy:banking/terminals/fernreach",
+      "terminal_palette": {
+        "primary": "#408e68",
+        "accent": "#c7e5a0"
+      }
     },
     {
       "key": "cedar_parcel",
@@ -264,14 +347,20 @@
       "currency": "JPY",
       "tier": "TIER1",
       "networks": [
-        "wayline"
+        "wayline",
+        "orbit"
       ],
       "palette": {
         "primary": "#845B42",
         "accent": "#EEE3C7"
       },
       "sprite": "economy:banking/issuers/cedar_parcel",
-      "texture": "economy:gui/sprites/banking/issuers/cedar_parcel"
+      "texture": "economy:gui/sprites/banking/issuers/cedar_parcel",
+      "terminal_wordmark": "economy:banking/terminals/cedar_parcel",
+      "terminal_palette": {
+        "primary": "#287360",
+        "accent": "#e2ce9f"
+      }
     },
     {
       "key": "lakeward_cantonal",
@@ -288,7 +377,12 @@
         "accent": "#D6D3BC"
       },
       "sprite": "economy:banking/issuers/lakeward_cantonal",
-      "texture": "economy:gui/sprites/banking/issuers/lakeward_cantonal"
+      "texture": "economy:gui/sprites/banking/issuers/lakeward_cantonal",
+      "terminal_wordmark": "economy:banking/terminals/lakeward_cantonal",
+      "terminal_palette": {
+        "primary": "#267fa9",
+        "accent": "#c4e4ee"
+      }
     },
     {
       "key": "newhaven",
@@ -297,6 +391,7 @@
       "currency": "CHF",
       "tier": "TIER1",
       "networks": [
+        "wayline",
         "orbit"
       ],
       "palette": {
@@ -304,7 +399,12 @@
         "accent": "#E8DED4"
       },
       "sprite": "economy:banking/issuers/newhaven",
-      "texture": "economy:gui/sprites/banking/issuers/newhaven"
+      "texture": "economy:gui/sprites/banking/issuers/newhaven",
+      "terminal_wordmark": "economy:banking/terminals/newhaven",
+      "terminal_palette": {
+        "primary": "#efc644",
+        "accent": "#344B55"
+      }
     },
     {
       "key": "atlas_reserve",
@@ -313,15 +413,19 @@
       "currency": "USD",
       "tier": "TIER2_ONLY",
       "networks": [
-        "wayline",
-        "keystone"
+        "wayline"
       ],
       "palette": {
         "primary": "#3C4149",
         "accent": "#BB876B"
       },
       "sprite": "economy:banking/issuers/atlas_reserve",
-      "texture": "economy:gui/sprites/banking/issuers/atlas_reserve"
+      "texture": "economy:gui/sprites/banking/issuers/atlas_reserve",
+      "terminal_wordmark": "economy:banking/terminals/atlas_reserve",
+      "terminal_palette": {
+        "primary": "#22495d",
+        "accent": "#a38e61"
+      }
     },
     {
       "key": "obsidian_capital",
@@ -330,15 +434,19 @@
       "currency": "EUR",
       "tier": "TIER2_ONLY",
       "networks": [
-        "orbit",
-        "keystone"
+        "orbit"
       ],
       "palette": {
         "primary": "#302F39",
         "accent": "#DDD9CF"
       },
       "sprite": "economy:banking/issuers/obsidian_capital",
-      "texture": "economy:gui/sprites/banking/issuers/obsidian_capital"
+      "texture": "economy:gui/sprites/banking/issuers/obsidian_capital",
+      "terminal_wordmark": "economy:banking/terminals/obsidian_capital",
+      "terminal_palette": {
+        "primary": "#413b52",
+        "accent": "#817a9a"
+      }
     },
     {
       "key": "alpine_vault",
@@ -355,7 +463,12 @@
         "accent": "#C7CDD4"
       },
       "sprite": "economy:banking/issuers/alpine_vault",
-      "texture": "economy:gui/sprites/banking/issuers/alpine_vault"
+      "texture": "economy:gui/sprites/banking/issuers/alpine_vault",
+      "terminal_wordmark": "economy:banking/terminals/alpine_vault",
+      "terminal_palette": {
+        "primary": "#927a70",
+        "accent": "#e6c5a1"
+      }
     },
     {
       "key": "kintsugi_trust",
@@ -364,15 +477,20 @@
       "currency": "JPY",
       "tier": "TIER2_ONLY",
       "networks": [
-        "orbit",
-        "keystone"
+        "wayline",
+        "orbit"
       ],
       "palette": {
         "primary": "#253748",
         "accent": "#B58B58"
       },
       "sprite": "economy:banking/issuers/kintsugi_trust",
-      "texture": "economy:gui/sprites/banking/issuers/kintsugi_trust"
+      "texture": "economy:gui/sprites/banking/issuers/kintsugi_trust",
+      "terminal_wordmark": "economy:banking/terminals/kintsugi_trust",
+      "terminal_palette": {
+        "primary": "#9aa99e",
+        "accent": "#344B55"
+      }
     },
     {
       "key": "mariner_crest",
@@ -381,15 +499,19 @@
       "currency": "AUD",
       "tier": "TIER2_ONLY",
       "networks": [
-        "wayline",
-        "keystone"
+        "wayline"
       ],
       "palette": {
         "primary": "#195866",
         "accent": "#ECE5CE"
       },
       "sprite": "economy:banking/issuers/mariner_crest",
-      "texture": "economy:gui/sprites/banking/issuers/mariner_crest"
+      "texture": "economy:gui/sprites/banking/issuers/mariner_crest",
+      "terminal_wordmark": "economy:banking/terminals/mariner_crest",
+      "terminal_palette": {
+        "primary": "#aab7bd",
+        "accent": "#344B55"
+      }
     }
   ],
   "networks": [
@@ -424,7 +546,7 @@
       "institution": "economy:bank/crownstone",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/crownstone_debit",
+      "texture": "economy:item/banking/crownstone/crownstone_debit",
       "model": "economy:item/banking/crownstone_debit",
       "translation": "item.economy.crownstone_debit",
       "registered": false,
@@ -435,7 +557,7 @@
       "institution": "economy:bank/crownstone",
       "product": "credit",
       "network": "wayline",
-      "texture": "economy:item/banking/crownstone_credit_wayline",
+      "texture": "economy:item/banking/crownstone/crownstone_credit_wayline",
       "model": "economy:item/banking/crownstone_credit_wayline",
       "translation": "item.economy.crownstone_credit_wayline",
       "registered": false,
@@ -446,7 +568,7 @@
       "institution": "economy:bank/crownstone",
       "product": "credit",
       "network": "orbit",
-      "texture": "economy:item/banking/crownstone_credit_orbit",
+      "texture": "economy:item/banking/crownstone/crownstone_credit_orbit",
       "model": "economy:item/banking/crownstone_credit_orbit",
       "translation": "item.economy.crownstone_credit_orbit",
       "registered": false,
@@ -457,7 +579,7 @@
       "institution": "economy:bank/orchard_direct",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/orchard_direct_debit",
+      "texture": "economy:item/banking/orchard_direct/orchard_direct_debit",
       "model": "economy:item/banking/orchard_direct_debit",
       "translation": "item.economy.orchard_direct_debit",
       "registered": false,
@@ -468,7 +590,7 @@
       "institution": "economy:bank/orchard_direct",
       "product": "credit",
       "network": "orbit",
-      "texture": "economy:item/banking/orchard_direct_credit_orbit",
+      "texture": "economy:item/banking/orchard_direct/orchard_direct_credit_orbit",
       "model": "economy:item/banking/orchard_direct_credit_orbit",
       "translation": "item.economy.orchard_direct_credit_orbit",
       "registered": false,
@@ -479,7 +601,7 @@
       "institution": "economy:bank/tidecrest",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/tidecrest_debit",
+      "texture": "economy:item/banking/tidecrest/tidecrest_debit",
       "model": "economy:item/banking/tidecrest_debit",
       "translation": "item.economy.tidecrest_debit",
       "registered": false,
@@ -490,9 +612,31 @@
       "institution": "economy:bank/tidecrest",
       "product": "credit",
       "network": "wayline",
-      "texture": "economy:item/banking/tidecrest_credit_wayline",
+      "texture": "economy:item/banking/tidecrest/tidecrest_credit_wayline",
       "model": "economy:item/banking/tidecrest_credit_wayline",
       "translation": "item.economy.tidecrest_credit_wayline",
+      "registered": false,
+      "financial_authority": false
+    },
+    {
+      "key": "tidecrest_credit_orbit",
+      "institution": "economy:bank/tidecrest",
+      "product": "credit",
+      "network": "orbit",
+      "texture": "economy:item/banking/tidecrest/tidecrest_credit_orbit",
+      "model": "economy:item/banking/tidecrest_credit_orbit",
+      "translation": "item.economy.tidecrest_credit_orbit",
+      "registered": false,
+      "financial_authority": false
+    },
+    {
+      "key": "tidecrest_credit_keystone",
+      "institution": "economy:bank/tidecrest",
+      "product": "credit",
+      "network": "keystone",
+      "texture": "economy:item/banking/tidecrest/tidecrest_credit_keystone",
+      "model": "economy:item/banking/tidecrest_credit_keystone",
+      "translation": "item.economy.tidecrest_credit_keystone",
       "registered": false,
       "financial_authority": false
     },
@@ -501,7 +645,7 @@
       "institution": "economy:bank/crosswind",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/crosswind_debit",
+      "texture": "economy:item/banking/crosswind/crosswind_debit",
       "model": "economy:item/banking/crosswind_debit",
       "translation": "item.economy.crosswind_debit",
       "registered": false,
@@ -512,20 +656,20 @@
       "institution": "economy:bank/crosswind",
       "product": "credit",
       "network": "wayline",
-      "texture": "economy:item/banking/crosswind_credit_wayline",
+      "texture": "economy:item/banking/crosswind/crosswind_credit_wayline",
       "model": "economy:item/banking/crosswind_credit_wayline",
       "translation": "item.economy.crosswind_credit_wayline",
       "registered": false,
       "financial_authority": false
     },
     {
-      "key": "crosswind_credit_ember",
+      "key": "crosswind_credit_orbit",
       "institution": "economy:bank/crosswind",
       "product": "credit",
-      "network": "ember",
-      "texture": "economy:item/banking/crosswind_credit_ember",
-      "model": "economy:item/banking/crosswind_credit_ember",
-      "translation": "item.economy.crosswind_credit_ember",
+      "network": "orbit",
+      "texture": "economy:item/banking/crosswind/crosswind_credit_orbit",
+      "model": "economy:item/banking/crosswind_credit_orbit",
+      "translation": "item.economy.crosswind_credit_orbit",
       "registered": false,
       "financial_authority": false
     },
@@ -534,9 +678,20 @@
       "institution": "economy:bank/lantern_union",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/lantern_union_debit",
+      "texture": "economy:item/banking/lantern_union/lantern_union_debit",
       "model": "economy:item/banking/lantern_union_debit",
       "translation": "item.economy.lantern_union_debit",
+      "registered": false,
+      "financial_authority": false
+    },
+    {
+      "key": "lantern_union_credit_wayline",
+      "institution": "economy:bank/lantern_union",
+      "product": "credit",
+      "network": "wayline",
+      "texture": "economy:item/banking/lantern_union/lantern_union_credit_wayline",
+      "model": "economy:item/banking/lantern_union_credit_wayline",
+      "translation": "item.economy.lantern_union_credit_wayline",
       "registered": false,
       "financial_authority": false
     },
@@ -545,20 +700,9 @@
       "institution": "economy:bank/lantern_union",
       "product": "credit",
       "network": "orbit",
-      "texture": "economy:item/banking/lantern_union_credit_orbit",
+      "texture": "economy:item/banking/lantern_union/lantern_union_credit_orbit",
       "model": "economy:item/banking/lantern_union_credit_orbit",
       "translation": "item.economy.lantern_union_credit_orbit",
-      "registered": false,
-      "financial_authority": false
-    },
-    {
-      "key": "lantern_union_credit_keystone",
-      "institution": "economy:bank/lantern_union",
-      "product": "credit",
-      "network": "keystone",
-      "texture": "economy:item/banking/lantern_union_credit_keystone",
-      "model": "economy:item/banking/lantern_union_credit_keystone",
-      "translation": "item.economy.lantern_union_credit_keystone",
       "registered": false,
       "financial_authority": false
     },
@@ -567,7 +711,7 @@
       "institution": "economy:bank/mesa_trail",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/mesa_trail_debit",
+      "texture": "economy:item/banking/mesa_trail/mesa_trail_debit",
       "model": "economy:item/banking/mesa_trail_debit",
       "translation": "item.economy.mesa_trail_debit",
       "registered": false,
@@ -578,20 +722,20 @@
       "institution": "economy:bank/mesa_trail",
       "product": "credit",
       "network": "wayline",
-      "texture": "economy:item/banking/mesa_trail_credit_wayline",
+      "texture": "economy:item/banking/mesa_trail/mesa_trail_credit_wayline",
       "model": "economy:item/banking/mesa_trail_credit_wayline",
       "translation": "item.economy.mesa_trail_credit_wayline",
       "registered": false,
       "financial_authority": false
     },
     {
-      "key": "mesa_trail_credit_ember",
+      "key": "mesa_trail_credit_orbit",
       "institution": "economy:bank/mesa_trail",
       "product": "credit",
-      "network": "ember",
-      "texture": "economy:item/banking/mesa_trail_credit_ember",
-      "model": "economy:item/banking/mesa_trail_credit_ember",
-      "translation": "item.economy.mesa_trail_credit_ember",
+      "network": "orbit",
+      "texture": "economy:item/banking/mesa_trail/mesa_trail_credit_orbit",
+      "model": "economy:item/banking/mesa_trail_credit_orbit",
+      "translation": "item.economy.mesa_trail_credit_orbit",
       "registered": false,
       "financial_authority": false
     },
@@ -600,9 +744,20 @@
       "institution": "economy:bank/asterbridge",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/asterbridge_debit",
+      "texture": "economy:item/banking/asterbridge/asterbridge_debit",
       "model": "economy:item/banking/asterbridge_debit",
       "translation": "item.economy.asterbridge_debit",
+      "registered": false,
+      "financial_authority": false
+    },
+    {
+      "key": "asterbridge_credit_wayline",
+      "institution": "economy:bank/asterbridge",
+      "product": "credit",
+      "network": "wayline",
+      "texture": "economy:item/banking/asterbridge/asterbridge_credit_wayline",
+      "model": "economy:item/banking/asterbridge_credit_wayline",
+      "translation": "item.economy.asterbridge_credit_wayline",
       "registered": false,
       "financial_authority": false
     },
@@ -611,20 +766,9 @@
       "institution": "economy:bank/asterbridge",
       "product": "credit",
       "network": "orbit",
-      "texture": "economy:item/banking/asterbridge_credit_orbit",
+      "texture": "economy:item/banking/asterbridge/asterbridge_credit_orbit",
       "model": "economy:item/banking/asterbridge_credit_orbit",
       "translation": "item.economy.asterbridge_credit_orbit",
-      "registered": false,
-      "financial_authority": false
-    },
-    {
-      "key": "asterbridge_credit_keystone",
-      "institution": "economy:bank/asterbridge",
-      "product": "credit",
-      "network": "keystone",
-      "texture": "economy:item/banking/asterbridge_credit_keystone",
-      "model": "economy:item/banking/asterbridge_credit_keystone",
-      "translation": "item.economy.asterbridge_credit_keystone",
       "registered": false,
       "financial_authority": false
     },
@@ -633,7 +777,7 @@
       "institution": "economy:bank/greenhaven",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/greenhaven_debit",
+      "texture": "economy:item/banking/greenhaven/greenhaven_debit",
       "model": "economy:item/banking/greenhaven_debit",
       "translation": "item.economy.greenhaven_debit",
       "registered": false,
@@ -644,9 +788,20 @@
       "institution": "economy:bank/greenhaven",
       "product": "credit",
       "network": "wayline",
-      "texture": "economy:item/banking/greenhaven_credit_wayline",
+      "texture": "economy:item/banking/greenhaven/greenhaven_credit_wayline",
       "model": "economy:item/banking/greenhaven_credit_wayline",
       "translation": "item.economy.greenhaven_credit_wayline",
+      "registered": false,
+      "financial_authority": false
+    },
+    {
+      "key": "greenhaven_credit_orbit",
+      "institution": "economy:bank/greenhaven",
+      "product": "credit",
+      "network": "orbit",
+      "texture": "economy:item/banking/greenhaven/greenhaven_credit_orbit",
+      "model": "economy:item/banking/greenhaven_credit_orbit",
+      "translation": "item.economy.greenhaven_credit_orbit",
       "registered": false,
       "financial_authority": false
     },
@@ -655,31 +810,9 @@
       "institution": "economy:bank/meridian_grove",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/meridian_grove_debit",
+      "texture": "economy:item/banking/meridian_grove/meridian_grove_debit",
       "model": "economy:item/banking/meridian_grove_debit",
       "translation": "item.economy.meridian_grove_debit",
-      "registered": false,
-      "financial_authority": false
-    },
-    {
-      "key": "meridian_grove_credit_orbit",
-      "institution": "economy:bank/meridian_grove",
-      "product": "credit",
-      "network": "orbit",
-      "texture": "economy:item/banking/meridian_grove_credit_orbit",
-      "model": "economy:item/banking/meridian_grove_credit_orbit",
-      "translation": "item.economy.meridian_grove_credit_orbit",
-      "registered": false,
-      "financial_authority": false
-    },
-    {
-      "key": "meridian_grove_credit_keystone",
-      "institution": "economy:bank/meridian_grove",
-      "product": "credit",
-      "network": "keystone",
-      "texture": "economy:item/banking/meridian_grove_credit_keystone",
-      "model": "economy:item/banking/meridian_grove_credit_keystone",
-      "translation": "item.economy.meridian_grove_credit_keystone",
       "registered": false,
       "financial_authority": false
     },
@@ -688,20 +821,20 @@
       "institution": "economy:bank/slate_harbor",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/slate_harbor_debit",
+      "texture": "economy:item/banking/slate_harbor/slate_harbor_debit",
       "model": "economy:item/banking/slate_harbor_debit",
       "translation": "item.economy.slate_harbor_debit",
       "registered": false,
       "financial_authority": false
     },
     {
-      "key": "slate_harbor_credit_wayline",
+      "key": "slate_harbor_credit_orbit",
       "institution": "economy:bank/slate_harbor",
       "product": "credit",
-      "network": "wayline",
-      "texture": "economy:item/banking/slate_harbor_credit_wayline",
-      "model": "economy:item/banking/slate_harbor_credit_wayline",
-      "translation": "item.economy.slate_harbor_credit_wayline",
+      "network": "orbit",
+      "texture": "economy:item/banking/slate_harbor/slate_harbor_credit_orbit",
+      "model": "economy:item/banking/slate_harbor_credit_orbit",
+      "translation": "item.economy.slate_harbor_credit_orbit",
       "registered": false,
       "financial_authority": false
     },
@@ -710,7 +843,7 @@
       "institution": "economy:bank/fjordlight",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/fjordlight_debit",
+      "texture": "economy:item/banking/fjordlight/fjordlight_debit",
       "model": "economy:item/banking/fjordlight_debit",
       "translation": "item.economy.fjordlight_debit",
       "registered": false,
@@ -721,7 +854,7 @@
       "institution": "economy:bank/fjordlight",
       "product": "credit",
       "network": "orbit",
-      "texture": "economy:item/banking/fjordlight_credit_orbit",
+      "texture": "economy:item/banking/fjordlight/fjordlight_credit_orbit",
       "model": "economy:item/banking/fjordlight_credit_orbit",
       "translation": "item.economy.fjordlight_credit_orbit",
       "registered": false,
@@ -732,7 +865,7 @@
       "institution": "economy:bank/harbor_meridian",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/harbor_meridian_debit",
+      "texture": "economy:item/banking/harbor_meridian/harbor_meridian_debit",
       "model": "economy:item/banking/harbor_meridian_debit",
       "translation": "item.economy.harbor_meridian_debit",
       "registered": false,
@@ -743,20 +876,20 @@
       "institution": "economy:bank/harbor_meridian",
       "product": "credit",
       "network": "wayline",
-      "texture": "economy:item/banking/harbor_meridian_credit_wayline",
+      "texture": "economy:item/banking/harbor_meridian/harbor_meridian_credit_wayline",
       "model": "economy:item/banking/harbor_meridian_credit_wayline",
       "translation": "item.economy.harbor_meridian_credit_wayline",
       "registered": false,
       "financial_authority": false
     },
     {
-      "key": "harbor_meridian_credit_keystone",
+      "key": "harbor_meridian_credit_orbit",
       "institution": "economy:bank/harbor_meridian",
       "product": "credit",
-      "network": "keystone",
-      "texture": "economy:item/banking/harbor_meridian_credit_keystone",
-      "model": "economy:item/banking/harbor_meridian_credit_keystone",
-      "translation": "item.economy.harbor_meridian_credit_keystone",
+      "network": "orbit",
+      "texture": "economy:item/banking/harbor_meridian/harbor_meridian_credit_orbit",
+      "model": "economy:item/banking/harbor_meridian_credit_orbit",
+      "translation": "item.economy.harbor_meridian_credit_orbit",
       "registered": false,
       "financial_authority": false
     },
@@ -765,9 +898,20 @@
       "institution": "economy:bank/jade_terrace",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/jade_terrace_debit",
+      "texture": "economy:item/banking/jade_terrace/jade_terrace_debit",
       "model": "economy:item/banking/jade_terrace_debit",
       "translation": "item.economy.jade_terrace_debit",
+      "registered": false,
+      "financial_authority": false
+    },
+    {
+      "key": "jade_terrace_credit_wayline",
+      "institution": "economy:bank/jade_terrace",
+      "product": "credit",
+      "network": "wayline",
+      "texture": "economy:item/banking/jade_terrace/jade_terrace_credit_wayline",
+      "model": "economy:item/banking/jade_terrace_credit_wayline",
+      "translation": "item.economy.jade_terrace_credit_wayline",
       "registered": false,
       "financial_authority": false
     },
@@ -776,7 +920,7 @@
       "institution": "economy:bank/jade_terrace",
       "product": "credit",
       "network": "orbit",
-      "texture": "economy:item/banking/jade_terrace_credit_orbit",
+      "texture": "economy:item/banking/jade_terrace/jade_terrace_credit_orbit",
       "model": "economy:item/banking/jade_terrace_credit_orbit",
       "translation": "item.economy.jade_terrace_credit_orbit",
       "registered": false,
@@ -787,20 +931,20 @@
       "institution": "economy:bank/southern_arc",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/southern_arc_debit",
+      "texture": "economy:item/banking/southern_arc/southern_arc_debit",
       "model": "economy:item/banking/southern_arc_debit",
       "translation": "item.economy.southern_arc_debit",
       "registered": false,
       "financial_authority": false
     },
     {
-      "key": "southern_arc_credit_wayline",
+      "key": "southern_arc_credit_orbit",
       "institution": "economy:bank/southern_arc",
       "product": "credit",
-      "network": "wayline",
-      "texture": "economy:item/banking/southern_arc_credit_wayline",
-      "model": "economy:item/banking/southern_arc_credit_wayline",
-      "translation": "item.economy.southern_arc_credit_wayline",
+      "network": "orbit",
+      "texture": "economy:item/banking/southern_arc/southern_arc_credit_orbit",
+      "model": "economy:item/banking/southern_arc_credit_orbit",
+      "translation": "item.economy.southern_arc_credit_orbit",
       "registered": false,
       "financial_authority": false
     },
@@ -809,20 +953,20 @@
       "institution": "economy:bank/fernreach",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/fernreach_debit",
+      "texture": "economy:item/banking/fernreach/fernreach_debit",
       "model": "economy:item/banking/fernreach_debit",
       "translation": "item.economy.fernreach_debit",
       "registered": false,
       "financial_authority": false
     },
     {
-      "key": "fernreach_credit_orbit",
+      "key": "fernreach_credit_wayline",
       "institution": "economy:bank/fernreach",
       "product": "credit",
-      "network": "orbit",
-      "texture": "economy:item/banking/fernreach_credit_orbit",
-      "model": "economy:item/banking/fernreach_credit_orbit",
-      "translation": "item.economy.fernreach_credit_orbit",
+      "network": "wayline",
+      "texture": "economy:item/banking/fernreach/fernreach_credit_wayline",
+      "model": "economy:item/banking/fernreach_credit_wayline",
+      "translation": "item.economy.fernreach_credit_wayline",
       "registered": false,
       "financial_authority": false
     },
@@ -831,7 +975,7 @@
       "institution": "economy:bank/cedar_parcel",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/cedar_parcel_debit",
+      "texture": "economy:item/banking/cedar_parcel/cedar_parcel_debit",
       "model": "economy:item/banking/cedar_parcel_debit",
       "translation": "item.economy.cedar_parcel_debit",
       "registered": false,
@@ -842,9 +986,20 @@
       "institution": "economy:bank/cedar_parcel",
       "product": "credit",
       "network": "wayline",
-      "texture": "economy:item/banking/cedar_parcel_credit_wayline",
+      "texture": "economy:item/banking/cedar_parcel/cedar_parcel_credit_wayline",
       "model": "economy:item/banking/cedar_parcel_credit_wayline",
       "translation": "item.economy.cedar_parcel_credit_wayline",
+      "registered": false,
+      "financial_authority": false
+    },
+    {
+      "key": "cedar_parcel_credit_orbit",
+      "institution": "economy:bank/cedar_parcel",
+      "product": "credit",
+      "network": "orbit",
+      "texture": "economy:item/banking/cedar_parcel/cedar_parcel_credit_orbit",
+      "model": "economy:item/banking/cedar_parcel_credit_orbit",
+      "translation": "item.economy.cedar_parcel_credit_orbit",
       "registered": false,
       "financial_authority": false
     },
@@ -853,7 +1008,7 @@
       "institution": "economy:bank/lakeward_cantonal",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/lakeward_cantonal_debit",
+      "texture": "economy:item/banking/lakeward_cantonal/lakeward_cantonal_debit",
       "model": "economy:item/banking/lakeward_cantonal_debit",
       "translation": "item.economy.lakeward_cantonal_debit",
       "registered": false,
@@ -864,7 +1019,7 @@
       "institution": "economy:bank/lakeward_cantonal",
       "product": "credit",
       "network": "wayline",
-      "texture": "economy:item/banking/lakeward_cantonal_credit_wayline",
+      "texture": "economy:item/banking/lakeward_cantonal/lakeward_cantonal_credit_wayline",
       "model": "economy:item/banking/lakeward_cantonal_credit_wayline",
       "translation": "item.economy.lakeward_cantonal_credit_wayline",
       "registered": false,
@@ -875,7 +1030,7 @@
       "institution": "economy:bank/lakeward_cantonal",
       "product": "credit",
       "network": "orbit",
-      "texture": "economy:item/banking/lakeward_cantonal_credit_orbit",
+      "texture": "economy:item/banking/lakeward_cantonal/lakeward_cantonal_credit_orbit",
       "model": "economy:item/banking/lakeward_cantonal_credit_orbit",
       "translation": "item.economy.lakeward_cantonal_credit_orbit",
       "registered": false,
@@ -886,9 +1041,20 @@
       "institution": "economy:bank/newhaven",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/newhaven_debit",
+      "texture": "economy:item/banking/newhaven/newhaven_debit",
       "model": "economy:item/banking/newhaven_debit",
       "translation": "item.economy.newhaven_debit",
+      "registered": false,
+      "financial_authority": false
+    },
+    {
+      "key": "newhaven_credit_wayline",
+      "institution": "economy:bank/newhaven",
+      "product": "credit",
+      "network": "wayline",
+      "texture": "economy:item/banking/newhaven/newhaven_credit_wayline",
+      "model": "economy:item/banking/newhaven_credit_wayline",
+      "translation": "item.economy.newhaven_credit_wayline",
       "registered": false,
       "financial_authority": false
     },
@@ -897,7 +1063,7 @@
       "institution": "economy:bank/newhaven",
       "product": "credit",
       "network": "orbit",
-      "texture": "economy:item/banking/newhaven_credit_orbit",
+      "texture": "economy:item/banking/newhaven/newhaven_credit_orbit",
       "model": "economy:item/banking/newhaven_credit_orbit",
       "translation": "item.economy.newhaven_credit_orbit",
       "registered": false,
@@ -908,7 +1074,7 @@
       "institution": "economy:bank/atlas_reserve",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/atlas_reserve_debit",
+      "texture": "economy:item/banking/atlas_reserve/atlas_reserve_debit",
       "model": "economy:item/banking/atlas_reserve_debit",
       "translation": "item.economy.atlas_reserve_debit",
       "registered": false,
@@ -919,20 +1085,9 @@
       "institution": "economy:bank/atlas_reserve",
       "product": "credit",
       "network": "wayline",
-      "texture": "economy:item/banking/atlas_reserve_credit_wayline",
+      "texture": "economy:item/banking/atlas_reserve/atlas_reserve_credit_wayline",
       "model": "economy:item/banking/atlas_reserve_credit_wayline",
       "translation": "item.economy.atlas_reserve_credit_wayline",
-      "registered": false,
-      "financial_authority": false
-    },
-    {
-      "key": "atlas_reserve_credit_keystone",
-      "institution": "economy:bank/atlas_reserve",
-      "product": "credit",
-      "network": "keystone",
-      "texture": "economy:item/banking/atlas_reserve_credit_keystone",
-      "model": "economy:item/banking/atlas_reserve_credit_keystone",
-      "translation": "item.economy.atlas_reserve_credit_keystone",
       "registered": false,
       "financial_authority": false
     },
@@ -941,7 +1096,7 @@
       "institution": "economy:bank/obsidian_capital",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/obsidian_capital_debit",
+      "texture": "economy:item/banking/obsidian_capital/obsidian_capital_debit",
       "model": "economy:item/banking/obsidian_capital_debit",
       "translation": "item.economy.obsidian_capital_debit",
       "registered": false,
@@ -952,20 +1107,9 @@
       "institution": "economy:bank/obsidian_capital",
       "product": "credit",
       "network": "orbit",
-      "texture": "economy:item/banking/obsidian_capital_credit_orbit",
+      "texture": "economy:item/banking/obsidian_capital/obsidian_capital_credit_orbit",
       "model": "economy:item/banking/obsidian_capital_credit_orbit",
       "translation": "item.economy.obsidian_capital_credit_orbit",
-      "registered": false,
-      "financial_authority": false
-    },
-    {
-      "key": "obsidian_capital_credit_keystone",
-      "institution": "economy:bank/obsidian_capital",
-      "product": "credit",
-      "network": "keystone",
-      "texture": "economy:item/banking/obsidian_capital_credit_keystone",
-      "model": "economy:item/banking/obsidian_capital_credit_keystone",
-      "translation": "item.economy.obsidian_capital_credit_keystone",
       "registered": false,
       "financial_authority": false
     },
@@ -974,7 +1118,7 @@
       "institution": "economy:bank/alpine_vault",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/alpine_vault_debit",
+      "texture": "economy:item/banking/alpine_vault/alpine_vault_debit",
       "model": "economy:item/banking/alpine_vault_debit",
       "translation": "item.economy.alpine_vault_debit",
       "registered": false,
@@ -985,7 +1129,7 @@
       "institution": "economy:bank/alpine_vault",
       "product": "credit",
       "network": "wayline",
-      "texture": "economy:item/banking/alpine_vault_credit_wayline",
+      "texture": "economy:item/banking/alpine_vault/alpine_vault_credit_wayline",
       "model": "economy:item/banking/alpine_vault_credit_wayline",
       "translation": "item.economy.alpine_vault_credit_wayline",
       "registered": false,
@@ -996,7 +1140,7 @@
       "institution": "economy:bank/alpine_vault",
       "product": "credit",
       "network": "keystone",
-      "texture": "economy:item/banking/alpine_vault_credit_keystone",
+      "texture": "economy:item/banking/alpine_vault/alpine_vault_credit_keystone",
       "model": "economy:item/banking/alpine_vault_credit_keystone",
       "translation": "item.economy.alpine_vault_credit_keystone",
       "registered": false,
@@ -1007,9 +1151,20 @@
       "institution": "economy:bank/kintsugi_trust",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/kintsugi_trust_debit",
+      "texture": "economy:item/banking/kintsugi_trust/kintsugi_trust_debit",
       "model": "economy:item/banking/kintsugi_trust_debit",
       "translation": "item.economy.kintsugi_trust_debit",
+      "registered": false,
+      "financial_authority": false
+    },
+    {
+      "key": "kintsugi_trust_credit_wayline",
+      "institution": "economy:bank/kintsugi_trust",
+      "product": "credit",
+      "network": "wayline",
+      "texture": "economy:item/banking/kintsugi_trust/kintsugi_trust_credit_wayline",
+      "model": "economy:item/banking/kintsugi_trust_credit_wayline",
+      "translation": "item.economy.kintsugi_trust_credit_wayline",
       "registered": false,
       "financial_authority": false
     },
@@ -1018,20 +1173,9 @@
       "institution": "economy:bank/kintsugi_trust",
       "product": "credit",
       "network": "orbit",
-      "texture": "economy:item/banking/kintsugi_trust_credit_orbit",
+      "texture": "economy:item/banking/kintsugi_trust/kintsugi_trust_credit_orbit",
       "model": "economy:item/banking/kintsugi_trust_credit_orbit",
       "translation": "item.economy.kintsugi_trust_credit_orbit",
-      "registered": false,
-      "financial_authority": false
-    },
-    {
-      "key": "kintsugi_trust_credit_keystone",
-      "institution": "economy:bank/kintsugi_trust",
-      "product": "credit",
-      "network": "keystone",
-      "texture": "economy:item/banking/kintsugi_trust_credit_keystone",
-      "model": "economy:item/banking/kintsugi_trust_credit_keystone",
-      "translation": "item.economy.kintsugi_trust_credit_keystone",
       "registered": false,
       "financial_authority": false
     },
@@ -1040,7 +1184,7 @@
       "institution": "economy:bank/mariner_crest",
       "product": "debit",
       "network": null,
-      "texture": "economy:item/banking/mariner_crest_debit",
+      "texture": "economy:item/banking/mariner_crest/mariner_crest_debit",
       "model": "economy:item/banking/mariner_crest_debit",
       "translation": "item.economy.mariner_crest_debit",
       "registered": false,
@@ -1051,20 +1195,9 @@
       "institution": "economy:bank/mariner_crest",
       "product": "credit",
       "network": "wayline",
-      "texture": "economy:item/banking/mariner_crest_credit_wayline",
+      "texture": "economy:item/banking/mariner_crest/mariner_crest_credit_wayline",
       "model": "economy:item/banking/mariner_crest_credit_wayline",
       "translation": "item.economy.mariner_crest_credit_wayline",
-      "registered": false,
-      "financial_authority": false
-    },
-    {
-      "key": "mariner_crest_credit_keystone",
-      "institution": "economy:bank/mariner_crest",
-      "product": "credit",
-      "network": "keystone",
-      "texture": "economy:item/banking/mariner_crest_credit_keystone",
-      "model": "economy:item/banking/mariner_crest_credit_keystone",
-      "translation": "item.economy.mariner_crest_credit_keystone",
       "registered": false,
       "financial_authority": false
     }
@@ -1107,8 +1240,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "CROWN",
-            "STONE"
+            "CROWNSTONE BANK"
           ],
           "display_currency": "CAD"
         },
@@ -1123,8 +1255,8 @@
             "slot": "economy:block/banking/crownstone_teller_slot",
             "vent": "economy:block/banking/crownstone_teller_vent",
             "screen": "economy:block/banking/crownstone_teller_front",
-            "glass": "economy:block/banking/crownstone_teller_front",
-            "chart": "economy:block/banking/crownstone_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/crownstone_teller_shell"
           },
           "models": [
@@ -1178,8 +1310,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "CROWN",
-            "STONE"
+            "CROWNSTONE BANK"
           ],
           "display_currency": "CAD"
         }
@@ -1220,8 +1351,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "ORCHARD",
-            "DIRECT"
+            "ORCHARD DIRECT"
           ],
           "display_currency": "CAD"
         },
@@ -1236,8 +1366,8 @@
             "slot": "economy:block/banking/orchard_direct_teller_slot",
             "vent": "economy:block/banking/orchard_direct_teller_vent",
             "screen": "economy:block/banking/orchard_direct_teller_front",
-            "glass": "economy:block/banking/orchard_direct_teller_front",
-            "chart": "economy:block/banking/orchard_direct_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/orchard_direct_teller_shell"
           },
           "models": [
@@ -1291,8 +1421,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "ORCHARD",
-            "DIRECT"
+            "ORCHARD DIRECT"
           ],
           "display_currency": "CAD"
         }
@@ -1333,8 +1462,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "TIDE",
-            "CREST"
+            "TIDECREST BANK"
           ],
           "display_currency": "CAD"
         },
@@ -1349,8 +1477,8 @@
             "slot": "economy:block/banking/tidecrest_teller_slot",
             "vent": "economy:block/banking/tidecrest_teller_vent",
             "screen": "economy:block/banking/tidecrest_teller_front",
-            "glass": "economy:block/banking/tidecrest_teller_front",
-            "chart": "economy:block/banking/tidecrest_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/tidecrest_teller_shell"
           },
           "models": [
@@ -1404,8 +1532,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "TIDE",
-            "CREST"
+            "TIDECREST BANK"
           ],
           "display_currency": "CAD"
         }
@@ -1446,8 +1573,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "CROSS",
-            "WIND"
+            "CROSSWIND BANK"
           ],
           "display_currency": "USD"
         },
@@ -1462,8 +1588,8 @@
             "slot": "economy:block/banking/crosswind_teller_slot",
             "vent": "economy:block/banking/crosswind_teller_vent",
             "screen": "economy:block/banking/crosswind_teller_front",
-            "glass": "economy:block/banking/crosswind_teller_front",
-            "chart": "economy:block/banking/crosswind_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/crosswind_teller_shell"
           },
           "models": [
@@ -1517,8 +1643,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "CROSS",
-            "WIND"
+            "CROSSWIND BANK"
           ],
           "display_currency": "USD"
         }
@@ -1559,8 +1684,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "LANTERN",
-            "UNION"
+            "LANTERN UNION"
           ],
           "display_currency": "USD"
         },
@@ -1575,8 +1699,8 @@
             "slot": "economy:block/banking/lantern_union_teller_slot",
             "vent": "economy:block/banking/lantern_union_teller_vent",
             "screen": "economy:block/banking/lantern_union_teller_front",
-            "glass": "economy:block/banking/lantern_union_teller_front",
-            "chart": "economy:block/banking/lantern_union_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/lantern_union_teller_shell"
           },
           "models": [
@@ -1630,8 +1754,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "LANTERN",
-            "UNION"
+            "LANTERN UNION"
           ],
           "display_currency": "USD"
         }
@@ -1672,8 +1795,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "MESA",
-            "TRAIL"
+            "MESA TRAIL BANK"
           ],
           "display_currency": "USD"
         },
@@ -1688,8 +1810,8 @@
             "slot": "economy:block/banking/mesa_trail_teller_slot",
             "vent": "economy:block/banking/mesa_trail_teller_vent",
             "screen": "economy:block/banking/mesa_trail_teller_front",
-            "glass": "economy:block/banking/mesa_trail_teller_front",
-            "chart": "economy:block/banking/mesa_trail_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/mesa_trail_teller_shell"
           },
           "models": [
@@ -1743,8 +1865,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "MESA",
-            "TRAIL"
+            "MESA TRAIL BANK"
           ],
           "display_currency": "USD"
         }
@@ -1785,8 +1906,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "ASTER",
-            "BRIDGE"
+            "ASTERBRIDGE BANK"
           ],
           "display_currency": "GBP"
         },
@@ -1801,8 +1921,8 @@
             "slot": "economy:block/banking/asterbridge_teller_slot",
             "vent": "economy:block/banking/asterbridge_teller_vent",
             "screen": "economy:block/banking/asterbridge_teller_front",
-            "glass": "economy:block/banking/asterbridge_teller_front",
-            "chart": "economy:block/banking/asterbridge_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/asterbridge_teller_shell"
           },
           "models": [
@@ -1856,8 +1976,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "ASTER",
-            "BRIDGE"
+            "ASTERBRIDGE BANK"
           ],
           "display_currency": "GBP"
         }
@@ -1898,8 +2017,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "GREEN",
-            "HAVEN"
+            "GREENHAVEN BANK"
           ],
           "display_currency": "GBP"
         },
@@ -1914,8 +2032,8 @@
             "slot": "economy:block/banking/greenhaven_teller_slot",
             "vent": "economy:block/banking/greenhaven_teller_vent",
             "screen": "economy:block/banking/greenhaven_teller_front",
-            "glass": "economy:block/banking/greenhaven_teller_front",
-            "chart": "economy:block/banking/greenhaven_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/greenhaven_teller_shell"
           },
           "models": [
@@ -1969,8 +2087,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "GREEN",
-            "HAVEN"
+            "GREENHAVEN BANK"
           ],
           "display_currency": "GBP"
         }
@@ -2011,8 +2128,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "MERIDIAN",
-            "GROVE"
+            "MERIDIAN GROVE"
           ],
           "display_currency": "EUR"
         },
@@ -2027,8 +2143,8 @@
             "slot": "economy:block/banking/meridian_grove_teller_slot",
             "vent": "economy:block/banking/meridian_grove_teller_vent",
             "screen": "economy:block/banking/meridian_grove_teller_front",
-            "glass": "economy:block/banking/meridian_grove_teller_front",
-            "chart": "economy:block/banking/meridian_grove_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/meridian_grove_teller_shell"
           },
           "models": [
@@ -2082,8 +2198,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "MERIDIAN",
-            "GROVE"
+            "MERIDIAN GROVE"
           ],
           "display_currency": "EUR"
         }
@@ -2124,8 +2239,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "SLATE",
-            "HARBOR"
+            "SLATE HARBOR BANK"
           ],
           "display_currency": "EUR"
         },
@@ -2140,8 +2254,8 @@
             "slot": "economy:block/banking/slate_harbor_teller_slot",
             "vent": "economy:block/banking/slate_harbor_teller_vent",
             "screen": "economy:block/banking/slate_harbor_teller_front",
-            "glass": "economy:block/banking/slate_harbor_teller_front",
-            "chart": "economy:block/banking/slate_harbor_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/slate_harbor_teller_shell"
           },
           "models": [
@@ -2195,8 +2309,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "SLATE",
-            "HARBOR"
+            "SLATE HARBOR BANK"
           ],
           "display_currency": "EUR"
         }
@@ -2237,8 +2350,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "FJORD",
-            "LIGHT"
+            "FJORDLIGHT BANK"
           ],
           "display_currency": "DKK"
         },
@@ -2253,8 +2365,8 @@
             "slot": "economy:block/banking/fjordlight_teller_slot",
             "vent": "economy:block/banking/fjordlight_teller_vent",
             "screen": "economy:block/banking/fjordlight_teller_front",
-            "glass": "economy:block/banking/fjordlight_teller_front",
-            "chart": "economy:block/banking/fjordlight_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/fjordlight_teller_shell"
           },
           "models": [
@@ -2308,8 +2420,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "FJORD",
-            "LIGHT"
+            "FJORDLIGHT BANK"
           ],
           "display_currency": "DKK"
         }
@@ -2350,8 +2461,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "HARBOR",
-            "MERIDIAN"
+            "HARBOR MERIDIAN"
           ],
           "display_currency": "HKD"
         },
@@ -2366,8 +2476,8 @@
             "slot": "economy:block/banking/harbor_meridian_teller_slot",
             "vent": "economy:block/banking/harbor_meridian_teller_vent",
             "screen": "economy:block/banking/harbor_meridian_teller_front",
-            "glass": "economy:block/banking/harbor_meridian_teller_front",
-            "chart": "economy:block/banking/harbor_meridian_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/harbor_meridian_teller_shell"
           },
           "models": [
@@ -2421,8 +2531,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "HARBOR",
-            "MERIDIAN"
+            "HARBOR MERIDIAN"
           ],
           "display_currency": "HKD"
         }
@@ -2463,8 +2572,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "JADE",
-            "TERRACE"
+            "JADE TERRACE BANK"
           ],
           "display_currency": "CNY"
         },
@@ -2479,8 +2587,8 @@
             "slot": "economy:block/banking/jade_terrace_teller_slot",
             "vent": "economy:block/banking/jade_terrace_teller_vent",
             "screen": "economy:block/banking/jade_terrace_teller_front",
-            "glass": "economy:block/banking/jade_terrace_teller_front",
-            "chart": "economy:block/banking/jade_terrace_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/jade_terrace_teller_shell"
           },
           "models": [
@@ -2534,8 +2642,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "JADE",
-            "TERRACE"
+            "JADE TERRACE BANK"
           ],
           "display_currency": "CNY"
         }
@@ -2576,8 +2683,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "SOUTHERN",
-            "ARC"
+            "SOUTHERN ARC BANK"
           ],
           "display_currency": "AUD"
         },
@@ -2592,8 +2698,8 @@
             "slot": "economy:block/banking/southern_arc_teller_slot",
             "vent": "economy:block/banking/southern_arc_teller_vent",
             "screen": "economy:block/banking/southern_arc_teller_front",
-            "glass": "economy:block/banking/southern_arc_teller_front",
-            "chart": "economy:block/banking/southern_arc_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/southern_arc_teller_shell"
           },
           "models": [
@@ -2647,8 +2753,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "SOUTHERN",
-            "ARC"
+            "SOUTHERN ARC BANK"
           ],
           "display_currency": "AUD"
         }
@@ -2689,8 +2794,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "FERN",
-            "REACH"
+            "FERNREACH BANK"
           ],
           "display_currency": "NZD"
         },
@@ -2705,8 +2809,8 @@
             "slot": "economy:block/banking/fernreach_teller_slot",
             "vent": "economy:block/banking/fernreach_teller_vent",
             "screen": "economy:block/banking/fernreach_teller_front",
-            "glass": "economy:block/banking/fernreach_teller_front",
-            "chart": "economy:block/banking/fernreach_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/fernreach_teller_shell"
           },
           "models": [
@@ -2760,8 +2864,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "FERN",
-            "REACH"
+            "FERNREACH BANK"
           ],
           "display_currency": "NZD"
         }
@@ -2802,8 +2905,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "CEDAR",
-            "PARCEL"
+            "CEDAR PARCEL BANK"
           ],
           "display_currency": "JPY"
         },
@@ -2818,8 +2920,8 @@
             "slot": "economy:block/banking/cedar_parcel_teller_slot",
             "vent": "economy:block/banking/cedar_parcel_teller_vent",
             "screen": "economy:block/banking/cedar_parcel_teller_front",
-            "glass": "economy:block/banking/cedar_parcel_teller_front",
-            "chart": "economy:block/banking/cedar_parcel_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/cedar_parcel_teller_shell"
           },
           "models": [
@@ -2873,8 +2975,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "CEDAR",
-            "PARCEL"
+            "CEDAR PARCEL BANK"
           ],
           "display_currency": "JPY"
         }
@@ -2915,8 +3016,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "LAKEWARD",
-            "CANTONAL"
+            "LAKEWARD CANTONAL BANK"
           ],
           "display_currency": "CHF"
         },
@@ -2931,8 +3031,8 @@
             "slot": "economy:block/banking/lakeward_cantonal_teller_slot",
             "vent": "economy:block/banking/lakeward_cantonal_teller_vent",
             "screen": "economy:block/banking/lakeward_cantonal_teller_front",
-            "glass": "economy:block/banking/lakeward_cantonal_teller_front",
-            "chart": "economy:block/banking/lakeward_cantonal_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/lakeward_cantonal_teller_shell"
           },
           "models": [
@@ -2986,8 +3086,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "LAKEWARD",
-            "CANTONAL"
+            "LAKEWARD CANTONAL BANK"
           ],
           "display_currency": "CHF"
         }
@@ -3028,7 +3127,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "NEWHAVEN"
+            "NEWHAVEN BANK"
           ],
           "display_currency": "CHF"
         },
@@ -3043,8 +3142,8 @@
             "slot": "economy:block/banking/newhaven_teller_slot",
             "vent": "economy:block/banking/newhaven_teller_vent",
             "screen": "economy:block/banking/newhaven_teller_front",
-            "glass": "economy:block/banking/newhaven_teller_front",
-            "chart": "economy:block/banking/newhaven_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/newhaven_teller_shell"
           },
           "models": [
@@ -3097,7 +3196,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "NEWHAVEN"
+            "NEWHAVEN BANK"
           ],
           "display_currency": "CHF"
         }
@@ -3138,8 +3237,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "ATLAS",
-            "RESERVE"
+            "ATLAS RESERVE"
           ],
           "display_currency": "USD"
         },
@@ -3154,8 +3252,8 @@
             "slot": "economy:block/banking/atlas_reserve_teller_slot",
             "vent": "economy:block/banking/atlas_reserve_teller_vent",
             "screen": "economy:block/banking/atlas_reserve_teller_front",
-            "glass": "economy:block/banking/atlas_reserve_teller_front",
-            "chart": "economy:block/banking/atlas_reserve_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/atlas_reserve_teller_shell"
           },
           "models": [
@@ -3209,8 +3307,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "ATLAS",
-            "RESERVE"
+            "ATLAS RESERVE"
           ],
           "display_currency": "USD"
         }
@@ -3251,8 +3348,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "OBSIDIAN",
-            "CAPITAL"
+            "OBSIDIAN CAPITAL BANK"
           ],
           "display_currency": "EUR"
         },
@@ -3267,8 +3363,8 @@
             "slot": "economy:block/banking/obsidian_capital_teller_slot",
             "vent": "economy:block/banking/obsidian_capital_teller_vent",
             "screen": "economy:block/banking/obsidian_capital_teller_front",
-            "glass": "economy:block/banking/obsidian_capital_teller_front",
-            "chart": "economy:block/banking/obsidian_capital_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/obsidian_capital_teller_shell"
           },
           "models": [
@@ -3322,8 +3418,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "OBSIDIAN",
-            "CAPITAL"
+            "OBSIDIAN CAPITAL BANK"
           ],
           "display_currency": "EUR"
         }
@@ -3364,8 +3459,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "ALPINE",
-            "VAULT"
+            "ALPINE VAULT"
           ],
           "display_currency": "CHF"
         },
@@ -3380,8 +3474,8 @@
             "slot": "economy:block/banking/alpine_vault_teller_slot",
             "vent": "economy:block/banking/alpine_vault_teller_vent",
             "screen": "economy:block/banking/alpine_vault_teller_front",
-            "glass": "economy:block/banking/alpine_vault_teller_front",
-            "chart": "economy:block/banking/alpine_vault_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/alpine_vault_teller_shell"
           },
           "models": [
@@ -3435,8 +3529,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "ALPINE",
-            "VAULT"
+            "ALPINE VAULT"
           ],
           "display_currency": "CHF"
         }
@@ -3477,8 +3570,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "KINTSUGI",
-            "TRUST"
+            "KINTSUGI TRUST"
           ],
           "display_currency": "JPY"
         },
@@ -3493,8 +3585,8 @@
             "slot": "economy:block/banking/kintsugi_trust_teller_slot",
             "vent": "economy:block/banking/kintsugi_trust_teller_vent",
             "screen": "economy:block/banking/kintsugi_trust_teller_front",
-            "glass": "economy:block/banking/kintsugi_trust_teller_front",
-            "chart": "economy:block/banking/kintsugi_trust_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/kintsugi_trust_teller_shell"
           },
           "models": [
@@ -3548,8 +3640,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "KINTSUGI",
-            "TRUST"
+            "KINTSUGI TRUST"
           ],
           "display_currency": "JPY"
         }
@@ -3590,8 +3681,7 @@
           ],
           "placement_notes": "existing detailed 2x2 geometry; cell order right, base, upper_right, upper; preserve existing support and single-drop semantics",
           "label": [
-            "MARINER",
-            "CREST"
+            "MARINER CREST"
           ],
           "display_currency": "AUD"
         },
@@ -3606,8 +3696,8 @@
             "slot": "economy:block/banking/mariner_crest_teller_slot",
             "vent": "economy:block/banking/mariner_crest_teller_vent",
             "screen": "economy:block/banking/mariner_crest_teller_front",
-            "glass": "economy:block/banking/mariner_crest_teller_front",
-            "chart": "economy:block/banking/mariner_crest_teller_front",
+            "glass": "economy:block/teller_glass",
+            "chart": "economy:block/trading_chart",
             "particle": "economy:block/banking/mariner_crest_teller_shell"
           },
           "models": [
@@ -3661,8 +3751,7 @@
           ],
           "placement_notes": "lower anchor and upper satellite; one wide, two high, one deep",
           "label": [
-            "MARINER",
-            "CREST"
+            "MARINER CREST"
           ],
           "display_currency": "AUD"
         }
@@ -3686,28 +3775,88 @@
   },
   "localization": {
     "bank.economy.crownstone": "Crownstone Bank",
+    "item.economy.crownstone_debit": "Crownstone Bank Debit Card",
+    "item.economy.crownstone_credit_wayline": "Crownstone Bank Wayline Credit Card",
+    "item.economy.crownstone_credit_orbit": "Crownstone Bank Orbit Credit Card",
     "bank.economy.orchard_direct": "Orchard Direct",
+    "item.economy.orchard_direct_debit": "Orchard Direct Debit Card",
+    "item.economy.orchard_direct_credit_orbit": "Orchard Direct Orbit Credit Card",
     "bank.economy.tidecrest": "Tidecrest Bank",
+    "item.economy.tidecrest_debit": "Tidecrest Bank Debit Card",
+    "item.economy.tidecrest_credit_wayline": "Tidecrest Bank Wayline Credit Card",
+    "item.economy.tidecrest_credit_orbit": "Tidecrest Bank Orbit Credit Card",
+    "item.economy.tidecrest_credit_keystone": "Tidecrest Bank Keystone Credit Card",
     "bank.economy.crosswind": "Crosswind Bank",
+    "item.economy.crosswind_debit": "Crosswind Bank Debit Card",
+    "item.economy.crosswind_credit_wayline": "Crosswind Bank Wayline Credit Card",
+    "item.economy.crosswind_credit_orbit": "Crosswind Bank Orbit Credit Card",
     "bank.economy.lantern_union": "Lantern Union",
+    "item.economy.lantern_union_debit": "Lantern Union Debit Card",
+    "item.economy.lantern_union_credit_wayline": "Lantern Union Wayline Credit Card",
+    "item.economy.lantern_union_credit_orbit": "Lantern Union Orbit Credit Card",
     "bank.economy.mesa_trail": "Mesa Trail Bank",
+    "item.economy.mesa_trail_debit": "Mesa Trail Bank Debit Card",
+    "item.economy.mesa_trail_credit_wayline": "Mesa Trail Bank Wayline Credit Card",
+    "item.economy.mesa_trail_credit_orbit": "Mesa Trail Bank Orbit Credit Card",
     "bank.economy.asterbridge": "Asterbridge Bank",
+    "item.economy.asterbridge_debit": "Asterbridge Bank Debit Card",
+    "item.economy.asterbridge_credit_wayline": "Asterbridge Bank Wayline Credit Card",
+    "item.economy.asterbridge_credit_orbit": "Asterbridge Bank Orbit Credit Card",
     "bank.economy.greenhaven": "Greenhaven Bank",
+    "item.economy.greenhaven_debit": "Greenhaven Bank Debit Card",
+    "item.economy.greenhaven_credit_wayline": "Greenhaven Bank Wayline Credit Card",
+    "item.economy.greenhaven_credit_orbit": "Greenhaven Bank Orbit Credit Card",
     "bank.economy.meridian_grove": "Meridian Grove",
+    "item.economy.meridian_grove_debit": "Meridian Grove Debit Card",
     "bank.economy.slate_harbor": "Slate Harbor Bank",
+    "item.economy.slate_harbor_debit": "Slate Harbor Bank Debit Card",
+    "item.economy.slate_harbor_credit_orbit": "Slate Harbor Bank Orbit Credit Card",
     "bank.economy.fjordlight": "Fjordlight Bank",
+    "item.economy.fjordlight_debit": "Fjordlight Bank Debit Card",
+    "item.economy.fjordlight_credit_orbit": "Fjordlight Bank Orbit Credit Card",
     "bank.economy.harbor_meridian": "Harbor Meridian",
+    "item.economy.harbor_meridian_debit": "Harbor Meridian Debit Card",
+    "item.economy.harbor_meridian_credit_wayline": "Harbor Meridian Wayline Credit Card",
+    "item.economy.harbor_meridian_credit_orbit": "Harbor Meridian Orbit Credit Card",
     "bank.economy.jade_terrace": "Jade Terrace Bank",
+    "item.economy.jade_terrace_debit": "Jade Terrace Bank Debit Card",
+    "item.economy.jade_terrace_credit_wayline": "Jade Terrace Bank Wayline Credit Card",
+    "item.economy.jade_terrace_credit_orbit": "Jade Terrace Bank Orbit Credit Card",
     "bank.economy.southern_arc": "Southern Arc Bank",
+    "item.economy.southern_arc_debit": "Southern Arc Bank Debit Card",
+    "item.economy.southern_arc_credit_orbit": "Southern Arc Bank Orbit Credit Card",
     "bank.economy.fernreach": "Fernreach Bank",
+    "item.economy.fernreach_debit": "Fernreach Bank Debit Card",
+    "item.economy.fernreach_credit_wayline": "Fernreach Bank Wayline Credit Card",
     "bank.economy.cedar_parcel": "Cedar Parcel Bank",
+    "item.economy.cedar_parcel_debit": "Cedar Parcel Bank Debit Card",
+    "item.economy.cedar_parcel_credit_wayline": "Cedar Parcel Bank Wayline Credit Card",
+    "item.economy.cedar_parcel_credit_orbit": "Cedar Parcel Bank Orbit Credit Card",
     "bank.economy.lakeward_cantonal": "Lakeward Cantonal Bank",
+    "item.economy.lakeward_cantonal_debit": "Lakeward Cantonal Bank Debit Card",
+    "item.economy.lakeward_cantonal_credit_wayline": "Lakeward Cantonal Bank Wayline Credit Card",
+    "item.economy.lakeward_cantonal_credit_orbit": "Lakeward Cantonal Bank Orbit Credit Card",
     "bank.economy.newhaven": "Newhaven Bank",
+    "item.economy.newhaven_debit": "Newhaven Bank Debit Card",
+    "item.economy.newhaven_credit_wayline": "Newhaven Bank Wayline Credit Card",
+    "item.economy.newhaven_credit_orbit": "Newhaven Bank Orbit Credit Card",
     "bank.economy.atlas_reserve": "Atlas Reserve",
+    "item.economy.atlas_reserve_debit": "Atlas Reserve Debit Card",
+    "item.economy.atlas_reserve_credit_wayline": "Atlas Reserve Wayline Credit Card",
     "bank.economy.obsidian_capital": "Obsidian Capital Bank",
+    "item.economy.obsidian_capital_debit": "Obsidian Capital Bank Debit Card",
+    "item.economy.obsidian_capital_credit_orbit": "Obsidian Capital Bank Orbit Credit Card",
     "bank.economy.alpine_vault": "Alpine Vault",
+    "item.economy.alpine_vault_debit": "Alpine Vault Debit Card",
+    "item.economy.alpine_vault_credit_wayline": "Alpine Vault Wayline Credit Card",
+    "item.economy.alpine_vault_credit_keystone": "Alpine Vault Keystone Credit Card",
     "bank.economy.kintsugi_trust": "Kintsugi Trust",
+    "item.economy.kintsugi_trust_debit": "Kintsugi Trust Debit Card",
+    "item.economy.kintsugi_trust_credit_wayline": "Kintsugi Trust Wayline Credit Card",
+    "item.economy.kintsugi_trust_credit_orbit": "Kintsugi Trust Orbit Credit Card",
     "bank.economy.mariner_crest": "Mariner Crest",
+    "item.economy.mariner_crest_debit": "Mariner Crest Debit Card",
+    "item.economy.mariner_crest_credit_wayline": "Mariner Crest Wayline Credit Card",
     "network.economy.keystone": "Keystone",
     "network.economy.orbit": "Orbit",
     "network.economy.wayline": "Wayline",
@@ -3784,65 +3933,6 @@
     "art.economy.preview_only": "Art preview only; usable cards require server issuance.",
     "entity.economy.collection_agent": "Collection Agent",
     "art.economy.tier1": "Tier 1",
-    "art.economy.tier2": "Tier 2",
-    "item.economy.crownstone_debit": "Crownstone Bank Debit Card",
-    "item.economy.crownstone_credit_wayline": "Crownstone Bank Wayline Credit Card",
-    "item.economy.crownstone_credit_orbit": "Crownstone Bank Orbit Credit Card",
-    "item.economy.orchard_direct_debit": "Orchard Direct Debit Card",
-    "item.economy.orchard_direct_credit_orbit": "Orchard Direct Orbit Credit Card",
-    "item.economy.tidecrest_debit": "Tidecrest Bank Debit Card",
-    "item.economy.tidecrest_credit_wayline": "Tidecrest Bank Wayline Credit Card",
-    "item.economy.crosswind_debit": "Crosswind Bank Debit Card",
-    "item.economy.crosswind_credit_wayline": "Crosswind Bank Wayline Credit Card",
-    "item.economy.crosswind_credit_ember": "Crosswind Bank Ember Credit Card",
-    "item.economy.lantern_union_debit": "Lantern Union Debit Card",
-    "item.economy.lantern_union_credit_orbit": "Lantern Union Orbit Credit Card",
-    "item.economy.lantern_union_credit_keystone": "Lantern Union Keystone Credit Card",
-    "item.economy.mesa_trail_debit": "Mesa Trail Bank Debit Card",
-    "item.economy.mesa_trail_credit_wayline": "Mesa Trail Bank Wayline Credit Card",
-    "item.economy.mesa_trail_credit_ember": "Mesa Trail Bank Ember Credit Card",
-    "item.economy.asterbridge_debit": "Asterbridge Bank Debit Card",
-    "item.economy.asterbridge_credit_orbit": "Asterbridge Bank Orbit Credit Card",
-    "item.economy.asterbridge_credit_keystone": "Asterbridge Bank Keystone Credit Card",
-    "item.economy.greenhaven_debit": "Greenhaven Bank Debit Card",
-    "item.economy.greenhaven_credit_wayline": "Greenhaven Bank Wayline Credit Card",
-    "item.economy.meridian_grove_debit": "Meridian Grove Debit Card",
-    "item.economy.meridian_grove_credit_orbit": "Meridian Grove Orbit Credit Card",
-    "item.economy.meridian_grove_credit_keystone": "Meridian Grove Keystone Credit Card",
-    "item.economy.slate_harbor_debit": "Slate Harbor Bank Debit Card",
-    "item.economy.slate_harbor_credit_wayline": "Slate Harbor Bank Wayline Credit Card",
-    "item.economy.fjordlight_debit": "Fjordlight Bank Debit Card",
-    "item.economy.fjordlight_credit_orbit": "Fjordlight Bank Orbit Credit Card",
-    "item.economy.harbor_meridian_debit": "Harbor Meridian Debit Card",
-    "item.economy.harbor_meridian_credit_wayline": "Harbor Meridian Wayline Credit Card",
-    "item.economy.harbor_meridian_credit_keystone": "Harbor Meridian Keystone Credit Card",
-    "item.economy.jade_terrace_debit": "Jade Terrace Bank Debit Card",
-    "item.economy.jade_terrace_credit_orbit": "Jade Terrace Bank Orbit Credit Card",
-    "item.economy.southern_arc_debit": "Southern Arc Bank Debit Card",
-    "item.economy.southern_arc_credit_wayline": "Southern Arc Bank Wayline Credit Card",
-    "item.economy.fernreach_debit": "Fernreach Bank Debit Card",
-    "item.economy.fernreach_credit_orbit": "Fernreach Bank Orbit Credit Card",
-    "item.economy.cedar_parcel_debit": "Cedar Parcel Bank Debit Card",
-    "item.economy.cedar_parcel_credit_wayline": "Cedar Parcel Bank Wayline Credit Card",
-    "item.economy.lakeward_cantonal_debit": "Lakeward Cantonal Bank Debit Card",
-    "item.economy.lakeward_cantonal_credit_wayline": "Lakeward Cantonal Bank Wayline Credit Card",
-    "item.economy.lakeward_cantonal_credit_orbit": "Lakeward Cantonal Bank Orbit Credit Card",
-    "item.economy.newhaven_debit": "Newhaven Bank Debit Card",
-    "item.economy.newhaven_credit_orbit": "Newhaven Bank Orbit Credit Card",
-    "item.economy.atlas_reserve_debit": "Atlas Reserve Debit Card",
-    "item.economy.atlas_reserve_credit_wayline": "Atlas Reserve Wayline Credit Card",
-    "item.economy.atlas_reserve_credit_keystone": "Atlas Reserve Keystone Credit Card",
-    "item.economy.obsidian_capital_debit": "Obsidian Capital Bank Debit Card",
-    "item.economy.obsidian_capital_credit_orbit": "Obsidian Capital Bank Orbit Credit Card",
-    "item.economy.obsidian_capital_credit_keystone": "Obsidian Capital Bank Keystone Credit Card",
-    "item.economy.alpine_vault_debit": "Alpine Vault Debit Card",
-    "item.economy.alpine_vault_credit_wayline": "Alpine Vault Wayline Credit Card",
-    "item.economy.alpine_vault_credit_keystone": "Alpine Vault Keystone Credit Card",
-    "item.economy.kintsugi_trust_debit": "Kintsugi Trust Debit Card",
-    "item.economy.kintsugi_trust_credit_orbit": "Kintsugi Trust Orbit Credit Card",
-    "item.economy.kintsugi_trust_credit_keystone": "Kintsugi Trust Keystone Credit Card",
-    "item.economy.mariner_crest_debit": "Mariner Crest Debit Card",
-    "item.economy.mariner_crest_credit_wayline": "Mariner Crest Wayline Credit Card",
-    "item.economy.mariner_crest_credit_keystone": "Mariner Crest Keystone Credit Card"
+    "art.economy.tier2": "Tier 2"
   }
 }

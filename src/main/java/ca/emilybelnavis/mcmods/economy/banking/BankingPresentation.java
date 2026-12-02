@@ -9,10 +9,23 @@ final class BankingPresentation {
   private static final Pattern UUID =
       Pattern.compile(
           "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
+  private static final Pattern IDENTIFIER_LINE =
+      Pattern.compile(
+          "(?i)(?:account(?: id| uuid)?|transaction(?: id)?|receipt id|operation id)\\s*:\\s*"
+              + UUID.pattern());
   private static final Pattern NUMBERED_LINE = Pattern.compile("[1-8]\\. .*");
   private static final Pattern CODE = Pattern.compile("[A-Z][A-Z0-9_]{2,}");
 
   private BankingPresentation() {}
+
+  static List<String> lines(BankingMenu.Access access, String page, List<String> source) {
+    // Consent reviews contain the exact provider and external key the founder is authorizing.
+    // The integration creation receipt contains the company ID that founder needs to share.
+    if (access == BankingMenu.Access.CORPORATION
+        && (page.equals("office_integrations") || page.equals("office_creation_receipt")))
+      return List.copyOf(source);
+    return lines(source);
+  }
 
   static List<String> lines(List<String> source) {
     var result = new ArrayList<String>();
@@ -20,7 +33,8 @@ final class BankingPresentation {
     for (String line : source) {
       if (line == null) continue;
       String english = UiText.render(line, "en_gb");
-      if (english.startsWith("Operation ") || english.startsWith("Original operation:")) {
+      if ((english.startsWith("Operation ") || english.startsWith("Original operation:"))
+          && UUID.matcher(english).find()) {
         hideOutcomeCode = true;
         continue;
       }
@@ -32,7 +46,9 @@ final class BankingPresentation {
       hideOutcomeCode = false;
       if (english.startsWith("Transaction ")
           && UUID.matcher(english.substring("Transaction ".length())).matches()) continue;
-      if (english.startsWith("Terminal revision ") || UUID.matcher(english).matches()) continue;
+      if (english.startsWith("Terminal revision ")
+          || UUID.matcher(english).matches()
+          || IDENTIFIER_LINE.matcher(english.strip()).matches()) continue;
       String clean = line;
       if (english.startsWith("History for "))
         clean = UiText.mapText(clean, text -> UUID.matcher(text).replaceFirst("").stripTrailing());

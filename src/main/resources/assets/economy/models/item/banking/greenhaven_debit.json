@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "economy:item/banking/greenhaven_debit"
+    "layer0": "economy:item/banking/greenhaven/greenhaven_debit"
   }
 }

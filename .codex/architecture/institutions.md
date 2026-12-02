@@ -12,7 +12,7 @@ Financial account IDs bind world, institution, role and currency. Roles are CASH
 
 `InstitutionCapital` owns stable world/step operation IDs. It waits for denomination and a fresh eleven-currency publication (UTC day start through 48h), captures both once, then journals one issuance plus 25 allocation steps. Each step registers at most one party and three accounts. Production scheduling treats READY/ALLOCATING capital as bounded debt and withholds economic readiness until funded; missing denomination/FX remains dormant. Restart resumes the persisted allocation cursor. Once ACTIVE, replay resolves the final operation without reseeding.
 
-The seed is 28B server-major:18×400M Tier1/hybrid,5×4B specialists,400M Ironbridge,400M Waystone. `CapitalPosting` issues treasury CASH+seed/EQUITY−seed with explicit CAPITAL_ISSUE authority. Allocations transfer treasury cash through A4 clearing to native institution cash; matching equity recognition cancels clearing per currency. Treasury ends at zero. This is an approved new-money/equity seed, not a customer credit or receivable-backed spendable balance.
+New funding starts with 2.8T server-major: 18×40B Tier1/hybrid, 5×400B specialists, 40B Ironbridge and 40B Waystone. Existing manifests retain their captured total, including the legacy 28B seed, for restart, inspection and journal recovery; existing worlds receive no automatic top-up. `CapitalPosting` issues treasury CASH+seed/EQUITY−seed with explicit CAPITAL_ISSUE authority. Allocations transfer treasury cash through A4 clearing to native institution cash; matching equity recognition cancels clearing per currency. Treasury ends at zero. This is an approved new-money/equity seed, not a customer credit or receivable-backed spendable balance.
 
 Native base minor units use exact rational FLOOR. Captured rates, exact residual numerator/denominator,18-decimal display values and CEILING10% native-minor operating floors persist in the allocation. Residual never becomes spendable cash. Later lending/yield packages must enforce floors and commitments; this package does not originate credit.
 
@@ -22,7 +22,7 @@ Native base minor units use exact rational FLOOR. Captured rates, exact residual
 
 Legacy BANK rows migrate in pages≤16, with durable unassigned/legacy bindings and cursor facts. Existing provider bindings are skipped. Account IDs, currencies, primary flags, balances and prior history remain intact. Primary currency rebases retain their provider; a preexisting non-native primary is an explicit retained exception rather than silent provider reassignment.
 
-At most four OPEN BANK accounts total per owner, including primary, and one per currency. New primary admission requires a Tier1/hybrid matching world denomination. New secondary admission uses the selected bank's native currency. Specialist admission checks a trusted eligibility revision; the production default is unavailable until A6-04. Hybrids retain Tier1 admission.
+At most four OPEN BANK accounts total per owner, including primary, and one per currency. Personal primaries use the opening bank’s enabled native currency. World denomination does not constrain the choice of currency. New secondary admission uses the selected bank's native currency. Specialist admission checks a trusted eligibility revision; the production default is unavailable until A6-04. Hybrids retain Tier1 admission.
 
 `BranchAdmission.Issuer` construction is package restricted; no live issuer is installed. Proof contains a server live-check callback and immutable world/session/actor/action/bank/target/account/expected revisions, TTL≤30s. Adapter must recheck current session, loaded block/generation, distance, permission and bank on every attempt. Persistent lease rows prevent successful reuse with another operation; A1 replay of the original intent bypasses re-execution. A durable rejection does not consume a lease, but its canonical action/targets/revisions remain fixed. No network DTO can create a proof.
 
@@ -43,7 +43,7 @@ V1 decoders: `economy:a6/catalog-publication`, `economy:a6/capital-manifest`, `e
 
 ## A6-05-01 live branch adapter
 
-[Branded kiosks](branch-hardware.md) now install live server-owned admission for opening, assignment, provider switching and protected closure. `BankProviders.CLOSE` is the composed closure kind. Generic lifecycle APIs remain gated; replacements and applications await their services. Schema is V22; capital remains the finite original 28B manifest.
+[Branded kiosks](branch-hardware.md) now install live server-owned admission for opening, assignment, provider switching and protected closure. `BankProviders.CLOSE` is the composed closure kind. Generic lifecycle APIs remain gated; replacements and applications await their services. Schema is V22; capital remains finite and bound to its original manifest (see the current seed policy above).
 
 ## A6-06 token revocation integration
 

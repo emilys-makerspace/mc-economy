@@ -14,6 +14,9 @@ public final class CashDenominations {
 
   public static final String SHA256 =
       "1be0052d2dedefdb34021f24c3d07e0eae7e590a0f39230aeef7eff18e40323c";
+  public static final String CURRENT_SHA256 =
+      "36fe1640a154db5c86a1099fbe339776a85008aceef0a71499995d4dd637c497";
+  private static final String PENNY = "economy:usd_coin_1";
   private static final String MANIFEST =
       """
         economy:aud_bill_10|AUD|1000|true
@@ -153,12 +156,15 @@ public final class CashDenominations {
 
   private static Map<String, WithdrawalPlanner.Denomination> load() {
     try {
-      String hash =
-          HexFormat.of()
-              .formatHex(
-                  MessageDigest.getInstance("SHA-256")
-                      .digest(MANIFEST.getBytes(StandardCharsets.UTF_8)));
-      if (!hash.equals(SHA256)) throw new IllegalStateException("Frozen cash manifest changed");
+      var digest = MessageDigest.getInstance("SHA-256");
+      String current = MANIFEST.replace(PENNY + "|USD|1|false\n", "");
+      if (!HexFormat.of()
+              .formatHex(digest.digest(MANIFEST.getBytes(StandardCharsets.UTF_8)))
+              .equals(SHA256)
+          || !HexFormat.of()
+              .formatHex(digest.digest(current.getBytes(StandardCharsets.UTF_8)))
+              .equals(CURRENT_SHA256))
+        throw new IllegalStateException("Frozen cash manifest changed");
     } catch (NoSuchAlgorithmException impossible) {
       throw new AssertionError(impossible);
     }
@@ -183,7 +189,17 @@ public final class CashDenominations {
     return value;
   }
 
+  static boolean knownManifest(String manifest) {
+    return CURRENT_SHA256.equals(manifest) || SHA256.equals(manifest);
+  }
+
+  static boolean issues(String manifest, String id) {
+    return !PENNY.equals(id) || SHA256.equals(manifest);
+  }
+
   public static List<WithdrawalPlanner.Denomination> forCurrency(EconomyCurrency currency) {
-    return VALUES.values().stream().filter(d -> d.currency() == currency).toList();
+    return VALUES.values().stream()
+        .filter(d -> d.currency() == currency && issues(CURRENT_SHA256, d.id()))
+        .toList();
   }
 }

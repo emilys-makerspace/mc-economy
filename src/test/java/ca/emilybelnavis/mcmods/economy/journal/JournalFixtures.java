@@ -42,6 +42,10 @@ final class JournalFixtures {
   }
 
   static JournalEngine engine(SqliteStorage store, AtomicInteger prepares) {
+    return engine(store, prepares::incrementAndGet);
+  }
+
+  static JournalEngine engine(SqliteStorage store, Runnable onPrepare) {
     return new JournalEngine(
         store,
         (actor, kind) -> true,
@@ -50,7 +54,7 @@ final class JournalFixtures {
             new JournalEngine.Registration(
                 1,
                 (intent, reads) -> {
-                  prepares.incrementAndGet();
+                  onPrepare.run();
                   return commit(
                       tx ->
                           tx.execute(

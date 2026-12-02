@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "economy:item/banking/asterbridge_debit"
+    "layer0": "economy:item/banking/asterbridge/asterbridge_debit"
   }
 }

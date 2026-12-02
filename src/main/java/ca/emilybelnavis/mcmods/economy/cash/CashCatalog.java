@@ -9,7 +9,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -28,6 +27,8 @@ public final class CashCatalog {
   private static final DeferredRegister<CreativeModeTab> TABS =
       DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "economy");
   private static final Map<String, Denomination> CASH;
+  public static final String RETIRED_US_PENNY = "economy:usd_coin_1";
+  private static final List<Denomination> ISSUABLE;
   private static final List<String> TAB_IDS;
 
   static {
@@ -95,7 +96,7 @@ public final class CashCatalog {
     register(cash, "cad_bill_50", EconomyCurrency.CAD, 5000L, true);
     register(cash, "cad_bill_100", EconomyCurrency.CAD, 10000L, true);
     register(cash, "cad_bill_5_horizontal", EconomyCurrency.CAD, 500L, true);
-    register(cash, "cad_bill_10_horizontal", EconomyCurrency.CAD, 1000L, true);
+    register(cash, CanadianTenNote.ID, EconomyCurrency.CAD, 1000L, true);
     register(cash, "cad_bill_20_horizontal", EconomyCurrency.CAD, 2000L, true);
     register(cash, "cad_bill_50_horizontal", EconomyCurrency.CAD, 5000L, true);
     register(cash, "cad_bill_100_horizontal", EconomyCurrency.CAD, 10000L, true);
@@ -173,6 +174,10 @@ public final class CashCatalog {
     register(cash, "chf_bill_200", EconomyCurrency.CHF, 20000L, true);
     register(cash, "chf_bill_1000", EconomyCurrency.CHF, 100000L, true);
     CASH = Collections.unmodifiableMap(cash);
+    ISSUABLE =
+        CASH.values().stream()
+            .filter(value -> !RETIRED_US_PENNY.equals("economy:" + value.id()))
+            .toList();
     var tabs = new ArrayList<String>();
     var overview =
         TABS.register(
@@ -191,7 +196,7 @@ public final class CashCatalog {
                                   .get());
                           output.accept(
                               ca.emilybelnavis.mcmods.economy.banker.desk.DeskCatalog.ITEM.get());
-                          CASH.values().forEach(value -> output.accept(value.item().get()));
+                          ISSUABLE.forEach(value -> addCashDesigns(output, value));
                           CardCatalog.collectibles()
                               .forEach(value -> output.accept(value.item().get()));
                         })
@@ -248,6 +253,11 @@ public final class CashCatalog {
     return List.copyOf(CASH.values());
   }
 
+  /** Current output denominations. Registered historical items remain available for redemption. */
+  public static List<Denomination> issuable() {
+    return ISSUABLE;
+  }
+
   public static List<String> tabIds() {
     return TAB_IDS;
   }
@@ -272,8 +282,31 @@ public final class CashCatalog {
       long minorUnits,
       boolean bill) {
     DeferredItem<Item> item =
-        ITEMS.register(id, () -> new CollectibleItem(new Item.Properties().stacksTo(64)));
+        ITEMS.register(
+            id,
+            () -> {
+              var properties = new Item.Properties().stacksTo(64);
+              return switch (id) {
+                case CanadianTenNote.ID -> new CanadianTenNote(properties);
+                case "cny_bill_20" -> new ChineseCommemorativeNote(properties, "skating", "skiing");
+                case "cny_bill_100" -> new ChineseCommemorativeNote(properties, "aerospace");
+                case "hkd_bill_20",
+                    "hkd_bill_50",
+                    "hkd_bill_100",
+                    "hkd_bill_500",
+                    "hkd_bill_1000" ->
+                    new HongKongNote(properties);
+                default -> new Item(properties);
+              };
+            });
     cash.put(id, new Denomination(id, currency, minorUnits, bill, item));
+  }
+
+  private static void addCashDesigns(CreativeModeTab.Output output, Denomination denomination) {
+    var item = denomination.item().get();
+    output.accept(item);
+    if (item instanceof CanadianTenNote note) note.addFourPortraitCollectible(output);
+    if (item instanceof NoteDesignItem note) note.addCollectibles(output);
   }
 
   private static DeferredHolder<CreativeModeTab, CreativeModeTab> currencyTab(
@@ -290,22 +323,9 @@ public final class CashCatalog {
                 .icon(() -> new ItemStack(CASH.get(icon).item().get()))
                 .displayItems(
                     (parameters, output) ->
-                        CASH.values().stream()
+                        ISSUABLE.stream()
                             .filter(value -> value.currency() == currency)
-                            .forEach(value -> output.accept(value.item().get())))
+                            .forEach(value -> addCashDesigns(output, value)))
                 .build());
-  }
-
-  private static final class CollectibleItem extends Item {
-    private CollectibleItem(Properties properties) {
-      super(properties);
-    }
-
-    @Override
-    public void appendHoverText(
-        ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-      super.appendHoverText(stack, context, tooltip, flag);
-      tooltip.add(Component.translatable("cash.economy.collectible_tooltip"));
-    }
   }
 }

@@ -70,6 +70,39 @@ public final class RecordCatalog {
             ca.emilybelnavis.mcmods.economy.pricing.ServicePricing.register(
                 ca.emilybelnavis.mcmods.economy.interest.DepositYield.register(catalog)));
     catalog = ca.emilybelnavis.mcmods.economy.autopay.Autopay.register(catalog);
+    catalog =
+        catalog
+            .with(
+                new Key(ca.emilybelnavis.mcmods.economy.corporation.Corporations.FACT, 1),
+                ca.emilybelnavis.mcmods.economy.corporation.Corporations::validateFact)
+            .with(
+                new Key(ca.emilybelnavis.mcmods.economy.corporation.CorporateCapital.FACT, 1),
+                ca.emilybelnavis.mcmods.economy.corporation.CorporateCapital::validateFact)
+            .with(
+                new Key(ca.emilybelnavis.mcmods.economy.corporation.CorporateCredit.FACT, 1),
+                ca.emilybelnavis.mcmods.economy.corporation.CorporateCredit::validateFact)
+            .with(
+                new Key(ca.emilybelnavis.mcmods.economy.card.CorporateCards.BINDING, 1),
+                ca.emilybelnavis.mcmods.economy.card.CorporateCards::validateBinding);
+    catalog =
+        catalog.with(
+            new Key(ca.emilybelnavis.mcmods.economy.corporation.Managers.FACT, 1),
+            ca.emilybelnavis.mcmods.economy.corporation.Managers::validateFact);
+    catalog =
+        catalog
+            .with(
+                new Key(ca.emilybelnavis.mcmods.economy.corporation.CorporateAccounts.FACT, 1),
+                ca.emilybelnavis.mcmods.economy.corporation.CorporateAccounts::validateFact)
+            .with(
+                new Key(ca.emilybelnavis.mcmods.economy.corporation.CorporatePayments.FACT, 1),
+                ca.emilybelnavis.mcmods.economy.corporation.CorporatePayments::validateFact)
+            .with(
+                new Key(ca.emilybelnavis.mcmods.economy.corporation.CorporatePayments.FACT, 2),
+                ca.emilybelnavis.mcmods.economy.corporation.CorporatePayments
+                    ::validateIntegrationFact)
+            .with(
+                new Key(ca.emilybelnavis.mcmods.economy.corporation.IntegrationBindings.FACT, 1),
+                ca.emilybelnavis.mcmods.economy.corporation.IntegrationBindings::validateFact);
     catalog = ca.emilybelnavis.mcmods.economy.overdraft.Overdrafts.register(catalog);
     catalog = ca.emilybelnavis.mcmods.economy.overdraft.OverdraftCollections.register(catalog);
     catalog =
@@ -137,11 +170,13 @@ public final class RecordCatalog {
         .with(new Key(Deposits.FACT, 1), Deposits::validateFact)
         .with(new Key(Deposits.FACT, 2), Deposits::validateFactV2)
         .with(new Key(Deposits.FACT, 3), Deposits::validateFactV3)
+        .with(new Key(Deposits.FACT, 4), Deposits::validateFactV4)
         .with(new Key(Withdrawals.FACT, 1), Withdrawals::validateFact)
         .with(new Key(Withdrawals.FACT, 2), Withdrawals::validateFactV2)
         .with(new Key(Withdrawals.FACT, 3), Withdrawals::validateFactV3)
         .with(new Key(Withdrawals.FACT, 4), Withdrawals::validateFactV4)
         .with(new Key(Withdrawals.FACT, 5), Withdrawals::validateFactV5)
+        .with(new Key(Withdrawals.FACT, 6), Withdrawals::validateFactV6)
         .with(new Key(RegisterSales.FACT, 1), RegisterSales::validateFact)
         .with(new Key(RegisterSaleSettlement.RETURN, 1), RegisterSaleSettlement::validateReturn)
         .with(new Key(DepositReturns.FACT, 1), DepositReturns::validateFact)
