@@ -51,6 +51,9 @@ public final class RecordCatalog {
     catalog = ca.emilybelnavis.mcmods.economy.trade.settlement.NpcInputReturns.register(catalog);
     catalog = ca.emilybelnavis.mcmods.economy.simulation.SimulationLifecycle.register(catalog);
     catalog = ca.emilybelnavis.mcmods.economy.valuation.ValuationStore.register(catalog);
+    catalog = ca.emilybelnavis.mcmods.economy.market.registry.RegistryPublication.register(catalog);
+    catalog = ca.emilybelnavis.mcmods.economy.market.registry.CatalogPublication.register(catalog);
+    catalog = ca.emilybelnavis.mcmods.economy.market.registry.CatalogDiagnostics.register(catalog);
     catalog = ca.emilybelnavis.mcmods.economy.trade.pricing.TradeSources.register(catalog);
     catalog = ca.emilybelnavis.mcmods.economy.trade.pricing.ReferenceTrading.register(catalog);
     catalog = ca.emilybelnavis.mcmods.economy.trade.settlement.ReferenceNpcFacts.register(catalog);

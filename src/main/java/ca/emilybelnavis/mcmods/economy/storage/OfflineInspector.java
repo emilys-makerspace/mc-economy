@@ -87,6 +87,12 @@ final class OfflineInspector {
       if (schema >= 58) CorporationSchema.validateBanking(c);
       if (schema >= 59) CorporationSchema.validateIntegrations(c);
       if (schema >= 60) CorporationSchema.validateCapital(c);
+      if (schema >= 61)
+        ca.emilybelnavis.mcmods.economy.market.registry.RegistryPublication.validateSchema(c);
+      if (schema >= 62)
+        ca.emilybelnavis.mcmods.economy.market.registry.CatalogPublication.validateSchema(c);
+      if (schema >= 63)
+        ca.emilybelnavis.mcmods.economy.market.registry.RegistryListingBindings.validateSchema(c);
       if (schema >= 37) ca.emilybelnavis.mcmods.economy.journal.KioskUpgrades.validate(c);
       if (schema >= 38) BranchPlacementSchema.validate(c);
       if (schema >= 39) BankStaffingSchema.validate(c);
@@ -285,7 +291,7 @@ final class OfflineInspector {
     }
   }
 
-  private static List<Map<String, String>> query(
+  static List<Map<String, String>> query(
       Connection connection, String sql, List<String> parameters, int maximumRows) {
     try (var statement = connection.prepareStatement(sql)) {
       for (int i = 0; i < parameters.size(); i++) statement.setString(i + 1, parameters.get(i));

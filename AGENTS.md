@@ -21,10 +21,16 @@
 - Establish shared interfaces first. Assign narrow acceptance criteria, explicit disjoint write ownership or read-only boundaries, and allowed checks. Only the main agent delegates. One owner runs Gradle/game tasks sequentially.
 - Respect the user's settings and task-specific check limits. Do not silently substitute unavailable models.
 
+## Code Review Rules
+
+- Limit Codex code reviews, including security and delegated reviews, to changes under the repository-root `src/` directory. For pull requests, run `git diff <base>...HEAD -- src/` from the repository root and review only that diff. Skip the review if it is empty.
+- Report every P0, P1 and P2 finding in scope unless the requester explicitly specifies a different priority threshold.
+
 ## Verification scope
 
 - These rules apply project-wide to every current and future module, phase, package and sub-task, including delegated work. Carry them into new prompts, templates, module instructions and worker assignments. Do not reintroduce automatic test runs or full-suite completion gates in those files; older conflicting checklists are superseded.
-- For routine changes, run at most one targeted check if it adds confidence. For prose-only changes, review the diff.
+- Scope tests, coverage and CI checks to the repository-root `src/` directory. Skip them when the change is confined to files outside `src/`, including Python tools, scripts, documentation or configuration.
+- For routine source changes, run at most one targeted check if it adds confidence.
 - Select named test classes for changed behavior; do not run whole packages or the full suite for each sub-task. Reuse prior evidence for unchanged behavior.
 - Run tests sparingly. No test run is required merely to mark a sub-task complete. Before a full-suite run, state the concrete reason and why narrower checks are insufficient.
 - Add tests only for meaningful behavior or a concrete regression. Prefer existing real-service/SQLite fixtures; do not add mock-heavy tests, implementation-mirroring assertions or duplicate coverage to satisfy a checklist.

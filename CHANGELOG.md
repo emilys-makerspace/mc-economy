@@ -2,6 +2,16 @@
 
 Completed features, gameplay changes and notable fixes, grouped by date and phase/task. Newest dates appear first. Internal housekeeping, version-only changes and verification logs are omitted.
 
+## 2026-12-06
+
+- Integrations can browse published stock listings and their historical revisions. Operators can inspect a listing’s source, usage terms and data availability in game.
+
+- Operators can verify and schedule a complete local market catalog against a specific rule generation. The personal catalog includes 800 listings across 18 venues, with price-dependent ticks and dated trading units.
+
+## 2026-12-02
+
+- Operators can review and publish exchange calendars, listing tick and lot rules, and dated instrument relationships. Published revisions retain their effective time and receipt for historical lookup.
+
 ## 2026-12-01
 
 - USD cash withdrawals at tellers and kiosks, NPC cash trades, and cash payouts when closing accounts round to the nearest five cents. Existing issued pennies can still be deposited at face value. USD coin deposits credit the account down to the cent.

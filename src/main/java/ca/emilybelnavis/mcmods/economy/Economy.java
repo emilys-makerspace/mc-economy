@@ -9,6 +9,7 @@ import ca.emilybelnavis.mcmods.economy.foundation.SchedulingConfig;
 import ca.emilybelnavis.mcmods.economy.foundation.SchedulingMetrics;
 import ca.emilybelnavis.mcmods.economy.foundation.ServerServices;
 import ca.emilybelnavis.mcmods.economy.foundation.StorageLifecycle;
+import ca.emilybelnavis.mcmods.economy.market.registry.RegistryCommands;
 import ca.emilybelnavis.mcmods.economy.recovery.FoundationRuntime;
 import ca.emilybelnavis.mcmods.economy.storage.SqliteStorage;
 import ca.emilybelnavis.mcmods.economy.storage.StorageException;
@@ -177,6 +178,8 @@ public final class Economy {
   }
 
   private void commands(RegisterCommandsEvent event) {
+    RegistryCommands.register(event.getDispatcher());
+    ca.emilybelnavis.mcmods.economy.market.registry.CatalogCommands.register(event.getDispatcher());
     ca.emilybelnavis.mcmods.economy.foundation.CorporationCommands.register(event.getDispatcher());
     ca.emilybelnavis.mcmods.economy.foundation.CorporationConsent.register(event.getDispatcher());
     ca.emilybelnavis.mcmods.economy.foundation.DatabaseUpgradeCommands.register(
@@ -305,6 +308,7 @@ public final class Economy {
   }
 
   private void tick(ServerTickEvent.Post event) {
+    RegistryCommands.tick(event.getServer());
     ca.emilybelnavis.mcmods.economy.foundation.DatabaseUpgradeCommands.tick(event.getServer());
     ServerServices services = servers.get(event.getServer());
     if (services != null) {
@@ -403,6 +407,7 @@ public final class Economy {
   }
 
   private void stopping(ServerStoppingEvent event) {
+    RegistryCommands.stopping(event.getServer());
     ca.emilybelnavis.mcmods.economy.foundation.CorporationProviders.stop(event.getServer());
     ca.emilybelnavis.mcmods.economy.foundation.DatabaseUpgradeCommands.stopped(event.getServer());
     fixtureClocks.remove(event.getServer());

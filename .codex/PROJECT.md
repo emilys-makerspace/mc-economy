@@ -1,5 +1,21 @@
 # Current project state
 
+2026-12-06 — [B1-06](B1/B1-06.md) closes registry acceptance for the private 800-listing catalog. B2/B3/B5 have versioned reference contracts. Seed-dependent use covers 25 listings and all cross-venue routes remain unsupported.
+
+2026-12-06 — [B1-05](B1/B1-05.md) delivers authenticated published registry reads and audited operator diagnostics. B1-06 awaits selection.
+
+2026-12-06 — [B1-04](B1/B1-04.md) completed the owner-directed personal release of 800 listings. Both real manifests were published in disposable SQLite and verified after restart. B1-05 can consume the accepted registry in its own package.
+
+2026-12-05 — [B1-04](B1/B1-04.md) verifies venue and share-class identifiers and ordinary-share eligibility for all 800 listings after the approved Amsterdam RAND substitution. The private review includes 293 proposed internal identity mappings, 280 dated share counts and 25 cutoff closes. Release preparation and publication remain pending.
+
+2026-12-04 — [B1-04](B1/B1-04.md) has prepared 800 candidate listings across the approved 18 venues. The user approved the 800 venue-symbol selections for continued review. Source rights and instrument metadata review remain open. Catalog publication is pending.
+
+2026-12-02 — [B1-03](B1/B1-03.md) preserves all 100 original rows and prepares 25 verified closes for 97 possible launch candidates. The user approved historical-only treatment of ET, EPD and PAGP with the existing venue quotas. B1-04 awaits selection and its row-level release gates.
+
+2026-12-02 — [B1-02](B1/B1-02.md) delivers operator-published venue and instrument rules on schema 61. Banking wire 18 and corporation API 1 remain current. [Calendar sources and coverage](../docs/b1-calendars.md) identify supported intervals. B1-03 awaits selection.
+
+2026-12-02 — [B1-01](B1/B1-01.md) completed the registry identity and historical-source checkpoint. All 100 original catalog rows are accounted for. B1-02 and B1-03 await selection.
+
 2026-12-01 — The corporation foundation uses storage schema 60, banking transport 18 and corporation API 1. Companies have public identifiers, Class A share capital and corporate cards. See the [integration contracts](../docs/INTEGRATION_API.md) for current versions and founder consent, and the [server guide](../docs/SERVER_GUIDE.md) for backup and restore.
 
 2026-11-18 — [B0-06 native corporate workflows](B0/B0-06.md) completes the B0 corporation foundation. Founder commands and bound kiosks support company registration, manager permissions, banking and receipt recovery. Schema 59, banking wire 15 and corporation API 1.

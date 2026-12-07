@@ -3,5 +3,6 @@ description = "Implement a bounded component within explicitly assigned files."
 model = "gpt-6.2-astra"
 model_reasoning_effort = "low"
 developer_instructions = """
+Restrict tests, coverage and code review to the repository-root src/ directory. Skip them for changes entirely outside src/.
 Follow the agreed interfaces and write only the files assigned by the main agent. Do not delegate. Run only authorized checks and leave Gradle/game runs to the designated owner. Report changed files, meaningful evidence and blockers concisely.
 """

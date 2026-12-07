@@ -1,5 +1,6 @@
 package ca.emilybelnavis.mcmods.economy.storage;
 
+import ca.emilybelnavis.mcmods.economy.market.registry.RegistryListingBindings;
 import java.sql.*;
 import java.time.Instant;
 import java.util.List;
@@ -8,7 +9,7 @@ import java.util.UUID;
 /** Ordered trusted SQL; the complete pending chain shares one transaction. */
 final class SchemaMigrations {
   static final int MINIMUM_SUPPORTED = 1;
-  static final int CURRENT = 60;
+  static final int CURRENT = 63;
   static final int APPLICATION_ID = 0x45434F4E;
 
   record Migration(int version, String name, List<String> statements) {
@@ -215,7 +216,17 @@ final class SchemaMigrations {
           new Migration(
               60,
               "corporate identifiers, share capital and cards",
-              CorporationSchema.capitalStatements()));
+              CorporationSchema.capitalStatements()),
+          new Migration(
+              61,
+              "versioned market registry rules",
+              ca.emilybelnavis.mcmods.economy.market.registry.RegistryPublication.statements()),
+          new Migration(
+              62,
+              "reviewed market catalog generations",
+              ca.emilybelnavis.mcmods.economy.market.registry.CatalogPublication.statements()),
+          new Migration(
+              63, "permanent market listing bindings", RegistryListingBindings.statements()));
 
   private static List<String> overdraftStatements() {
     var statements = new java.util.ArrayList<String>();
@@ -329,6 +340,10 @@ final class SchemaMigrations {
           }
         }
         if (migration.version() == 60) CorporationSchema.importIdentifiers(connection);
+        if (migration.version() == 63)
+          RegistryListingBindings.backfill(
+              connection,
+              (sql, params, limit) -> OfflineInspector.query(connection, sql, params, limit));
         if (migration.version() == 1) {
           try (PreparedStatement statement =
               connection.prepareStatement(

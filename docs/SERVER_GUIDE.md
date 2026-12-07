@@ -296,3 +296,27 @@ Activation covers at most32 captured keys and the world supports at most63 enabl
 Schema53 adds an owner history read index without changing original journal records, balances or legacy cursors. Follow the stopped-world upgrade-backup procedure before opening an older world. Initialization builds and validates the index in bounded batches and resumes persisted construction progress after reopen. Reads stay unavailable until source coverage is ready; malformed provenance refuses readiness instead of rewriting history. Complete-world backup and restore validate this projection against the original journal too.
 
 Player History uses recorded UTC timestamps, separate from the twenty-minute financial calendar. Account/currency/type/date filters read only owned facts; pages retain a committed upper boundary until Refresh. Sparse filters can reach an explicit work limit; refine the query. Original fees, counterparties and FX are shown only when retained facts establish them. Pending/refused operations are resolved through their original-operation controls, not fabricated as posted transactions.
+
+## Publishing market reference rules
+
+Reviewed 800-listing catalogs use a separate [catalog file and operator commands](b1-catalog-release.md).
+
+A connected permission-level 2 operator can install a reviewed exchange calendar and instrument-rule revision. A new world starts with no published generation. Existing worlds use the ordinary reviewed database upgrade to schema 63. The upgrade indexes listing IDs from previously published rules, including listings omitted from later generations.
+
+1. Run `/economy market-rules review bundled` for the supplied calendars, or `/economy market-rules review local` for a complete replacement manifest in `config/economy-market-rules.txt`. Review the calendar coverage and sources, listing units, relationships, and intended effective boundary before publication. The local file contains one printable ASCII record per line.
+2. Use the returned `/economy market-rules publish <source> <digest> <previous> <effective> <operation> <reason>` command. Replace the reason placeholder with the change and its source. An effective time of zero uses commit-time financial UTC. A positive UTC epoch millisecond schedules the new generation prospectively, after the most recently published boundary.
+3. Keep the operation UUID. Use `/economy market-rules receipt <operation>` for your recorded activation outcome. After an interrupted submission, retry the original command with the same reviewed input. A stale predecessor requires a new review. A changed local file requires its own review and digest.
+
+The file is read during operator review and publication. Published generations, sources and offsets are stored in the world database. A calendar lookup outside reviewed coverage returns `CALENDAR_UNAVAILABLE`. Calendar publication creates no financial position. [Bundled calendar coverage](b1-calendars.md) · [Instrument and publication contract](../.codex/B1/architecture/rules.md)
+
+## Inspecting a market catalog
+
+A connected level-2 operator can inspect a published release or staging progress. The journal records the actor and inspection target. Use the world-local catalog generation printed by the publication receipt.
+
+| Command | Output |
+| --- | --- |
+| `/economy market-catalog diagnose release <generation>` | Effective time, listing count, reviewer, catalog and rule digests, source and policy revisions |
+| `/economy market-catalog diagnose listing <generation> <listingId>` | Listing currency, seed and share availability, calendar status at release, and the source and rights dossier references |
+| `/economy market-catalog diagnose staging <digest> <previousCatalogGeneration> <ruleGeneration>` | Stored chunks for the digest and the seal or publication status for this specific generation pair |
+
+The listing argument takes a permanent listing key. Source and rights dossier digests identify the exact files in `config/economy-market-evidence`. [Catalog format and publication commands](b1-catalog-release.md)

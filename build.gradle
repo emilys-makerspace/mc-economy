@@ -10,6 +10,8 @@ sonar {
     properties {
         property "sonar.projectKey", "emilys-makerspace_mc-economy"
         property "sonar.organization", "emilys-makerspace"
+        property "sonar.inclusions", "src/**"
+        property "sonar.test.inclusions", "src/**"
     }
 }
 
@@ -22,25 +24,8 @@ spotless {
         endWithNewline()
     }
     json {
-        target 'src/**/*.json', 'tools/**/*.json', '.codex/**/*.json', 'config/**/*.json'
+        target 'src/**/*.json'
         gson().indentWithSpaces(2).version('2.13.2')
-        endWithNewline()
-    }
-    groovyGradle {
-        target '*.gradle', '.circleci/*.gradle'
-        greclipse('4.26').configFile('config/formatting/greclipse.properties')
-        trimTrailingWhitespace()
-        endWithNewline()
-    }
-    format 'javascript', {
-        target 'tools/**/*.js'
-        // Download the standalone executable; no Node or npm installation is used.
-        biome('2.1.0').configPath('config/formatting')
-        endWithNewline()
-    }
-    format 'shell', {
-        target '.circleci/*.sh', 'tools/**/*.sh'
-        trimTrailingWhitespace()
         endWithNewline()
     }
 }

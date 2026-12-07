@@ -1,0 +1,15 @@
+venue,symbol,otherVenue,otherSymbol,relationship,listingRole,routeStatus,source
+hong_kong,00005,london,HSBA,SAME_UNDERLYING_SECURITY,SECONDARY,UNSUPPORTED,https://www.hsbc.com/investors/shareholder-and-dividend-information/investor-faqs
+hong_kong,00728,shanghai,601728,SAME_ISSUER_DISTINCT_SHARE_CLASSES,UNREVIEWED,UNSUPPORTED,https://www.chinatelecom-h.com/en/ir/shareinfo.php
+hong_kong,00914,shanghai,600585,SAME_ISSUER_DISTINCT_SHARE_CLASSES,UNREVIEWED,UNSUPPORTED,https://www.hkexnews.hk/listedco/listconews/sehk/2026/0408/2026040801181.pdf#page=15
+hong_kong,00981,shanghai,688981,SAME_ISSUER_DISTINCT_SHARE_CLASSES,UNREVIEWED,UNSUPPORTED,https://www.warrants.hsbc.com.hk/en/market/ah-price
+hong_kong,01211,shenzhen,002594,SAME_ISSUER_DISTINCT_SHARE_CLASSES,UNREVIEWED,UNSUPPORTED,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/1003/2025100301437.pdf
+hong_kong,01288,shanghai,601288,SAME_ISSUER_DISTINCT_SHARE_CLASSES,UNREVIEWED,UNSUPPORTED,https://stock.pingan.com.hk/home/upload/report/report_c_456.pdf#page=5
+hong_kong,02318,shanghai,601318,SAME_ISSUER_DISTINCT_SHARE_CLASSES,UNREVIEWED,UNSUPPORTED,https://stock.pingan.com.hk/home/upload/report/report_c_456.pdf#page=5
+london,HSBA,hong_kong,00005,SAME_UNDERLYING_SECURITY,PRIMARY,UNSUPPORTED,https://www.hsbc.com/investors/shareholder-and-dividend-information/investor-faqs
+shanghai,600585,hong_kong,00914,SAME_ISSUER_DISTINCT_SHARE_CLASSES,UNREVIEWED,UNSUPPORTED,https://www.hkexnews.hk/listedco/listconews/sehk/2026/0408/2026040801181.pdf#page=15
+shanghai,601288,hong_kong,01288,SAME_ISSUER_DISTINCT_SHARE_CLASSES,UNREVIEWED,UNSUPPORTED,https://stock.pingan.com.hk/home/upload/report/report_c_456.pdf#page=5
+shanghai,601318,hong_kong,02318,SAME_ISSUER_DISTINCT_SHARE_CLASSES,UNREVIEWED,UNSUPPORTED,https://stock.pingan.com.hk/home/upload/report/report_c_456.pdf#page=5
+shanghai,601728,hong_kong,00728,SAME_ISSUER_DISTINCT_SHARE_CLASSES,UNREVIEWED,UNSUPPORTED,https://www.chinatelecom-h.com/en/ir/shareinfo.php
+shanghai,688981,hong_kong,00981,SAME_ISSUER_DISTINCT_SHARE_CLASSES,UNREVIEWED,UNSUPPORTED,https://www.warrants.hsbc.com.hk/en/market/ah-price
+shenzhen,002594,hong_kong,01211,SAME_ISSUER_DISTINCT_SHARE_CLASSES,UNREVIEWED,UNSUPPORTED,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/1003/2025100301437.pdf
