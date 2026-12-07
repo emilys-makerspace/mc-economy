@@ -285,6 +285,7 @@ class SqliteStorageTest {
             "register_sales",
             "register_stock_locks",
             "register_stock_sources",
+            "registry_listing_bindings",
             "registry_rule_chunks",
             "registry_rule_generations",
             "registry_rule_seals",

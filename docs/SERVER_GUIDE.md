@@ -301,7 +301,7 @@ Player History uses recorded UTC timestamps, separate from the twenty-minute fin
 
 Reviewed 800-listing catalogs use a separate [catalog file and operator commands](b1-catalog-release.md).
 
-A connected permission-level 2 operator can install a reviewed exchange calendar and instrument-rule revision. A new world starts with no published generation. Existing worlds use the ordinary reviewed database upgrade to schema 62.
+A connected permission-level 2 operator can install a reviewed exchange calendar and instrument-rule revision. A new world starts with no published generation. Existing worlds use the ordinary reviewed database upgrade to schema 63. The upgrade indexes listing IDs from previously published rules, including listings omitted from later generations.
 
 1. Run `/economy market-rules review bundled` for the supplied calendars, or `/economy market-rules review local` for a complete replacement manifest in `config/economy-market-rules.txt`. Review the calendar coverage and sources, listing units, relationships, and intended effective boundary before publication. The local file contains one printable ASCII record per line.
 2. Use the returned `/economy market-rules publish <source> <digest> <previous> <effective> <operation> <reason>` command. Replace the reason placeholder with the change and its source. An effective time of zero uses commit-time financial UTC. A positive UTC epoch millisecond schedules the new generation prospectively, after the most recently published boundary.

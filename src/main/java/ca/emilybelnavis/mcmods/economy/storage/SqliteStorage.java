@@ -256,6 +256,8 @@ public final class SqliteStorage implements FoundationStore {
       ca.emilybelnavis.mcmods.economy.market.registry.RegistryPublication.validateSchema(
           connection);
       ca.emilybelnavis.mcmods.economy.market.registry.CatalogPublication.validateSchema(connection);
+      ca.emilybelnavis.mcmods.economy.market.registry.RegistryListingBindings.validateSchema(
+          connection);
       AccountSchema.validate(connection);
       ca.emilybelnavis.mcmods.economy.institution.InstitutionSchema.validate(connection);
       ca.emilybelnavis.mcmods.economy.pricing.PricingSchema.validate(connection);
@@ -636,6 +638,8 @@ public final class SqliteStorage implements FoundationStore {
       ca.emilybelnavis.mcmods.economy.market.registry.RegistryPublication.validateSchema(
           connection);
       ca.emilybelnavis.mcmods.economy.market.registry.CatalogPublication.validateSchema(connection);
+      ca.emilybelnavis.mcmods.economy.market.registry.RegistryListingBindings.validateSchema(
+          connection);
       AccountSchema.validate(connection);
       ca.emilybelnavis.mcmods.economy.institution.InstitutionSchema.validate(connection);
       ca.emilybelnavis.mcmods.economy.pricing.PricingSchema.validate(connection);

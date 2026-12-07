@@ -250,6 +250,13 @@ class OwnerHistoryTest {
         if (declaration.startsWith("CREATE TABLE activity_observations(")
             || declaration.contains(" ON activity_observations")) sql.execute(declaration);
       }
+      sql.execute("DROP TABLE registry_listing_bindings");
+      sql.execute("DROP TABLE market_catalog_generations");
+      sql.execute("DROP TABLE market_catalog_seals");
+      sql.execute("DROP TABLE market_catalog_chunks");
+      sql.execute("DROP TABLE registry_rule_generations");
+      sql.execute("DROP TABLE registry_rule_seals");
+      sql.execute("DROP TABLE registry_rule_chunks");
       sql.execute("DROP TABLE corporate_cards");
       sql.execute("DROP TABLE corporate_credit_lines");
       sql.execute("DROP TABLE corporation_shares");

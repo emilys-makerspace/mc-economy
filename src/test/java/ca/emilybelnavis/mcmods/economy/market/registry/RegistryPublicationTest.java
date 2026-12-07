@@ -5,7 +5,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import ca.emilybelnavis.mcmods.economy.api.Identifiers.PlayerId;
 import ca.emilybelnavis.mcmods.economy.journal.Journal;
 import ca.emilybelnavis.mcmods.economy.storage.SqliteStorage;
+import ca.emilybelnavis.mcmods.economy.storage.UpgradeBackup;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.DriverManager;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -174,27 +177,71 @@ class RegistryPublicationTest {
   }
 
   @Test
-  void omittedListingKeepsItsPublishedIdentity() throws Exception {
+  void omittedListingKeepsItsPublishedIdentityAcrossBindingMigration() throws Exception {
     String calendar =
         VenueCalendar.bundledRows().stream()
             .filter(row -> row.startsWith("CAL|nyse|"))
             .findFirst()
             .orElseThrow();
     String listing = "LISTING|example|original|nyse|0|-|USD|1|1|0.01|1|https://example.org";
+    String unpublished = listing.replace("|example|", "|unpublished|");
+    String former = listing.replace("|example|original|", "|ambiguous|former|");
+    String replacement = former.replace("|former|", "|replacement|");
+    Path source = Files.createDirectory(world.resolve("upgrade")).toRealPath();
     var store = new SqliteStorage();
-    store.initialize(world.toRealPath());
+    store.initialize(source);
     try {
-      assertEquals("RULES_ACTIVATED", publish(store, List.of(calendar, listing), 0));
-      assertEquals("RULES_ACTIVATED", publish(store, List.of(calendar), 1));
-      assertEquals(
-          "LISTING_ID_CONFLICT",
-          publish(store, List.of(calendar, listing.replace("|original|", "|other|")), 2));
-      assertEquals(2, RegistryPublication.latest(store));
-      assertEquals(
-          "RULES_ACTIVATED",
-          publish(store, List.of(calendar, listing.replace("|0.01|", "|0.02|")), 2));
+      assertEquals("RULES_ACTIVATED", publish(store, List.of(calendar, listing, former), 0));
     } finally {
       store.close();
+    }
+    // Model a second legacy publication made before identity reuse was checked.
+    // Reset only the derived index in the stopped fixture, preserving journal receipts and seals.
+    String jdbcUrl = "jdbc:sqlite:" + source.resolve("economy/economy.sqlite");
+    try (var db = DriverManager.getConnection(jdbcUrl);
+        var sql = db.createStatement()) {
+      sql.execute("DROP TABLE registry_listing_bindings");
+      for (String statement : RegistryListingBindings.statements()) sql.execute(statement);
+    }
+    store = new SqliteStorage();
+    store.initialize(source);
+    try {
+      assertEquals("RULES_ACTIVATED", publish(store, List.of(calendar, replacement), 1));
+      assertEquals("STALE_REVISION", publish(store, List.of(calendar, unpublished), 0));
+    } finally {
+      store.close();
+    }
+    // Preserve published generations and an unactivated seal in a schema-62 world.
+    try (var db = DriverManager.getConnection(jdbcUrl);
+        var sql = db.createStatement()) {
+      sql.execute("DROP TABLE registry_listing_bindings");
+      sql.execute("DELETE FROM migration_history WHERE version>62");
+      sql.execute("UPDATE foundation_metadata SET schema_version=62 WHERE singleton=1");
+      sql.execute("PRAGMA user_version=62");
+    }
+    Files.writeString(source.resolve("level.dat"), "disposable complete-world fixture");
+    UpgradeBackup.prepare(source);
+    var upgraded = new SqliteStorage();
+    upgraded.initialize(source);
+    try {
+      assertEquals("LISTING_ID_CONFLICT", publish(upgraded, List.of(calendar, former), 2));
+      assertEquals("LISTING_ID_CONFLICT", publish(upgraded, List.of(calendar, replacement), 2));
+      assertEquals(
+          "LISTING_ID_CONFLICT",
+          publish(upgraded, List.of(calendar, listing.replace("|original|", "|other|")), 2));
+      assertEquals(2, RegistryPublication.latest(upgraded));
+      assertEquals(
+          "RULES_ACTIVATED",
+          publish(
+              upgraded,
+              List.of(
+                  calendar,
+                  listing.replace("|0.01|", "|0.02|"),
+                  unpublished.replace("|original|", "|other|")),
+              2));
+      assertEquals("LISTING_ID_CONFLICT", publish(upgraded, List.of(calendar, unpublished), 3));
+    } finally {
+      upgraded.close();
     }
   }
 

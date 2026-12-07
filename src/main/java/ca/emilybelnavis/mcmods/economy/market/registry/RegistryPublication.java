@@ -261,62 +261,71 @@ public final class RegistryPublication {
                   1);
           if (seals.isEmpty())
             return new JournalEngine.Retry(new Journal.Result(1, "RULES_UNSEALED", ""));
-          if (prior > 0 && !preservesListingIdentities(reads, seals.getFirst()))
-            return reject("LISTING_ID_CONFLICT");
+          var newBindings = listingBindings(sealedRows(reads, seals.getFirst()));
+          if (!removeMatchingBindings(reads, newBindings)) return reject("LISTING_ID_CONFLICT");
           String generation = Long.toString(prior + 1);
           String effective = Long.toString(boundary);
           return commit(
               ACTIVATE,
               String.join("|", digest, generation, effective, reason),
               "RULES_ACTIVATED",
-              tx ->
+              tx -> {
+                for (var entry : newBindings.entrySet()) {
+                  var binding = entry.getValue();
                   tx.execute(
-                      "INSERT INTO registry_rule_generations VALUES(?,?,?,?,?,?)",
-                      List.of(
-                          generation,
-                          effective,
-                          digest,
-                          reason,
-                          Journal.actorKey(actor),
-                          operation.toString())));
+                      "INSERT INTO registry_listing_bindings(listing,security,venue) VALUES(?,?,?)",
+                      List.of(entry.getKey(), binding.security(), binding.venue()));
+                }
+                tx.execute(
+                    "INSERT INTO registry_rule_generations VALUES(?,?,?,?,?,?)",
+                    List.of(
+                        generation,
+                        effective,
+                        digest,
+                        reason,
+                        Journal.actorKey(actor),
+                        operation.toString()));
+              });
         });
   }
 
-  private record Binding(String security, String venue) {}
+  record Binding(String security, String venue) {}
 
-  // Use only published seals, including generations that predate identity validation.
-  // Compare each distinct manifest once, even if it was published several times.
-  private static boolean preservesListingIdentities(
-      JournalEngine.ReadView reads, Map<String, String> candidate) {
-    var bindings = new HashMap<String, Binding>();
-    for (String row : sealedRows(reads, candidate)) {
-      if (!row.startsWith("LISTING|")) continue;
-      String[] fields = row.split("\\|", 5);
-      bindings.put(fields[1], new Binding(fields[2], fields[3]));
+  static Map<String, Binding> listingBindings(List<String> rows) {
+    var bindings = new LinkedHashMap<String, Binding>();
+    for (String row : rows) {
+      if (row.startsWith("LISTING|")) {
+        String[] fields = row.split("\\|", 5);
+        bindings.put(fields[1], new Binding(fields[2], fields[3]));
+      }
     }
-    if (bindings.isEmpty()) return true;
-    String after = "";
-    while (true) {
+    return bindings;
+  }
+
+  // Remove already-published bindings so only new IDs are inserted by the activation transaction.
+  private static boolean removeMatchingBindings(
+      JournalEngine.ReadView reads, Map<String, Binding> incoming) {
+    var ids = List.copyOf(incoming.keySet());
+    // FoundationStore permits at most 256 parameters per statement.
+    for (int start = 0; start < ids.size(); start += 256) {
+      var batch = ids.subList(start, Math.min(start + 256, ids.size()));
+      String placeholders = String.join(",", Collections.nCopies(batch.size(), "?"));
       var published =
           reads.query(
-              "SELECT digest,row_count,chunks FROM registry_rule_seals WHERE digest>? AND digest<>?"
-                  + " AND digest IN (SELECT digest FROM registry_rule_generations)"
-                  + " ORDER BY digest LIMIT 32",
-              List.of(after, candidate.get("digest")),
-              32);
-      for (var seal : published) {
-        for (String row : sealedRows(reads, seal)) {
-          if (!row.startsWith("LISTING|")) continue;
-          String[] fields = row.split("\\|", 5);
-          var bound = bindings.get(fields[1]);
-          if (bound != null
-              && (!bound.security().equals(fields[2]) || !bound.venue().equals(fields[3])))
-            return false;
-        }
+              "SELECT listing, MIN(security) AS security, MIN(venue) AS venue, COUNT(*) AS variants"
+                  + " FROM registry_listing_bindings WHERE listing IN ("
+                  + placeholders
+                  + ") GROUP BY listing",
+              batch,
+              batch.size());
+      for (var row : published) {
+        var binding = incoming.remove(row.get("listing"));
+        if (!"1".equals(row.get("variants"))
+            || !binding.security().equals(row.get("security"))
+            || !binding.venue().equals(row.get("venue"))) return false;
       }
-      if (published.size() < 32) return true;
-      after = published.getLast().get("digest");
     }
+    return true;
   }
 
   private static List<Map<String, String>> head(JournalEngine.ReadView reads) {
@@ -384,8 +393,7 @@ public final class RegistryPublication {
             manifest));
   }
 
-  private static List<String> sealedRows(
-      JournalEngine.ReadView reads, Map<String, String> release) {
+  static List<String> sealedRows(JournalEngine.ReadView reads, Map<String, String> release) {
     String digest = release.get("digest");
     int count = Integer.parseInt(release.get("row_count"));
     var hashes = release.get("chunks").split(",", -1);
