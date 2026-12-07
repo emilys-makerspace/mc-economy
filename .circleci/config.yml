@@ -1,44 +1,131 @@
 version: 2.1
-setup: true
 
 orbs:
-  continuation: circleci/continuation@1.0.0
+  codecov: codecov/codecov@6.1.0
 
 jobs:
-  select-source-changes:
+  test:
+    # The complete JUnit suite is split across four fixed workers.
+    parallelism: 4
+    resource_class: large
     docker:
-      - image: cimg/base:stable
-    resource_class: small
+      - image: cimg/openjdk:21.0
     environment:
-      PUSH_BASE: << pipeline.event.github.before >>
-      PREVIOUS_BUILD: << pipeline.git.base_revision >>
+      PYTHONDONTWRITEBYTECODE: "1"
     steps:
-      - checkout:
-          method: full
+      - checkout
       - run:
-          name: Select changes under src/
+          name: Prepare test and coverage directories
+          command: mkdir -p build/circleci/junit build/circleci/batches coverage
+      - run:
+          name: Run the complete JUnit suite with static four-way splitting
+          when: always
           command: |
-            if [[ "$PUSH_BASE" =~ ^[0-9a-f]{40}$ && ! "$PUSH_BASE" =~ ^0+$ ]]; then
-              base="$PUSH_BASE"
-            elif [[ "$PREVIOUS_BUILD" =~ ^[0-9a-f]{40}$ ]]; then
-              base="$PREVIOUS_BUILD"
-            elif [[ "$CIRCLE_BRANCH" != main ]]; then
-              base=$(git merge-base origin/main HEAD)
-            elif git rev-parse --verify HEAD^ >/dev/null 2>&1; then
-              base=HEAD^
-            else
-              base=$(git hash-object -w -t tree /dev/null)
+            if bash .circleci/run-full-tests.sh; then result=0; else result=$?; fi
+            printf '%s\n' "$result" > build/circleci/junit.status
+      - run:
+          name: Preserve this node's JUnit execution data
+          when: always
+          command: |
+            node_dir="coverage/node-${CIRCLE_NODE_INDEX}"
+            mkdir -p "$node_dir"
+            find build/circleci/batches -name '*.exec' -type f -print0 |
+              while IFS= read -r -d '' source; do
+                destination="$node_dir/${source#build/circleci/}"
+                mkdir -p "$(dirname "$destination")"
+                cp "$source" "$destination"
+              done
+            if [[ -f build/circleci/all-tests.txt ]]; then cp build/circleci/all-tests.txt "$node_dir/all-tests.txt"; fi
+            if [[ -f build/circleci/node-tests.txt ]]; then cp build/circleci/node-tests.txt "$node_dir/selected-tests.txt"; fi
+            mkdir -p "$node_dir/junit"
+            find build/circleci/junit -name '*.xml' -type f -exec cp {} "$node_dir/junit/" \;
+            cp build/circleci/junit.status "$node_dir/"
+            printf '%s\n' "$CIRCLE_NODE_INDEX" > "$node_dir/node.txt"
+      - persist_to_workspace:
+          root: .
+          paths:
+            - coverage
+      - store_test_results:
+          path: build/circleci/junit
+      - store_artifacts:
+          path: build/circleci/junit
+      - store_artifacts:
+          path: build/circleci/all-tests.txt
+      - store_artifacts:
+          path: build/circleci/node-tests.txt
+      - store_artifacts:
+          path: build/circleci/batches
+      - run:
+          name: Fail the node if JUnit failed
+          when: always
+          command: |
+            if [[ ! -f build/circleci/junit.status ]] || [[ "$(cat build/circleci/junit.status)" != 0 ]]; then
+              echo "JUnit failed or did not complete; see the saved reports and logs." >&2
+              exit 1
             fi
-            if git diff --quiet "$base" HEAD -- src/; then
-              circleci-agent step halt
-            else
-              status=$?
-              if [[ "$status" != 1 ]]; then exit "$status"; fi
+  client-coverage:
+    docker:
+      - image: cimg/openjdk:21.0
+    resource_class: large
+    environment:
+      LIBGL_ALWAYS_SOFTWARE: "true"
+      ALSOFT_DRIVERS: "null"
+    steps:
+      - checkout
+      - run:
+          name: Install the virtual display and Mesa software renderer
+          command: |
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 libxrandr2 libxi6 libxcursor1 libxinerama1 libxxf86vm1
+      - run:
+          name: Exercise corporate banking, personal banking and physical cash in disposable worlds
+          command: bash .circleci/run-client-coverage.sh
+      - store_artifacts:
+          path: build/circleci/client
+      - persist_to_workspace:
+          root: .
+          paths:
+            - coverage/client
+  aggregate-coverage:
+    docker:
+      - image: cimg/openjdk:21.0
+    steps:
+      - checkout
+      - attach_workspace:
+          at: .
+      - run:
+          name: Aggregate coverage from JUnit and Minecraft clients
+          command: |
+            # Still produce diagnostic HTML when inputs are incomplete, but never publish it as full coverage.
+            set +e
+            python3 .circleci/verify-coverage-inputs.py coverage
+            inputs_status=$?
+            ./gradlew jacocoTestReport -x test -I .circleci/gradle-tests.init.gradle -PcircleciAggregateDir=coverage
+            report_status=$?
+            if (( inputs_status != 0 || report_status != 0 )); then exit 1; fi
+      - store_artifacts:
+          path: build/reports/jacoco/test/html
+      - store_artifacts:
+          path: build/reports/jacoco/test/jacocoTestReport.xml
+      - codecov/upload:
+          files: build/reports/jacoco/test/jacocoTestReport.xml
+      - run:
+          name: Upload JaCoCo coverage to Codacy
+          command: |
+            if [[ -z "${CODACY_PROJECT_TOKEN:-}" ]]; then
+              echo "Skipping Codacy coverage upload because CODACY_PROJECT_TOKEN is unavailable."
+              exit 0
             fi
-      - continuation/continue:
-          configuration_path: .circleci/source.yml
-
+            curl --fail --silent --show-error --location https://coverage.codacy.com/get.sh |
+              bash -s -- report -r build/reports/jacoco/test/jacocoTestReport.xml --commit-uuid "$CIRCLE_SHA1"
 workflows:
-  select:
+  test:
     jobs:
-      - select-source-changes
+      - test
+      - client-coverage
+      - aggregate-coverage:
+          requires:
+            - client-coverage
+            - test:
+                - success
+                - failed
