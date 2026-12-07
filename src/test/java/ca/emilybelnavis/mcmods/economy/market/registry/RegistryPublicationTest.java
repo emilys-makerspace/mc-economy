@@ -1,0 +1,163 @@
+package ca.emilybelnavis.mcmods.economy.market.registry;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import ca.emilybelnavis.mcmods.economy.api.Identifiers.PlayerId;
+import ca.emilybelnavis.mcmods.economy.journal.Journal;
+import ca.emilybelnavis.mcmods.economy.storage.SqliteStorage;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class RegistryPublicationTest {
+  @TempDir Path world;
+  private final PlayerId operator = new PlayerId(UUID.randomUUID());
+
+  @Test
+  void reviewedGenerationSurvivesReopenAndResolvesAtItsEffectiveBoundary() throws Exception {
+    var bundled = RegistryManifest.compile(VenueCalendar.bundledRows());
+    var calendar = bundled.calendar();
+    assertEquals(
+        VenueCalendar.Status.OPEN, calendar.lookup("nyse", time("2026-11-27T14:30:00Z")).status());
+    assertEquals(
+        VenueCalendar.Status.CLOSED,
+        calendar.lookup("nyse", time("2026-11-27T18:00:00Z")).status());
+    assertEquals(
+        VenueCalendar.Status.CLOSED,
+        calendar.lookup("nyse", time("2026-11-26T16:00:00Z")).status());
+    assertEquals(
+        VenueCalendar.Status.CALENDAR_UNAVAILABLE,
+        calendar.lookup("nyse", time("2030-11-27T15:00:00Z")).status());
+
+    var store = new SqliteStorage();
+    UUID operation = UUID.randomUUID();
+    long now = time("2026-11-13T12:00:00Z");
+    var digest = bundled.digest();
+    Journal.Outcome original;
+    store.initialize(world.toRealPath());
+    try {
+      for (int start = 0; start < bundled.rows().size(); start += 16) {
+        var rows = bundled.rows().subList(start, Math.min(start + 16, bundled.rows().size()));
+        assertEquals(
+            Journal.Status.COMMITTED,
+            RegistryPublication.stage(
+                    store, operator, UUID.randomUUID(), () -> true, digest, start, rows)
+                .status());
+      }
+      assertTrue(RegistryPublication.at(store, now).isEmpty());
+      assertEquals(
+          Journal.Status.COMMITTED,
+          RegistryPublication.seal(store, operator, UUID.randomUUID(), () -> true, bundled)
+              .status());
+      original =
+          RegistryPublication.activate(
+              store, operator, operation, () -> true, digest, 0, 0, () -> now, "initial rules");
+      assertEquals(Journal.Status.COMMITTED, original.status());
+      assertTrue(RegistryPublication.at(store, now - 1).isEmpty());
+      assertEquals(digest, RegistryPublication.at(store, now).orElseThrow().digest());
+    } finally {
+      store.close();
+    }
+
+    var reopened = new SqliteStorage();
+    reopened.initialize(world.toRealPath());
+    try {
+      assertEquals(
+          original,
+          RegistryPublication.activate(
+              reopened,
+              operator,
+              operation,
+              () -> true,
+              digest,
+              0,
+              0,
+              () -> now + 1,
+              "initial rules"));
+      assertEquals(
+          "OPERATION_CONFLICT",
+          RegistryPublication.activate(
+                  reopened,
+                  operator,
+                  operation,
+                  () -> true,
+                  digest,
+                  0,
+                  0,
+                  () -> now + 1,
+                  "changed reason")
+              .result()
+              .code());
+      assertTrue(
+          RegistryPublication.recover(reopened, new PlayerId(UUID.randomUUID()), operation)
+              .isEmpty());
+      assertEquals(
+          original, RegistryPublication.recover(reopened, operator, operation).orElseThrow());
+
+      // A sourced correction only changes the rules consulted after publication's effective time.
+      String[] localRule =
+          bundled.rows().stream()
+              .filter(row -> row.startsWith("CAL|nyse|"))
+              .findFirst()
+              .orElseThrow()
+              .split("\\|", -1);
+      localRule[4] = "fixture-closure";
+      localRule[9] = "C";
+      localRule[10] = "-";
+      var corrected = RegistryManifest.compile(List.of(String.join("|", localRule)));
+      assertEquals(
+          Journal.Status.COMMITTED,
+          RegistryPublication.stage(
+                  reopened,
+                  operator,
+                  UUID.randomUUID(),
+                  () -> true,
+                  corrected.digest(),
+                  0,
+                  corrected.rows())
+              .status());
+      assertEquals(
+          Journal.Status.COMMITTED,
+          RegistryPublication.seal(reopened, operator, UUID.randomUUID(), () -> true, corrected)
+              .status());
+      assertNotEquals(
+          Journal.Status.COMMITTED,
+          RegistryPublication.activate(
+                  reopened,
+                  operator,
+                  UUID.randomUUID(),
+                  () -> true,
+                  corrected.digest(),
+                  0,
+                  now + 1000,
+                  () -> now,
+                  "obsolete review")
+              .status());
+      assertEquals(
+          Journal.Status.COMMITTED,
+          RegistryPublication.activate(
+                  reopened,
+                  operator,
+                  UUID.randomUUID(),
+                  () -> true,
+                  corrected.digest(),
+                  1,
+                  now + 1000,
+                  () -> now,
+                  "exceptional closure")
+              .status());
+      assertEquals(digest, RegistryPublication.at(reopened, now + 999).orElseThrow().digest());
+      assertEquals(
+          corrected.digest(), RegistryPublication.at(reopened, now + 1000).orElseThrow().digest());
+    } finally {
+      reopened.close();
+    }
+  }
+
+  private static long time(String value) {
+    return Instant.parse(value).toEpochMilli();
+  }
+}

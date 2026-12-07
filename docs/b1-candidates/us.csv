@@ -1,0 +1,201 @@
+venue,symbol,issuer,displayName,source,rightsStatus,secCik,seedReviewId
+nasdaq,AMZN,AMAZON COM INC,Mineazon,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1018724,mineazon
+nasdaq,WMT,Walmart Inc.,Wallmart,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,104169,wallmart
+nyse,UNH,UNITEDHEALTH GROUP INC,UnitedHearts Group,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,731766,unitedhearts_group
+nasdaq,AAPL,Apple Inc.,Golden Apple,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,320193,golden_apple
+nasdaq,GOOGL,Alphabet Inc.,Alphablock,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1652044,alphablock
+nyse,CVS,CVS HEALTH Corp,CVS Healing,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,64803,cvs_healing
+nyse,BRK-B,BERKSHIRE HATHAWAY INC,Birchshire Hathaway,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1067983,birchshire_hathaway
+nyse,MCK,MCKESSON CORP,McPotion,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,927653,mcpotion
+nyse,XOM,ExxonMobil Holdings Corp,ExxonMagma Holdings,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,2115436,exxonmagma_holdings
+nyse,COR,"Cencora, Inc.",Cencoral,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1140859,cencoral
+nasdaq,MSFT,MICROSOFT CORP,Minecrosoft,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,789019,minecrosoft
+nyse,JPM,JPMORGAN CHASE & CO,JPMorgan Chest,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,19617,jpmorgan_chest
+nasdaq,COST,COSTCO WHOLESALE CORP /NEW,Cobbleco Wholesale,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,909832,cobbleco_wholesale
+nyse,CI,Cigna Group,Signa Shield Group,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1739940,signa_shield_group
+nyse,CAH,CARDINAL HEALTH INC,Cardinal Hearts,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,721371,cardinal_hearts
+nasdaq,NVDA,NVIDIA CORP,Envidia Emeralds,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1045810,envidia_emeralds
+nasdaq,META,"Meta Platforms, Inc.",Meta Portals,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1326801,meta_portals
+nyse,ELV,"Elevance Health, Inc.",Elevance Healing,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1156039,elevance_healing
+nyse,CNC,CENTENE CORP,Centenether,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1071739,centenether
+nyse,BAC,BANK OF AMERICA CORP /DE/,Bank of Overworld,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,70858,bank_of_overworld
+nyse,CVX,CHEVRON CORP,Chevredstone,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,93410,chevredstone
+nyse,F,FORD MOTOR CO,Forge Motor,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,37996,forge_motor
+nasdaq,GM,General Motors Co,General Minecarts,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1467858,general_minecarts
+nyse,C,CITIGROUP INC,Cityblock Group,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,831001,cityblock_group
+nyse,HD,"HOME DEPOT, INC.",Home Deepslate,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,354950,home_deepslate
+nyse,BLK,"BlackRock, Inc.",BlackBlock,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,2012383,blackblock
+nyse,KR,KROGER CO,Cropger,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,56873,cropger
+nyse,VZ,VERIZON COMMUNICATIONS INC,Verizone Signals,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,732712,verizone_signals
+nyse,PSX,Phillips 66,Picklips 66,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1534701,picklips_66
+nyse,MPC,Marathon Petroleum Corp,Marathon Lava,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1510295,marathon_lava
+nasdaq,SNEX,StoneX Group Inc.,StoneXP Group,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,913760,stonexp_group
+nyse,SCHW,SCHWAB CHARLES CORP,Charles Shulker,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,316709,charles_shulker
+nyse,HUM,HUMANA INC,Humanapple,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,49071,humanapple
+nyse,T,AT&T INC.,ATandTorch,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,732717,atandtorch
+nyse,GS,GOLDMAN SACHS GROUP INC,Goldman Stacks Group,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,886982,goldman_stacks_group
+nasdaq,CMCSA,COMCAST CORP,Cobblecast,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1166691,cobblecast
+nyse,WFC,WELLS FARGO & COMPANY/MN,Wells Farmland,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,72971,wells_farmland
+nyse,MS,MORGAN STANLEY,Morgan Stoneley,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,895421,morgan_stoneley
+nyse,VLO,VALERO ENERGY CORP/TX,Valore Energy,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1035002,valore_energy
+nyse,DELL,Dell Technologies Inc.,Delve Technologies,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1571996,delve_technologies
+nyse,TGT,TARGET CORP,Target Block,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,27419,target_block
+nasdaq,TSLA,"Tesla, Inc.",Teslava,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1318605,teslava
+nyse,DIS,Walt Disney Co,Walt Disnether,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1744489,walt_disnether
+nyse,JNJ,JOHNSON & JOHNSON,Johnson and Potions,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,200406,johnson_and_potions
+nasdaq,PEP,PEPSICO INC,PepsiCocoa,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,77476,pepsicocoa
+nyse,BA,BOEING CO,Boating,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,12927,boating
+nyse,UPS,UNITED PARCEL SERVICE INC,United Parcel Shulkers,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1090727,united_parcel_shulkers
+nyse,RTX,RTX Corp,RedstoneTX,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,101829,redstonetx
+nyse,FDX,FEDEX CORP,FedChest,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1048911,fedchest
+nyse,PGR,PROGRESSIVE CORP/OH/,Progressive Protection,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,80661,progressive_protection
+nyse,LOW,LOWES COMPANIES INC,Lode's,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,60667,lode_s
+nyse,PG,PROCTER & GAMBLE Co,Procter and Gravel,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,80424,procter_and_gravel
+nyse,SYY,SYSCO CORP,Seedsco,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,96021,seedsco
+nyse,AXP,AMERICAN EXPRESS CO,Overworld Express,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,4962,overworld_express
+nyse,ACI,"Albertsons Companies, Inc.",Albertspawns,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1646972,albertspawns
+nyse,ADM,Archer-Daniels-Midland Co,Archer Daniels Farmland,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,7084,archer_daniels_farmland
+nyse,MET,METLIFE INC,MobLife,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1099219,moblife
+nyse,HCA,"HCA Healthcare, Inc.",HCA Heartcare,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,860730,hca_heartcare
+nyse,LMT,LOCKHEED MARTIN CORP,Blockheed Martin,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,936468,blockheed_martin
+nyse,COF,CAPITAL ONE FINANCIAL CORP,Capital Ore Financial,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,927628,capital_ore_financial
+nyse,ALL,ALLSTATE CORP,Allbiome,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,899051,allbiome
+nyse,CAT,CATERPILLAR INC,Cavepillar,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,18230,cavepillar
+nyse,IBM,INTERNATIONAL BUSINESS MACHINES CORP,International Block Machines,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,51143,international_block_machines
+nyse,LLY,ELI LILLY & Co,Elytra Lily,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,59478,elytra_lily
+nyse,MRK,"Merck & Co., Inc.",Merckraft,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,310158,merckraft
+nasdaq,AVGO,Broadcom Inc.,Broadcobble,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1730168,broadcobble
+nyse,DAL,"DELTA AIR LINES, INC.",Delta Elytra Lines,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,27904,delta_elytra_lines
+nyse,PFE,PFIZER INC,Pfixer Potions,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,78003,pfixer_potions
+nyse,SNX,TD SYNNEX CORP,TD Synnether,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1177394,td_synnether
+nyse,COP,CONOCOPHILLIPS,ConocoPicklips,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1163165,conocopicklips
+nasdaq,GLXY,Galaxy Digital Inc.,Galaxy Redstone,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1859392,galaxy_redstone
+nyse,ABBV,AbbVie Inc.,AbbVine,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1551152,abbvine
+nyse,PRU,PRUDENTIAL FINANCIAL INC,Prudential Emeralds,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1137774,prudential_emeralds
+nyse,TJX,TJX COMPANIES INC /DE/,TJXP,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,109198,tjxp
+nyse,PFGC,Performance Food Group Co,Performance Feast Group,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1618673,performance_feast_group
+nasdaq,UAL,"United Airlines Holdings, Inc.",United Elytra Holdings,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,100517,united_elytra_holdings
+nyse,ORCL,ORACLE CORP,Oreacle,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1341439,oreacle
+nasdaq,CSCO,"CISCO SYSTEMS, INC.",Disco Redstone Systems,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,858877,disco_redstone_systems
+nyse,HPQ,HP INC,HPick,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,47217,hpick
+nasdaq,CHTR,"Charter Communications, Inc.",Charter Beacons,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1091667,charter_beacons
+nasdaq,AAL,American Airlines Group Inc.,Overworld Elytra Group,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,6201,overworld_elytra_group
+nyse,TSN,"TYSON FOODS, INC.",Tyson Stews,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,100493,tyson_stews
+nasdaq,INTC,INTEL CORP,Ingotel,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,50863,ingotel
+nyse,INGM,Ingram Micro Holding Corp,Ingram Minecro Holding,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1897762,ingram_minecro_holding
+nyse,GD,GENERAL DYNAMICS CORP,General Dynamites,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,40533,general_dynamites
+nyse,UBER,"Uber Technologies, Inc",Uber Minecarts,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1543151,uber_minecarts
+nyse,TRV,"TRAVELERS COMPANIES, INC.",Travelers Totems,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,86312,travelers_totems
+nyse,BMY,BRISTOL MYERS SQUIBB CO,Bristol-Miners Squid,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,14272,bristol_miners_squid
+nyse,KO,COCA COLA CO,Cocoa-Cola,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,21344,cocoa_cola
+nyse,NKE,"NIKE, Inc.",Nethike,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,320187,nethike
+nyse,GE,GENERAL ELECTRIC CO,GE Elytraspace,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,40545,ge_elytraspace
+nyse,DE,DEERE & CO,Deepslate Deere,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,315189,deepslate_deere
+nyse,MOH,"MOLINA HEALTHCARE, INC.",Molina Heartcare,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1179929,molina_heartcare
+nasdaq,NFLX,NETFLIX INC,Netherflix,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1065280,netherflix
+nyse,TMO,THERMO FISHER SCIENTIFIC INC.,Thermo Fisher Alchemy,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,97745,thermo_fisher_alchemy
+nyse,ABT,ABBOTT LABORATORIES,Abbot Brewing Laboratories,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1800,abbot_brewing_laboratories
+nasdaq,QCOM,QUALCOMM INC/DE,Quartzcomm,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,804328,quartzcomm
+nyse,V,VISA INC.,Villager Visa,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1403161,
+nyse,MA,Mastercard Inc,Master Crafter,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1141391,
+nyse,PM,Philip Morris International Inc.,Philip Magma,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1413329,
+nyse,GEV,GE Vernova Inc.,Golem Vernova,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1996810,
+nyse,APH,AMPHENOL CORP /DE/,Amphen Ore,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,820313,
+nyse,MCD,MCDONALDS CORP,MineDonald's,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,63908,
+nyse,UNP,UNION PACIFIC CORP,Union Powered Rail,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,100885,
+nyse,NEE,NEXTERA ENERGY INC,Next Ember Energy,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,753308,
+nyse,CRM,"Salesforce, Inc.",Sales Forge,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1108524,
+nyse,DHR,DANAHER CORP /DE/,Danaher Dispensers,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,313616,
+nyse,BX,Blackstone Inc.,Blackstone Bastion,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1393818,
+nyse,SPGI,S&P Global Inc.,Spawner Ratings,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,64040,
+nyse,MO,"ALTRIA GROUP, INC.",Alt Ore,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,764180,
+nyse,PH,Parker-Hannifin Corp,Parker Pistons,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,76334,
+nyse,SYK,STRYKER CORP,Stryker Potions,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,310764,
+nyse,NEM,NEWMONT Corp /DE/,New Mountain Mining,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1164727,
+nyse,SO,SOUTHERN CO,Southern Redstone Power,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,92122,
+nyse,DUK,Duke Energy CORP,Duke Dynamo,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1326160,
+nyse,ICE,"Intercontinental Exchange, Inc.",Intercontinental Ice,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1571949,
+nyse,MMM,3M CO,Three Mine Materials,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,66740,
+nyse,PWR,"QUANTA SERVICES, INC.",Quanta Repeaters,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1050915,
+nyse,WM,WASTE MANAGEMENT INC,Waste Minecarts,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,823768,
+nyse,EMR,EMERSON ELECTRIC CO,Emerson Signals,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,32604,
+nyse,MSI,"Motorola Solutions, Inc.",Motorola Shields,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,68505,
+nasdaq,MU,MICRON TECHNOLOGY INC,Micron Memory Blocks,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,723125,
+nasdaq,AMD,ADVANCED MICRO DEVICES INC,Advanced Mine Devices,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,2488,
+nasdaq,PLTR,Palantir Technologies Inc.,Palantir Ender Eyes,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1321655,
+nasdaq,PANW,Palo Alto Networks Inc,Palo Alto Firewalls,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1327567,
+nasdaq,AMAT,APPLIED MATERIALS INC /DE,Applied Mine Materials,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,6951,
+nasdaq,TXN,TEXAS INSTRUMENTS INC,Terracotta Instruments,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,97476,
+nasdaq,LRCX,LAM RESEARCH CORP,Lam Redstone Research,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,707549,
+nasdaq,AMGN,AMGEN INC,Amgen Apothecary,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,318154,
+nasdaq,CRWD,"CrowdStrike Holdings, Inc.",CreeperStrike,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1535527,
+nasdaq,GILD,"GILEAD SCIENCES, INC.",Golden Gilead,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,882095,
+nasdaq,KLAC,KLA CORP,Kiln Logic,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,319201,
+nasdaq,TMUS,"T-Mobile US, Inc.",T-Portal Mobile,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1283699,
+nasdaq,ADI,ANALOG DEVICES INC,Analogue Redstone Devices,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,6281,
+nasdaq,ISRG,INTUITIVE SURGICAL INC,Intuitive Shears,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1035267,
+nasdaq,APP,AppLovin Corp,App Golem,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1751008,
+nasdaq,MRVL,"Marvell Technology, Inc.",Marvellous Circuits,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1835632,
+nasdaq,VRTX,VERTEX PHARMACEUTICALS INC / MA,Vertex Vials,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,875320,
+nasdaq,IBKR,"Interactive Brokers Group, Inc.",Interactive Villager Brokers,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1381197,
+nasdaq,WDC,WESTERN DIGITAL CORP,Western Data Chests,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,106040,
+nasdaq,SBUX,STARBUCKS CORP,Star Buckets,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,829224,
+nasdaq,ADP,AUTOMATIC DATA PROCESSING INC,Automatic Dispenser Payroll,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,8670,
+nasdaq,CME,CME GROUP INC.,Chicago Mine Exchange,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1156375,
+nasdaq,BKNG,Booking Holdings Inc.,Booking Beds,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1075531,
+nasdaq,ABNB,"Airbnb, Inc.",Air Bed and Beacon,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1559720,
+nasdaq,MAR,MARRIOTT INTERNATIONAL INC /MD/,Marriott Manor,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1048286,
+nasdaq,FTNT,"Fortinet, Inc.",Fortinether,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1262039,
+nasdaq,SNDK,Sandisk Corp,Sand Disk,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,2023554,
+nasdaq,REGN,"REGENERON PHARMACEUTICALS, INC.",Regen Brews,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,872589,
+nasdaq,EQIX,EQUINIX INC,Equinix End Nodes,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1101239,
+nasdaq,MRNA,"Moderna, Inc.",Modern Alchemy,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1682852,
+nasdaq,CSX,CSX CORP,Chest Rail Express,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,277948,
+nasdaq,CTAS,CINTAS CORP,Cintas Capes,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,723254,
+nasdaq,CEG,Constellation Energy Corp,Constellation Glowstone,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1868275,
+nasdaq,ADBE,ADOBE INC.,Adobe Clay,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,796343,
+nasdaq,CDNS,CADENCE DESIGN SYSTEMS INC,Cadence Comparators,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,813672,
+nasdaq,MDLZ,"Mondelez International, Inc.",Mondelez Cookies,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1103982,
+nasdaq,HLT,Hilton Worldwide Holdings Inc.,Hilton Lodges,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1585689,
+nasdaq,SNPS,SYNOPSYS INC,Synopsys Signals,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,883241,
+nasdaq,MNST,Monster Beverage Corp,Monster Spawner Drinks,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,865752,
+nasdaq,ORLY,O REILLY AUTOMOTIVE INC,Oreilly Minecart Parts,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,898173,
+nasdaq,HON,HONEYWELL INTERNATIONAL INC,Honeywell Hives,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,773840,
+nasdaq,DASH,"DoorDash, Inc.",Door Dashers,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1792789,
+nasdaq,INTU,INTUIT INC.,Intuit Emerald Books,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,896878,
+nasdaq,MPWR,"MONOLITHIC POWER SYSTEMS, INC.",Monolithic Redstone Power,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1280452,
+nasdaq,AEP,AMERICAN ELECTRIC POWER CO INC,American Ember Power,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,4904,
+nasdaq,ROST,"ROSS STORES, INC.",Ross Armour Stands,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,745732,
+nasdaq,HOOD,"Robinhood Markets, Inc.",Robin Hood Traders,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1783879,
+nasdaq,DDOG,"Datadog, Inc.",Datadog Wolves,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1561550,
+nasdaq,NDAQ,"NASDAQ, INC.",Netherdaq,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1120193,
+nasdaq,FAST,FASTENAL CO,Fastenal Fences,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,815556,
+nasdaq,PCAR,PACCAR INC,Paccar Powered Carts,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,75362,
+nasdaq,IDXX,IDEXX LABORATORIES INC /DE,Idexx Wolf Health,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,874716,
+nasdaq,LITE,Lumentum Holdings Inc.,Lumentum Lanterns,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1633978,
+nasdaq,FANG,"Diamondback Energy, Inc.",Diamondback Drilling,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1539838,
+nasdaq,XEL,XCEL ENERGY INC,Xcel Lightning,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,72903,
+nasdaq,ADSK,"Autodesk, Inc.",Auto Craft Desk,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,769397,
+nasdaq,PYPL,"PayPal Holdings, Inc.",Pay Pearl,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1633917,
+nasdaq,BKR,Baker Hughes Co,Baker Hopper Services,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1701605,
+nasdaq,KDP,Keurig Dr Pepper Inc.,Dripstone Pepper,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1418135,
+nasdaq,ROP,ROPER TECHNOLOGIES INC,Roper Repeaters,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,882835,
+nasdaq,EBAY,EBAY INC,Ender Bay,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1065088,
+nasdaq,EXC,EXELON CORP,Exelon Sparks,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1109357,
+nasdaq,NTRA,"Natera, Inc.",Natera Saplings,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1604821,
+nasdaq,TTWO,TAKE TWO INTERACTIVE SOFTWARE INC,Take Two Totems,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,946581,
+nasdaq,ZS,"Zscaler, Inc.",Zscaler Shields,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1713683,
+nasdaq,WDAY,"Workday, Inc.",Workday Villagers,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1327811,
+nasdaq,PAYX,PAYCHEX INC,Pay Chest,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,723531,
+nasdaq,ALAB,"Astera Labs, Inc.",Astera Linkstones,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1736297,
+nasdaq,TER,"TERADYNE, INC",Teradyne Test Blocks,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,97210,
+nasdaq,FOXA,Fox Corp,Fox Den Studios,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1754301,
+nasdaq,GEHC,GE HealthCare Technologies Inc.,Golem Health Care,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1932393,
+nasdaq,BIIB,BIOGEN INC.,Biomegen,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,875045,
+nasdaq,ODFL,"OLD DOMINION FREIGHT LINE, INC.",Old Dominion Freight Rails,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,878927,
+nasdaq,INSM,INSMED Inc,Insmed Infirmary,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1104506,
+nasdaq,MCHP,MICROCHIP TECHNOLOGY INC,Microchip Mineworks,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,827054,
+nasdaq,NTAP,"NetApp, Inc.",Nether Data Storage,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1002047,
+nasdaq,STLD,STEEL DYNAMICS INC,Steel Dynamics Forge,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1022671,
+nasdaq,ILMN,"ILLUMINA, INC.",Illumina Glow Labs,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,1110803,
+nyse,ECL,ECOLAB INC.,Ecolab Waterworks,https://www.sec.gov/files/company_tickers_exchange.json,SEC_PUBLIC_REFERENCE,31462,

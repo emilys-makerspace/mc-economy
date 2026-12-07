@@ -8,7 +8,7 @@ import java.util.UUID;
 /** Ordered trusted SQL; the complete pending chain shares one transaction. */
 final class SchemaMigrations {
   static final int MINIMUM_SUPPORTED = 1;
-  static final int CURRENT = 60;
+  static final int CURRENT = 62;
   static final int APPLICATION_ID = 0x45434F4E;
 
   record Migration(int version, String name, List<String> statements) {
@@ -215,7 +215,15 @@ final class SchemaMigrations {
           new Migration(
               60,
               "corporate identifiers, share capital and cards",
-              CorporationSchema.capitalStatements()));
+              CorporationSchema.capitalStatements()),
+          new Migration(
+              61,
+              "versioned market registry rules",
+              ca.emilybelnavis.mcmods.economy.market.registry.RegistryPublication.statements()),
+          new Migration(
+              62,
+              "reviewed market catalog generations",
+              ca.emilybelnavis.mcmods.economy.market.registry.CatalogPublication.statements()));
 
   private static List<String> overdraftStatements() {
     var statements = new java.util.ArrayList<String>();

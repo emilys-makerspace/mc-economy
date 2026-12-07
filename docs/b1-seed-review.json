@@ -1,0 +1,968 @@
+{
+  "format": "b1-seed-review-v1",
+  "cutoff": "2026-11-13",
+  "ledgerSha256": "3ab96d55d3e1ad0e6b187c2dc71c32a55b9265481e1a778deed150e207c5e0b9",
+  "historical": {
+    "gitCommit": "75fd816ce880919111fea25dbaa17c9084184216",
+    "artifacts": {
+      "catalog": {
+        "path": "src/main/resources/data/economy/finance/stocks.json",
+        "gitBlob": "a5af687a619c00847d12fb898d105d4f1c1b32e1",
+        "sha256": "03e5bc55153a5dbe90d19f5e96581a020adcb67a788f1aa2fa86946dce5f64d4"
+      },
+      "importer": {
+        "path": "tools/import_stock_prices.py",
+        "gitBlob": "a8ee4ed5f7b8f1ff8905fa45220fd767022cf7bf",
+        "sha256": "65cda9a012a1a183ff1d21af5d5d6db235b4c20d846ed49a59386d7cb54e790d"
+      },
+      "sourceDocs": {
+        "path": "docs/stock-data.md",
+        "gitBlob": "613e9ac45987dad34130f127d813a9fff4fe1bd2",
+        "sha256": "d131db0c41c4cfdcfdaccb7664586edba9ac2baa77b1ae6089160efbbde8ebb4"
+      },
+      "repositoryLicense": {
+        "path": "LICENSE",
+        "gitBlob": "581aedb1d3d62c7910ae106a060c031e2441e080",
+        "sha256": "83cf476a5e8b697784baca4a2e748a9cdeb73d0212e85190cbc9ed0e8a004777"
+      }
+    },
+    "catalogSchema": 1,
+    "sourceList": "https://us500.com/fortune-500-companies",
+    "sourceListEdition": "2026",
+    "priceDate": "2025-12-31",
+    "sourceCurrency": "USD",
+    "sourcePriceField": "indicators.quote.close",
+    "sourceDateZone": "America/New_York",
+    "fx": {
+      "source": "https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?start_date=2025-12-31&end_date=2025-12-31",
+      "provider": "Bank of Canada",
+      "series": "FXUSDCAD",
+      "observationDate": "2025-12-31",
+      "type": "daily average",
+      "cadPerUsd": "1.3706",
+      "conversion": "USD raw close rounded to USD cents HALF_UP, multiplied by 1.3706 CAD/USD and 100, then rounded to a whole CAD minor unit HALF_UP."
+    },
+    "reviewedRights": {
+      "originalRankSource": {
+        "status": "REDISTRIBUTION_UNVERIFIED",
+        "terms": "https://us500.com/disclaimer"
+      },
+      "historicalCloses": {
+        "status": "REDISTRIBUTION_UNVERIFIED",
+        "terms": "https://legal.yahoo.com/ca/en/yahoo/terms/otos/",
+        "detail": "No written Yahoo or upstream market-data redistribution permission accompanies the recovered catalog."
+      },
+      "historicalFX": {
+        "status": "CONDITIONAL_TERMS",
+        "terms": "https://www.bankofcanada.ca/terms/",
+        "detail": "Bank of Canada attribution, accuracy, modifications and paid-use notice conditions apply. The Bank identifies LSEG as its underlying quote source."
+      }
+    }
+  },
+  "candidates": [
+    {
+      "id": "mineazon",
+      "ticker": "AMZN",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/947263/000114036126044673/ef20085719_424b2.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "wallmart",
+      "ticker": "WMT",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000154/wmt-20260731.htm",
+      "source": "https://finance.yahoo.com/quote/WMT/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "unitedhearts_group",
+      "ticker": "UNH",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000255/unh-20261013.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/947263/000114036126044051/ef20085705_424b2.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "golden_apple",
+      "ticker": "AAPL",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000018/aapl-20260730.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/9631/000183988226056759/bns_424b2-38716.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "alphablock",
+      "ticker": "GOOGL",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000071/goog-20260630.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/947263/000114036126044673/ef20085719_424b2.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "cvs_healing",
+      "ticker": "CVS",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000107/cvs-20261104.htm",
+      "source": "https://finance.yahoo.com/quote/CVS/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "birchshire_hathaway",
+      "ticker": "BRK-B",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526452530/brka-20261107.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/947263/000114036126044051/ef20085705_424b2.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "mcpotion",
+      "ticker": "MCK",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/927653/000092765326000281/mck-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/MCK/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "exxonmagma_holdings",
+      "ticker": "XOM",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/2115436/000211543626000018/xom-20261030.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/1666268/000183988226056960/ms19777_424b2-38980.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "cencoral",
+      "ticker": "COR",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1140859/000114085926000034/cor-20260630.htm",
+      "source": "https://finance.yahoo.com/quote/COR/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "minecrosoft",
+      "ticker": "MSFT",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/1665650/000121390026121300/ea0312488-01_424b2.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "jpmorgan_chest",
+      "ticker": "JPM",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/19617/000162828026054343/jpm-20260630.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/312070/000095010326017669/dp257003_424b2-10077barc.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "cobbleco_wholesale",
+      "ticker": "COST",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000084/cost-20260924.htm",
+      "source": "https://finance.yahoo.com/quote/COST/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "signa_shield_group",
+      "ticker": "CI",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1739940/000173994026000071/ci-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/CI/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "cardinal_hearts",
+      "ticker": "CAH",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/721371/000072137126000043/cah-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/CAH/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "envidia_emeralds",
+      "ticker": "NVDA",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000078/nvda-20260902.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/947263/000114036126044673/ef20085719_424b2.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "meta_portals",
+      "ticker": "META",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026050596/meta-20260729.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/1665650/000121390026121300/ea0312488-01_424b2.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "elevance_healing",
+      "ticker": "ELV",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1156039/000115603926000071/elv-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/ELV/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "centenether",
+      "ticker": "CNC",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1071739/000107173926000172/cnc-20260916.htm",
+      "source": "https://finance.yahoo.com/quote/CNC/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "bank_of_overworld",
+      "ticker": "BAC",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000548/bac-20260930.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/2151882/000144554626008671/s487.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "chevredstone",
+      "ticker": "CVX",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000188/cvx-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/CVX/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "forge_motor",
+      "ticker": "F",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/37996/000003799626000156/f-20260630.htm",
+      "source": "https://finance.yahoo.com/quote/F/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "general_minecarts",
+      "ticker": "GM",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1467858/000146785826000059/gm-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/GM/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "cityblock_group",
+      "ticker": "C",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/831001/000110465926083383/c-20260714xex99d3.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/2151882/000144554626008671/s487.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "home_deepslate",
+      "ticker": "HD",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/354950/000162828026058715/hd-20260802.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/831001/000095010326017574/dp256953_424b2-us26t1359d.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "blackblock",
+      "ticker": "BLK",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/2012383/000119312526447043/blk-20260930.htm",
+      "source": "https://ir.blackrock.com/stock-information/stock-quote-and-chart/default.aspx",
+      "reason": "The issuer publishes a historical stock quote. Reuse rights for the underlying market data and adjustment basis were not established in this review."
+    },
+    {
+      "id": "cropger",
+      "ticker": "KR",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/56873/000110465926078272/tm2619103d1_8k.htm",
+      "source": "https://finance.yahoo.com/quote/KR/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "verizone_signals",
+      "ticker": "VZ",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/732712/000073271226000052/vz-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/VZ/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "picklips_66",
+      "ticker": "PSX",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1534701/000153470126000037/psx-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/PSX/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "marathon_lava",
+      "ticker": "MPC",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1510295/000151029526000060/mpc-20260804.htm",
+      "source": "https://finance.yahoo.com/quote/MPC/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "stonexp_group",
+      "ticker": "SNEX",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/913760/000091376026000038/R1.htm",
+      "source": "https://finance.yahoo.com/quote/SNEX/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required.",
+      "unitReview": "A three-for-two stock split occurred March 20, 2026. Use post-split units at the cutoff.",
+      "unitSource": "https://www.sec.gov/Archives/edgar/data/913760/000091376026000038/R9.htm"
+    },
+    {
+      "id": "charles_shulker",
+      "ticker": "SCHW",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/316709/000031670926000038/schw-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/SCHW/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "humanapple",
+      "ticker": "HUM",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/49071/000004907126000066/hum-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/HUM/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "atandtorch",
+      "ticker": "T",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/732717/000073271726000372/t-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/T/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "goldman_stacks_group",
+      "ticker": "GS",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/886982/000088698226000532/gs-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/GS/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "cobblecast",
+      "ticker": "CMCSA",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1166691/000162828026042848/cmcsa-20260610.htm",
+      "source": "https://finance.yahoo.com/quote/CMCSA/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "wells_farmland",
+      "ticker": "WFC",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/72971/000007297126000327/wfc-20260930.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/2151882/000144554626008671/s487.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "morgan_stoneley",
+      "ticker": "MS",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/895421/000089542126000293/ms-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/MS/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "valore_energy",
+      "ticker": "VLO",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1035002/000162828026067679/vlo-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/VLO/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "delve_technologies",
+      "ticker": "DELL",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1571996/000119312526387958/d150030d8k.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/886982/000119312526465672/gs-20261117.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "target_block",
+      "ticker": "TGT",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/27419/000002741926000042/tgt-20260801.htm",
+      "source": "https://finance.yahoo.com/quote/TGT/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "teslava",
+      "ticker": "TSLA",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/tsla-20260930.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/831001/000095010326017629/dp257026_424b2-us26s8825.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "walt_disnether",
+      "ticker": "DIS",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1744489/000174448926000057/dis-20260627.htm",
+      "source": "https://finance.yahoo.com/quote/DIS/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "johnson_and_potions",
+      "ticker": "JNJ",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000197/jnj-20260927.htm",
+      "source": "https://finance.yahoo.com/quote/JNJ/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "pepsicocoa",
+      "ticker": "PEP",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/77476/000007747626000050/pep-20261008.htm",
+      "source": "https://finance.yahoo.com/quote/PEP/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "boating",
+      "ticker": "BA",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/12927/000162828026067508/ba-20260930.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/2151876/000144554626008675/s487.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "united_parcel_shulkers",
+      "ticker": "UPS",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1090727/000162828026070246/ups-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/UPS/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "redstonetx",
+      "ticker": "RTX",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000031/rtx-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/RTX/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "fedchest",
+      "ticker": "FDX",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1048911/000104891126000131/fdx-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/FDX/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "progressive_protection",
+      "ticker": "PGR",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/80661/000008066126000379/pgr-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/PGR/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "lode_s",
+      "ticker": "LOW",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000117/R1.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/2154590/000144554626008674/s487.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "energy_hopper",
+      "ticker": "ET",
+      "classification": "CONFLICT",
+      "launchStatus": "HISTORICAL_ONLY",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1276187/000127618726000070/et-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/ET/history/?period1=1794528000&period2=1794614400",
+      "reason": "Energy Transfer common units are limited-partner interests. The October 5 primary transfer to the Texas Stock Exchange also places that primary venue outside the approved quotas. User decision: preserve original history only and keep the approved venue quotas.",
+      "venueChangeSource": "https://www.txse.com/press/texas-stock-exchange-celebrates-move-of-energy-transfer-partnership-s-primary-listings"
+    },
+    {
+      "id": "procter_and_gravel",
+      "ticker": "PG",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/80424/000008042426000103/pg-20260630.htm",
+      "source": "https://finance.yahoo.com/quote/PG/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "seedsco",
+      "ticker": "SYY",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/96021/000009602126000050/syy-20260926.htm",
+      "source": "https://finance.yahoo.com/quote/SYY/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "overworld_express",
+      "ticker": "AXP",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/4962/000000496226000409/axp-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/AXP/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "albertspawns",
+      "ticker": "ACI",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1646972/000164697226000065/aci-20260912.htm",
+      "source": "https://finance.yahoo.com/quote/ACI/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "archer_daniels_farmland",
+      "ticker": "ADM",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/7084/000119312526342579/d102470d8k.htm",
+      "source": "https://finance.yahoo.com/quote/ADM/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "moblife",
+      "ticker": "MET",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1099219/000109921926000062/met-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/MET/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "hca_heartcare",
+      "ticker": "HCA",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/860730/000119312526432665/hca-20261027.htm",
+      "source": "https://finance.yahoo.com/quote/HCA/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "blockheed_martin",
+      "ticker": "LMT",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/936468/000162828026066928/R1.htm",
+      "source": "https://finance.yahoo.com/quote/LMT/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "capital_ore_financial",
+      "ticker": "COF",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/927628/000092762826000134/cof-20260915.htm",
+      "source": "https://finance.yahoo.com/quote/COF/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "allbiome",
+      "ticker": "ALL",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/899051/000089905126000157/all-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/ALL/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "cavepillar",
+      "ticker": "CAT",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/18230/000001823026000046/cat-20260630.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/947263/000114036126044090/ef20085687_424b2.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "international_block_machines",
+      "ticker": "IBM",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/51143/000005114326000095/ibm-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/IBM/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "elytra_lily",
+      "ticker": "LLY",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000104/lly-20261029.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/1114446/000183988226056632/ubs_424b2-38721.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "merckraft",
+      "ticker": "MRK",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000248/mrk-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/MRK/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "broadcobble",
+      "ticker": "AVGO",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000076/avgo-20260902.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/947263/000114036126044673/ef20085719_424b2.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "delta_elytra_lines",
+      "ticker": "DAL",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/27904/000002790426000038/dal-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/DAL/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "pfixer_potions",
+      "ticker": "PFE",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000132/pfe-20261030.htm",
+      "source": "https://finance.yahoo.com/quote/PFE/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "td_synnether",
+      "ticker": "SNX",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1177394/000162828026063314/snx-20260924.htm",
+      "source": "https://finance.yahoo.com/quote/SNX/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "conocopicklips",
+      "ticker": "COP",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1163165/000116316526000045/cop-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/COP/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "galaxy_redstone",
+      "ticker": "GLXY",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1859392/000185939226000112/glxy-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/GLXY/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "abbvine",
+      "ticker": "ABBV",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1551152/000155115226000026/abbv-20260630.htm",
+      "source": "https://finance.yahoo.com/quote/ABBV/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "prudential_emeralds",
+      "ticker": "PRU",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1137774/000113777426000221/pru-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/PRU/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "tjxp",
+      "ticker": "TJX",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/109198/000010919826000051/tjx-20260916.htm",
+      "source": "https://finance.yahoo.com/quote/TJX/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "performance_feast_group",
+      "ticker": "PFGC",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1618673/000119312526363739/pfgc-20260824.htm",
+      "source": "https://finance.yahoo.com/quote/PFGC/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "united_elytra_holdings",
+      "ticker": "UAL",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/319687/000010051726000186/ual-20260930.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/19617/000121390026121431/ea0312671-01_424b2.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "oreacle",
+      "ticker": "ORCL",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526387905/orcl-20260910.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/83246/000110465926129133/tm2628731d315_424b2.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "disco_redstone_systems",
+      "ticker": "CSCO",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/858877/000085887726000021/csco-20260124.htm",
+      "source": "https://finance.yahoo.com/quote/CSCO/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "hpick",
+      "ticker": "HPQ",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/47217/000004721726000048/hpq-20260826.htm",
+      "source": "https://finance.yahoo.com/quote/HPQ/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "charter_beacons",
+      "ticker": "CHTR",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1091667/000109166726000073/chtr-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/CHTR/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "overworld_elytra_group",
+      "ticker": "AAL",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/6201/000000620126000065/aal-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/AAL/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "tyson_stews",
+      "ticker": "TSN",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/100493/000010049326000063/tsn-20260813.htm",
+      "source": "https://finance.yahoo.com/quote/TSN/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "ingotel",
+      "ticker": "INTC",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000191/intc-20260926.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/947263/000114036126044716/ef20085708_424b2.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "enterprise_potions_partners",
+      "ticker": "EPD",
+      "classification": "CONFLICT",
+      "launchStatus": "HISTORICAL_ONLY",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1061219/000106121926000031/epd-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/EPD/history/?period1=1794528000&period2=1794614400",
+      "reason": "Enterprise Products Partners common units represent limited-partner interests. User decision: preserve original history only and keep the approved venue quotas."
+    },
+    {
+      "id": "ingram_minecro_holding",
+      "ticker": "INGM",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1897762/000162828026051053/ingm-20260627.htm",
+      "source": "https://finance.yahoo.com/quote/INGM/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "general_dynamites",
+      "ticker": "GD",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/40533/000004053326000038/gd-20261004.htm",
+      "source": "https://finance.yahoo.com/quote/GD/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "uber_minecarts",
+      "ticker": "UBER",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000032/uber-20260630.htm",
+      "source": "https://finance.yahoo.com/quote/UBER/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "travelers_totems",
+      "ticker": "TRV",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/86312/000008631226000181/trv-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/TRV/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "bristol_miners_squid",
+      "ticker": "BMY",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/14272/000001427226000024/bmy-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/BMY/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "cocoa_cola",
+      "ticker": "KO",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/21344/000162828026067403/ko-20261027.htm",
+      "source": "https://finance.yahoo.com/quote/KO/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "nethike",
+      "ticker": "NKE",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/320187/000032018726000193/nke-20260831.htm",
+      "source": "https://finance.yahoo.com/quote/NKE/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "ge_elytraspace",
+      "ticker": "GE",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/40545/000095014226002501/eh260827362_8k.htm",
+      "source": "https://finance.yahoo.com/quote/GE/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "deepslate_deere",
+      "ticker": "DE",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/315189/000110465926102213/de-20260802x10q.htm",
+      "source": "https://finance.yahoo.com/quote/DE/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "plains_grass_partners",
+      "ticker": "PAGP",
+      "classification": "CONFLICT",
+      "launchStatus": "HISTORICAL_ONLY",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1581990/000158199026000057/pagp-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/PAGP/history/?period1=1794528000&period2=1794614400",
+      "reason": "Plains GP Holdings Class A shares represent economic limited-partner interests. The partnership elects corporate taxation. User decision: preserve original history only and keep the approved venue quotas.",
+      "classRightsSource": "https://ir.plains.com/static-files/23908682-38ef-444e-a707-004d1e0d97f1#page=144"
+    },
+    {
+      "id": "molina_heartcare",
+      "ticker": "MOH",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1179929/000117992926000045/R1.htm",
+      "source": "https://finance.yahoo.com/quote/MOH/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "netherflix",
+      "ticker": "NFLX",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1065280/000106528026000291/nflx-20260930.htm",
+      "source": "https://www.sec.gov/Archives/edgar/data/947263/000114036126044090/ef20085687_424b2.htm",
+      "reason": "The supplied observation set must include the reviewed cutoff close from the linked filing."
+    },
+    {
+      "id": "thermo_fisher_alchemy",
+      "ticker": "TMO",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/97745/000009774526000181/tmo-20261027.htm",
+      "source": "https://finance.yahoo.com/quote/TMO/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "abbot_brewing_laboratories",
+      "ticker": "ABT",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/1800/000162828026070154/abt-20260930.htm",
+      "source": "https://finance.yahoo.com/quote/ABT/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    },
+    {
+      "id": "quartzcomm",
+      "ticker": "QCOM",
+      "classification": "ORDINARY",
+      "launchStatus": "CANDIDATE",
+      "classificationSource": "https://www.sec.gov/Archives/edgar/data/804328/000080432826000128/qcom-20260927.htm",
+      "source": "https://finance.yahoo.com/quote/QCOM/history/?period1=1794528000&period2=1794614400",
+      "reason": "The reviewed issuer filing identifies ordinary equity. A redistributable regular-session close with cutoff-unit evidence is required."
+    }
+  ]
+}

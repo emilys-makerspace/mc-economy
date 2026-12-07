@@ -75,9 +75,9 @@ Generated branches expose ordinary authenticated kiosk services. Branches and st
 | `EconomicSimulationHistory` | 1 | Additive API-owned selected-plan pages with explicit financial-day cursors. |
 | `ItemValuationIntegration` | 1 | Authenticated immutable item-reference reads, history and typed provider contributions. |
 | `BranchPlans` serialization | 1 | Internal captured source, provider, geometry and placement provenance. |
-| World storage schema | 60 | Internal projections, migration validation and journal recovery. |
+| World storage schema | 61 | Internal projections, migration validation and journal recovery. |
 
-Banking transport 18 carries the company account, payment review, recent activity and receipt controls. Update client and server together. Schema 60 adds public corporation identifiers, share capital and corporate cards to the existing integration records. Existing integration party references remain stable across renames. Native founder and kiosk actions use the existing corporate journal operations. Organization payment authority covers the approved account scope. Brokerage, trading, and borrowing each require separate authority.
+Schema 62 adds immutable catalog generations and records the exact rule generation used for publication. Schema 61 retains reviewed venue and instrument rule generations. Banking transport 18 carries the company account, payment review, recent activity and receipt controls. Update client and server together. Schema 60 adds public corporation identifiers, share capital and corporate cards to the existing integration records. Existing integration party references remain stable across renames. Native founder and kiosk actions use the existing corporate journal operations. Organization payment authority covers the approved account scope. Brokerage, trading, and borrowing each require separate authority.
 
 ## Downstream consumers
 
@@ -169,3 +169,21 @@ Valid valuation publication advances only previously enabled source scopes in th
 A9-06 wires explicit operator review/publication and the source-neutral account/cash controller under schema52, with accepted native checkout/presentation and read-only history validation in its documented scope. New activations use `economy:reference-unit/v2`, proving the rounded cohort gap at the captured and authoritatively revalidated demand/reputation state for all larger quantities. Retained V1 quotes keep their original proof/rounding interpretation. Current source/manifest and live session/resource/provider generation are checked before new effects; worker-service original outcomes still resolve first. The UI's physical/native preconditions and Claims recovery remain distinct from backend replay guarantees.
 
 Native custody components (`values`/`patch`) and valuation projection are stored separately and linked by versioned source data. Exact predicates only: do not reinterpret required-component matching as exact or strip extra component state. Activated policies omit unavailable/unreviewed offers, retaining reasons in operator/API reads. Native required-component buybacks are not enabled by this adapter. Registration of a mod reference value alone does not authorize a native component adapter or trade. [Activation architecture and acceptance](../.codex/architecture/reference-trader-activation.md).
+
+## Market registry
+
+Resolve the world service on the server thread and pass the connected player making the request. This example reads the first 16 listings for London at the supplied UTC instant. Each listing carries its contractual currency. The catalog and rule digests on the page identify the exact data used for the result.
+
+```java
+var registry = Economy.serverServices(server).marketRegistry();
+var request = new MarketRegistryQueries.Request(
+    MarketRegistryQueries.Kind.LISTING, null, null, "london", null,
+    effectiveMillis, 0, 16, null);
+var firstPage = registry.page(player, request);
+```
+
+Generation zero selects the release effective at the requested instant. For each subsequent page, copy the request, set its generation to the returned generation and pass its `nextCursor`. A null cursor ends the result set. The server limits pages to 32 rows and 16 KiB. After a server restart, start a fresh search at the saved generation and instant. Changing the audience or query invalidates a cursor.
+
+A listing revision from an explicitly selected older generation reports `RETIRED` once its successor is effective. The same revision reports `ACTIVE` at an instant when that release was current. `SEED_UNAVAILABLE`, `CALENDAR_UNAVAILABLE` and `RULE_UNAVAILABLE` identify gaps independently of that lifecycle status. Preserved historical-only companies have no assigned listing or currency.
+
+To read a directed relationship, pass the returned generation, instant and both permanent listing keys to `registry.relationship(player, generation, effectiveMillis, fromListing, toListing)`. Check its status before using the optional terms. A missing reverse relationship grants no conversion rights. All results are detached reference data.

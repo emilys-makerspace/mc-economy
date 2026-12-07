@@ -1,0 +1,33 @@
+venue,symbol,shareClass,classification,source,isin
+london,SGRO,Ordinary shares,ORDINARY,https://www.londonstockexchange.com/en/news/article/SGRO/admission-to-trading/8e6b-8a-73-bd-ee-4da3ba,
+london,LAND,Ordinary shares,ORDINARY,https://www.londonstockexchange.com/en/news/article/LAND/admission-to-trading/17820915,
+london,BLND,Ordinary shares of 25p,ORDINARY,https://www.londonstockexchange.com/en/quote/equity/BLND/british-land-company-plc,
+london,CCH,Ordinary shares with separate CREST depositary interest settlement,ORDINARY,https://www.coca-colahellenic.com/content/dam/cch/us/documents/investors-and-financial/agm/2025/Coca-Col-%20HBC-AGM-Notice-2025_23Apri2025.pdf#page=23,
+london,WISE,Class A ordinary shares of Wise Group plc,ORDINARY,https://owners.wise.com/news-releases/news-release-details/wise-group-plc-h1-fy27-results,
+new_zealand,AIA,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/AIA,NZAIAE0002S6
+new_zealand,AIR,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/AIR,NZAIRE0001S2
+new_zealand,ATM,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/ATM,NZATME0002S8
+new_zealand,BGP,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/BGP,NZBGRE0001S4
+new_zealand,CEN,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/CEN,NZCENE0001S6
+new_zealand,CHI,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/CHI,NZNZRE0001S9
+new_zealand,CNU,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/CNU,NZCNUE0001S2
+new_zealand,EBO,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/EBO,NZEBOE0001S6
+new_zealand,ERD,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/ERD,NZERDE0001S5
+new_zealand,FBU,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/FBU,NZFBUE0001S0
+new_zealand,FPH,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/FPH,NZFAPE0001S2
+new_zealand,FRW,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/FRW,NZFREE0001S0
+new_zealand,GNE,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/GNE,NZGNEE0001S7
+new_zealand,GTK,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/GTK,NZGTKE0002S9
+new_zealand,HGH,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/HGH,NZHGHE0007S9
+new_zealand,IFT,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/IFT,NZIFTE0003S3
+new_zealand,MCY,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/MCY,NZMRPE0001S2
+new_zealand,MEL,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/MEL,NZMELE0002S7
+new_zealand,MFT,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/MFT,NZMFTE0001S9
+new_zealand,NPH,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/NPH,NZNPHE0005S2
+new_zealand,NZX,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/NZX,NZNZXE0001S7
+new_zealand,POT,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/POT,NZPOTE0003S0
+new_zealand,RYM,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/RYM,NZRYME0001S4
+new_zealand,SKC,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/SKC,NZSKCE0001S2
+new_zealand,SPK,Ordinary Shares,ORDINARY,https://www.nzx.com/instruments/SPK,NZTELE0001S4
+brussels,AED,Ordinary voting shares,ORDINARY,https://aedifica.eu/wp-content/uploads/2023/06/Securities-Note.pdf#page=32,BE0003851681
+nasdaq,EQIX,Common stock,ORDINARY,https://www.sec.gov/Archives/edgar/data/1101239/000110123926000180/eqix-20260930.htm,

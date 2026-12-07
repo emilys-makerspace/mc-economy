@@ -42,3 +42,15 @@ B5-01–04 must cover every catalog cross-listing relationship with an eligible 
 ## Remaining work and execution boundary
 
 Initial catalog selection policy is settled. Exact 800 row preparation, source/license verification, historical close collection, MIC/zone/tick/unit research and instrument-relationship evidence remain work, not requests to reapprove the selection rules. Demonstrated preservation/classification conflicts need a specific decision. Institutional funding, numeric model rules and BD11 arbitrage friction/exposure settings are later product decisions. No package is selected for implementation; use [B1 queue](EXECUTION.md) and [B5 queue](../B5-international-arbitrage/EXECUTION.md) with [project verification scope](../../.codex/VERIFICATION.md).
+
+## Historical-only partnership interests · 2026-12-02
+
+The user selected historical-only treatment for Energy Hopper (ET), Enterprise Potions Partners (EPD) and Plains Grass Partners (PAGP). Their original keys, display names and historical price evidence remain resolvable. Exclude their partnership interests from the launch catalog. ET's primary listing also moved to the Texas Stock Exchange. The 18 venue quotas, including 95 Euronext listings and 800 listings overall, stand. Of the 98 identities retained from the original catalog, 95 can proceed as ordinary-share candidates. BlackBlock and Charles Shulker bring the candidate count from this preservation review to 97. B1-04 owns the remaining row selection within the approved quotas. [Issuer and venue evidence](../../docs/b1-seed-review.json)
+
+## B1-04 roster decision · 2026-12-04
+
+The user approved the 800 venue-symbol selections across the existing 18 venue quotas for continued release review. The reviewed CSV bundle has SHA-256 `a8f63486f73cadce89f071161b0ba2184f0452ebb47af3909266d8771b1b88e2`. Source rights and instrument metadata still require verification before publication. [Roster](../../docs/b1-candidates/README.md)
+
+## Amsterdam replacement · 2026-12-05
+
+The user approved Randstad N.V. (RAND) in place of ABN AMRO (ABN) for the Amsterdam quota. ABN trades depositary receipts issued by STAK AAB. RAND has venue FIGI BBG000BFFZH1 and share-class FIGI BBG001S6PFZ4. The 800 venue-symbol pairs including RAND have SHA-256 `cf0007a838645e265c7865e9c879144691e52b0880aa944183cbed4be83949b8` when sorted and encoded as UTF-8 venue, tab, symbol, newline. Amsterdam retains 20 slots. [ABN AMRO issuer disclosure](https://www.abnamro.com/en/investor-relations/shareholders) · [Randstad listing](https://live.euronext.com/en/product/equities/NL0000379121-XAMS/company-information)

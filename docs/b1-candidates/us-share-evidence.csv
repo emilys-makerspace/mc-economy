@@ -1,0 +1,201 @@
+venue,symbol,secCik,shareClass,outstandingShares,effectiveDate,source
+nasdaq,AAL,6201,Common stock,662618434,2026-10-16,https://www.sec.gov/Archives/edgar/data/6201/000000620126000065/aal-20260930.htm
+nasdaq,AAPL,320193,Common stock,14532182000,2026-10-23,https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm
+nasdaq,ABNB,1559720,Class A common stock,424579862,2026-10-15,https://www.sec.gov/Archives/edgar/data/1559720/000155972026000032/abnb-20260930.htm
+nasdaq,ADBE,796343,Common stock,407636918,2026-02-17,https://www.sec.gov/Archives/edgar/data/796343/000079634326000043/adbe-20260227.htm
+nasdaq,ADI,6281,Common stock,488628595,2026-01-08,https://www.sec.gov/Archives/edgar/data/6281/000000628126000010/adi-20260122.htm
+nasdaq,ADP,8670,Common stock,394759432,2026-10-27,https://www.sec.gov/Archives/edgar/data/8670/000000867026000044/adp-20260930.htm
+nasdaq,ADSK,769397,Common stock,211325324,2026-03-31,https://www.sec.gov/Archives/edgar/data/769397/000076939726000025/adsk-20260424.htm
+nasdaq,AEP,4904,Common stock,542930331,2026-02-27,https://www.sec.gov/Archives/edgar/data/4904/000000490426000022/aep-20260318.htm
+nasdaq,ALAB,1736297,Common stock,174782075,2026-10-31,https://www.sec.gov/Archives/edgar/data/1736297/000173629726000045/alab-20260930.htm
+nasdaq,AMAT,6951,Common stock,793597443,2026-07-26,https://www.sec.gov/Archives/edgar/data/6951/000162828026058235/amat-20260726.htm
+nasdaq,AMD,2488,Common stock,1640087251,2026-10-28,https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/amd-20260926.htm
+nasdaq,AMGN,318154,Common stock,540911490,2026-10-29,https://www.sec.gov/Archives/edgar/data/318154/000031815426000155/amgn-20260930.htm
+nasdaq,AMZN,1018724,Common stock,10813138306,2026-10-21,https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm
+nasdaq,APP,1751008,Class A common stock,301258338,2026-10-29,https://www.sec.gov/Archives/edgar/data/1751008/000175100826000075/app-2026xpre14c.htm
+nasdaq,AVGO,1730168,Common stock,4773629865,2026-08-28,https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/avgo-20260802.htm
+nasdaq,BIIB,875045,Common stock,147820223,2026-10-26,https://www.sec.gov/Archives/edgar/data/875045/000087504526000096/biib-20260930.htm
+nasdaq,BKNG,1075531,Common stock,751380500,2026-07-27,https://www.sec.gov/Archives/edgar/data/1075531/000107553126000037/bkng-20260630.htm
+nasdaq,BKR,1701605,Common stock,991757347,2026-03-23,https://www.sec.gov/Archives/edgar/data/1701605/000119312526130309/d939028ddef14a.htm
+nasdaq,CDNS,813672,Common stock,276092068,2026-03-09,https://www.sec.gov/Archives/edgar/data/813672/000119312526124264/d932644ddef14a.htm
+nasdaq,CEG,1868275,Common stock,351608504,2026-10-31,https://www.sec.gov/Archives/edgar/data/1868275/000186827526000119/ceg-20260930.htm
+nasdaq,CHTR,1091667,Class A common stock,114454220,2026-09-30,https://www.sec.gov/Archives/edgar/data/1091667/000109166726000073/chtr-20260930.htm
+nasdaq,CMCSA,1166691,Class A common stock,3541561960,2026-10-15,https://www.sec.gov/Archives/edgar/data/1166691/000162828026066863/cmcsa-20260930.htm
+nasdaq,CME,1156375,Class A common stock,357930746,2026-10-14,https://www.sec.gov/Archives/edgar/data/1156375/000115637526000068/cme-20260930.htm
+nasdaq,COST,909832,Common stock,443129349,2026-09-29,https://www.sec.gov/Archives/edgar/data/909832/000090983226000093/cost-20260830.htm
+nasdaq,CRWD,1535527,Common stock,1023934842,2026-08-20,https://www.sec.gov/Archives/edgar/data/1535527/000153552726000031/crwd-20260731.htm
+nasdaq,CSCO,858877,Common stock,3942586873,2026-08-27,https://www.sec.gov/Archives/edgar/data/858877/000085887726000132/csco-20260725.htm
+nasdaq,CSX,277948,Common stock,1843398210,2026-09-30,https://www.sec.gov/Archives/edgar/data/277948/000027794826000040/csx-20260930.htm
+nasdaq,CTAS,723254,Common stock,397075093,2026-09-30,https://www.sec.gov/Archives/edgar/data/723254/000072325426000047/ctas-20260831.htm
+nasdaq,DASH,1792789,Class A common stock,411998576,2026-10-26,https://www.sec.gov/Archives/edgar/data/1792789/000179278926000070/dash-20260930.htm
+nasdaq,DDOG,1561550,Class A common stock,337307033,2026-10-28,https://www.sec.gov/Archives/edgar/data/1561550/000162828026070292/ddog-20260930.htm
+nasdaq,EBAY,1065088,Common stock,445011181,2026-04-15,https://www.sec.gov/Archives/edgar/data/1065088/000155278126000285/e26002_ebay-def14a.htm
+nasdaq,EQIX,1101239,Common stock,98988318,2026-10-27,https://www.sec.gov/Archives/edgar/data/1101239/000110123926000180/eqix-20260930.htm
+nasdaq,EXC,1109357,Common stock,1034896686,2026-09-30,https://www.sec.gov/Archives/edgar/data/1109357/000110935726000095/exc-20260930.htm
+nasdaq,FANG,1539838,Common stock,279167841,2026-10-30,https://www.sec.gov/Archives/edgar/data/1539838/000153983826000183/fang-20260930.htm
+nasdaq,FAST,815556,Common stock,1148328513,2026-02-23,https://www.sec.gov/Archives/edgar/data/815556/000081555626000017/fast-20260225.htm
+nasdaq,FOXA,1754301,Class A common stock,201552650,2026-10-28,https://www.sec.gov/Archives/edgar/data/1754301/000162828026068670/fox-20260930.htm
+nasdaq,FTNT,1262039,Common stock,734709741,2026-10-27,https://www.sec.gov/Archives/edgar/data/1262039/000126203926000027/ftnt-20260930.htm
+nasdaq,GEHC,1932393,Common stock,452137831,2026-10-21,https://www.sec.gov/Archives/edgar/data/1932393/000193239326000059/gehc-20260930.htm
+nasdaq,GILD,882095,Common stock,1240338614,2026-10-23,https://www.sec.gov/Archives/edgar/data/882095/000088209526000039/gild-20260930.htm
+nasdaq,GLXY,1859392,Class A common stock,189140238,2026-11-06,https://www.sec.gov/Archives/edgar/data/1859392/000185939226000112/glxy-20260930.htm
+nasdaq,GM,1467858,Common stock,843549423,2026-10-09,https://www.sec.gov/Archives/edgar/data/1467858/000146785826000059/gm-20260930.htm
+nasdaq,GOOGL,1652044,Class A common stock,5823665113,2026-04-06,https://www.sec.gov/Archives/edgar/data/1652044/000130817926000342/goog-20260424.htm
+nasdaq,HLT,1585689,Common stock,222504355,2026-10-22,https://www.sec.gov/Archives/edgar/data/1585689/000158568926000054/hlt-20260930.htm
+nasdaq,HON,773840,Common stock,317358518,2026-09-30,https://www.sec.gov/Archives/edgar/data/773840/000077384026000143/hon-20260930.htm
+nasdaq,HOOD,1783879,Class A common stock,793425151,2026-10-21,https://www.sec.gov/Archives/edgar/data/1783879/000178387926000167/hood-20260930.htm
+nasdaq,IBKR,1381197,Class A common stock,453103399,2026-11-03,https://www.sec.gov/Archives/edgar/data/1381197/000138119726000163/ibkr-20260930.htm
+nasdaq,IDXX,874716,Common stock,78786265,2026-10-28,https://www.sec.gov/Archives/edgar/data/874716/000087471626000135/idxx-20260930.htm
+nasdaq,ILMN,1110803,Common stock,151906915,2026-03-26,https://www.sec.gov/Archives/edgar/data/1110803/000119312526149669/d13789ddef14a.htm
+nasdaq,INSM,1104506,Common stock,219380309,2026-10-23,https://www.sec.gov/Archives/edgar/data/1104506/000110450626000047/insm-20260930.htm
+nasdaq,INTC,50863,Common stock,5021010228,2026-03-16,https://www.sec.gov/Archives/edgar/data/50863/000005086326000118/intc-20260513.htm
+nasdaq,INTU,896878,Common stock,264551402,2026-10-31,https://www.sec.gov/Archives/edgar/data/896878/000089687826000053/intu-20261125.htm
+nasdaq,ISRG,1035267,Common stock,346643718,2026-10-15,https://www.sec.gov/Archives/edgar/data/1035267/000103526726000071/isrg-20260930.htm
+nasdaq,KDP,1418135,Common stock,1360948350,2026-11-05,https://www.sec.gov/Archives/edgar/data/1418135/000141813526000066/kdp-20260930.htm
+nasdaq,KLAC,319201,Common stock,1302962435,2026-10-26,https://www.sec.gov/Archives/edgar/data/319201/000031920126000034/klac-20260930.htm
+nasdaq,LITE,1633978,Common stock,90582856,2026-09-24,https://www.sec.gov/Archives/edgar/data/1633978/000130817926000420/lite2026-def14a.htm
+nasdaq,LRCX,707549,Common stock,1251424362,2026-09-04,https://www.sec.gov/Archives/edgar/data/707549/000070754926000047/lrcx-20260924.htm
+nasdaq,MAR,1048286,Class A common stock,257504397,2026-10-26,https://www.sec.gov/Archives/edgar/data/1048286/000104828626000043/mar-20260930.htm
+nasdaq,MCHP,827054,Common stock,544223627,2026-10-28,https://www.sec.gov/Archives/edgar/data/827054/000082705426000062/mchp-20260930.htm
+nasdaq,MDLZ,1103982,Class A common stock,1265838379,2026-10-26,https://www.sec.gov/Archives/edgar/data/1103982/000162828026068256/mdlz-20260930.htm
+nasdaq,META,1326801,Class A common stock,2214472367,2026-10-16,https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/meta-20260930.htm
+nasdaq,MNST,865752,Common stock,1957511922,2026-10-30,https://www.sec.gov/Archives/edgar/data/865752/000110465926123503/mnst-20260930x10q.htm
+nasdaq,MPWR,1280452,Common stock,48768000,2026-10-27,https://www.sec.gov/Archives/edgar/data/1280452/000162828026069440/mpwr-20260930.htm
+nasdaq,MRNA,1682852,Common stock,404620975,2026-10-30,https://www.sec.gov/Archives/edgar/data/1682852/000168285226000197/mrna-20260930.htm
+nasdaq,MRVL,1835632,Common stock,875553173,2026-04-30,https://www.sec.gov/Archives/edgar/data/1835632/000110465926060265/tm261486d6_ars.pdf#page=9
+nasdaq,MSFT,789019,Common stock,7426194552,2026-10-22,https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm
+nasdaq,MU,723125,Common stock,1131423212,2026-10-02,https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm
+nasdaq,NDAQ,1120193,Common stock,554962751,2026-10-16,https://www.sec.gov/Archives/edgar/data/1120193/000112019326000020/ndaq-20260930.htm
+nasdaq,NFLX,1065280,Common stock,4106325903,2026-09-30,https://www.sec.gov/Archives/edgar/data/1065280/000106528026000291/nflx-20260930.htm
+nasdaq,NTAP,1002047,Common stock,196419005,2026-08-28,https://www.sec.gov/Archives/edgar/data/1002047/000119312526380207/ntap-20260731.htm
+nasdaq,NTRA,1604821,Common stock,145004521,2026-10-31,https://www.sec.gov/Archives/edgar/data/1604821/000162828026071145/ntra-20260930.htm
+nasdaq,NVDA,1045810,Common stock,24312141810,2026-03-23,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000036/nvda-20260512.htm
+nasdaq,ODFL,878927,Common stock,206039886,2026-10-30,https://www.sec.gov/Archives/edgar/data/878927/000087892726000033/odfl-20260930.htm
+nasdaq,ORLY,898173,Common stock,836699472,2026-03-05,https://www.sec.gov/Archives/edgar/data/898173/000089817326000014/orly-20251231xdef14a.htm
+nasdaq,PANW,1327567,Common stock,818771631,2026-10-09,https://www.sec.gov/Archives/edgar/data/1327567/000130817926000432/panw-20261027.htm
+nasdaq,PAYX,723531,Common stock,355980473,2026-08-31,https://www.sec.gov/Archives/edgar/data/723531/000072353126000006/payx-20260831.htm
+nasdaq,PCAR,75362,Common stock,526505329,2026-10-23,https://www.sec.gov/Archives/edgar/data/75362/000119312526436124/pcar-20260930.htm
+nasdaq,PEP,77476,Common stock,1362741092,2026-10-01,https://www.sec.gov/Archives/edgar/data/77476/000007747626000048/pep-20260905.htm
+nasdaq,PLTR,1321655,Class A common stock,2306705341,2026-10-26,https://www.sec.gov/Archives/edgar/data/1321655/000132165526000048/pltr-20260930.htm
+nasdaq,PYPL,1633917,Common stock,830658298,2026-10-21,https://www.sec.gov/Archives/edgar/data/1633917/000163391726000088/pypl-20260930.htm
+nasdaq,QCOM,804328,Common stock,1068045101,2026-01-16,https://www.sec.gov/Archives/edgar/data/804328/000110465926005781/tm2528704-1_def14a.htm
+nasdaq,REGN,872589,Common stock,101630713,2026-10-22,https://www.sec.gov/Archives/edgar/data/872589/000087258926000034/regn-20260930.htm
+nasdaq,ROP,882835,Common stock,99036429,2026-10-28,https://www.sec.gov/Archives/edgar/data/882835/000088283526000047/rop-20260930.htm
+nasdaq,ROST,745732,Common stock,319453110,2026-08-14,https://www.sec.gov/Archives/edgar/data/745732/000074573226000041/rost-20260801.htm
+nasdaq,SBUX,829224,Common stock,1139262082,2026-01-16,https://www.sec.gov/Archives/edgar/data/829224/000121390026007780/ea0270973-01.htm
+nasdaq,SNDK,2023554,Common stock,146419001,2026-08-07,https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm
+nasdaq,SNEX,913760,Common stock,120616735,2026-08-04,https://www.sec.gov/Archives/edgar/data/913760/000091376026000038/R1.htm
+nasdaq,SNPS,883241,Common stock,191636646,2026-08-24,https://www.sec.gov/Archives/edgar/data/883241/000088324126000025/snps-20260731.htm
+nasdaq,STLD,1022671,Common stock,144722225,2026-03-16,https://www.sec.gov/Archives/edgar/data/1022671/000110465926057616/tm2613966d1_8k.htm
+nasdaq,TER,97210,Common stock,156124751,2026-10-26,https://www.sec.gov/Archives/edgar/data/97210/000119312526441091/ter-20260927.htm
+nasdaq,TMUS,1283699,Common stock,1059272571,2026-10-23,https://www.sec.gov/Archives/edgar/data/1283699/000128369926000129/tmus-20260930.htm
+nasdaq,TSLA,1318605,Common stock,3952757946,2026-10-15,https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/tsla-20260930.htm
+nasdaq,TTWO,946581,Common stock,187213488,2026-10-26,https://www.sec.gov/Archives/edgar/data/946581/000162828026072254/ttwo-20260930.htm
+nasdaq,TXN,97476,Common stock,913770316,2026-10-14,https://www.sec.gov/Archives/edgar/data/97476/000009747626000169/txn-20260930.htm
+nasdaq,UAL,100517,Common stock,324894375,2026-10-15,https://www.sec.gov/Archives/edgar/data/319687/000010051726000186/ual-20260930.htm
+nasdaq,VRTX,875320,Common stock,253537674,2026-10-31,https://www.sec.gov/Archives/edgar/data/875320/000087532026000291/vrtx-20260930.htm
+nasdaq,WDAY,1327811,Class A common stock,203712072,2026-04-17,https://www.sec.gov/Archives/edgar/data/1327811/000110465926055687/tm261347-2_def14a.htm
+nasdaq,WDC,106040,Common stock,360540944,2026-08-07,https://www.sec.gov/Archives/edgar/data/106040/000162828026057139/wdc-20260703.htm
+nasdaq,WMT,104169,Common stock,7933746241,2026-08-26,https://www.sec.gov/Archives/edgar/data/104169/000010416926000154/wmt-20260731.htm
+nasdaq,XEL,72903,Common stock,641874448,2026-10-27,https://www.sec.gov/Archives/edgar/data/72903/000007290326000181/xel-20260930.htm
+nasdaq,ZS,1713683,Common stock,163054698,2026-08-27,https://www.sec.gov/Archives/edgar/data/1713683/000171368326000157/zs-20260731.htm
+nyse,ABBV,1551152,Common stock,1767117285,2026-07-27,https://www.sec.gov/Archives/edgar/data/1551152/000155115226000026/abbv-20260630.htm
+nyse,ABT,1800,Common stock,1731941601,2026-09-30,https://www.sec.gov/Archives/edgar/data/1800/000162828026070154/abt-20260930.htm
+nyse,ACI,1646972,Class A common stock,470482423,2026-10-16,https://www.sec.gov/Archives/edgar/data/1646972/000164697226000065/aci-20260912.htm
+nyse,ADM,7084,Common stock,475919192,2026-10-30,https://www.sec.gov/Archives/edgar/data/7084/000000708426000057/adm-20260930.htm
+nyse,ALL,899051,Common stock,247449496,2026-10-19,https://www.sec.gov/Archives/edgar/data/899051/000089905126000157/all-20260930.htm
+nyse,APH,820313,Class A common stock,2469261188,2026-10-27,https://www.sec.gov/Archives/edgar/data/820313/000110465926120646/aph-20260930x10q.htm
+nyse,AXP,4962,Common stock,670552018,2026-10-15,https://www.sec.gov/Archives/edgar/data/4962/000000496226000409/axp-20260930.htm
+nyse,BA,12927,Common stock,792449940,2026-10-20,https://www.sec.gov/Archives/edgar/data/12927/000162828026067508/ba-20260930.htm
+nyse,BAC,70858,Common stock,6900209006,2026-10-29,https://www.sec.gov/Archives/edgar/data/70858/000007085826000548/bac-20260930.htm
+nyse,BLK,2012383,Common stock,154423421,2026-10-31,https://www.sec.gov/Archives/edgar/data/2012383/000119312526447043/blk-20260930.htm
+nyse,BMY,14272,Common stock,2044085831,2026-10-21,https://www.sec.gov/Archives/edgar/data/14272/000001427226000024/bmy-20260930.htm
+nyse,BRK-B,1067983,Class B common stock,1403805594,2026-10-28,https://www.sec.gov/Archives/edgar/data/1067983/000119312526452412/brka-20260930.htm
+nyse,BX,1393818,Common stock,752601287,2026-06-30,https://www.sec.gov/Archives/edgar/data/1393818/000119312526340208/d158269d10q.htm
+nyse,C,831001,Common stock,1655204519,2026-09-30,https://www.sec.gov/Archives/edgar/data/831001/000083100126000056/c-20260930.htm
+nyse,CAH,721371,Common stock,231136655,2026-10-31,https://www.sec.gov/Archives/edgar/data/721371/000072137126000043/cah-20260930.htm
+nyse,CAT,18230,Common stock,459674889,2026-06-30,https://www.sec.gov/Archives/edgar/data/18230/000001823026000046/cat-20260630.htm
+nyse,CI,1739940,Common stock,263502561,2026-10-30,https://www.sec.gov/Archives/edgar/data/1739940/000173994026000071/ci-20260930.htm
+nyse,CNC,1071739,Common stock,491772493,2026-03-13,https://www.sec.gov/Archives/edgar/data/1071739/000107173926000077/cnc-20260326.htm
+nyse,COF,927628,Common stock,601533153,2026-09-30,https://www.sec.gov/Archives/edgar/data/927628/000092762826000152/cof-20260930.htm
+nyse,COP,1163165,Common stock,1182335057,2026-09-30,https://www.sec.gov/Archives/edgar/data/1163165/000116316526000045/cop-20260930.htm
+nyse,COR,1140859,Common stock,190827165,2026-07-31,https://www.sec.gov/Archives/edgar/data/1140859/000114085926000034/cor-20260630.htm
+nyse,CRM,1108524,Common stock,818053744,2026-04-06,https://www.sec.gov/Archives/edgar/data/1108524/000110852426000085/crm-20260416.htm
+nyse,CVS,64803,Common stock,1279474188,2026-10-28,https://www.sec.gov/Archives/edgar/data/64803/000006480326000108/cvs-20260930.htm
+nyse,CVX,93410,Common stock,1965421686,2026-09-30,https://www.sec.gov/Archives/edgar/data/93410/000009341026000200/cvx-20260930.htm
+nyse,DAL,27904,Common stock,657912380,2026-09-30,https://www.sec.gov/Archives/edgar/data/27904/000002790426000038/dal-20260930.htm
+nyse,DE,315189,Common stock,269937425,2026-05-03,https://www.sec.gov/Archives/edgar/data/315189/000110465926067311/de-20260503x10q.htm
+nyse,DELL,1571996,Class C common stock,315433188,2026-09-01,https://www.sec.gov/Archives/edgar/data/1571996/000157199626000046/dell-20260731.htm
+nyse,DHR,313616,Common stock,703530815,2026-10-15,https://www.sec.gov/Archives/edgar/data/313616/000031361626000199/dhr-20260925.htm
+nyse,DIS,1744489,Common stock,1708029668,2026-11-11,https://www.sec.gov/Archives/edgar/data/1744489/000174448926000066/dis-20261003.htm
+nyse,DUK,1326160,Common stock,779708297,2026-10-31,https://www.sec.gov/Archives/edgar/data/1326160/000132616026000051/duk-20260930.htm
+nyse,ECL,31462,Common stock,280467785,2026-09-30,https://www.sec.gov/Archives/edgar/data/31462/000162828026068208/ecl-20260930.htm
+nyse,ELV,1156039,Common stock,216055891,2026-10-15,https://www.sec.gov/Archives/edgar/data/1156039/000115603926000071/elv-20260930.htm
+nyse,EMR,32604,Common stock,562302093,2025-11-25,https://www.sec.gov/Archives/edgar/data/32604/000003260425000099/emr-20251126.htm
+nyse,F,37996,Common stock,3916743591,2026-07-24,https://www.sec.gov/Archives/edgar/data/37996/000003799626000156/f-20260630.htm
+nyse,FDX,1048911,Common stock,234199353,2026-10-26,https://www.sec.gov/Archives/edgar/data/1048911/000104891126000131/fdx-20260930.htm
+nyse,GD,40533,Common stock,270223709,2026-10-04,https://www.sec.gov/Archives/edgar/data/40533/000004053326000038/gd-20261004.htm
+nyse,GE,40545,Common stock,1033351921,2026-09-30,https://www.sec.gov/Archives/edgar/data/40545/000004054526000064/ge-20260930.htm
+nyse,GEV,1996810,Common stock,264677066,2026-09-30,https://www.sec.gov/Archives/edgar/data/1996810/000199681026000163/gev-20260930.htm
+nyse,GS,886982,Common stock,288434583,2026-10-16,https://www.sec.gov/Archives/edgar/data/886982/000088698226000532/gs-20260930.htm
+nyse,HCA,860730,Voting common stock,208892500,2026-10-26,https://www.sec.gov/Archives/edgar/data/860730/000119312526437871/hca-20260930.htm
+nyse,HD,354950,Common stock,997689626,2026-08-18,https://www.sec.gov/Archives/edgar/data/354950/000162828026058715/hd-20260802.htm
+nyse,HPQ,47217,Common stock,914550199,2026-02-20,https://www.sec.gov/Archives/edgar/data/47217/000004721726000011/hpq-20260131.htm
+nyse,HUM,49071,Common stock,120103250,2026-09-30,https://www.sec.gov/Archives/edgar/data/49071/000004907126000066/hum-20260930.htm
+nyse,IBM,51143,Common stock,945120805,2026-09-30,https://www.sec.gov/Archives/edgar/data/51143/000005114326000095/ibm-20260930.htm
+nyse,ICE,1571949,Common stock,558858412,2026-10-26,https://www.sec.gov/Archives/edgar/data/1571949/000157194926000015/ice-20260930.htm
+nyse,INGM,1897762,Common stock,230050442,2026-10-22,https://www.sec.gov/Archives/edgar/data/1897762/000162828026068236/ingm-20260926.htm
+nyse,JNJ,200406,Common stock,2407310266,2026-10-15,https://www.sec.gov/Archives/edgar/data/200406/000020040626000197/jnj-20260927.htm
+nyse,JPM,19617,Common stock,2658186195,2026-06-30,https://www.sec.gov/Archives/edgar/data/19617/000162828026054343/jpm-20260630.htm
+nyse,KO,21344,Common stock,4304152877,2026-03-02,https://www.sec.gov/Archives/edgar/data/21344/000110465926028215/ko-20260429xdef14a.htm
+nyse,KR,56873,Common stock,616560677,2026-04-28,https://www.sec.gov/Archives/edgar/data/56873/000110465926060250/tm261573d1_def14a.htm
+nyse,LLY,59478,Common stock,940745031,2026-10-26,https://www.sec.gov/Archives/edgar/data/59478/000005947826000108/lly-20260930.htm
+nyse,LMT,936468,Common stock,231004640,2026-10-19,https://www.sec.gov/Archives/edgar/data/936468/000162828026066928/lmt-20260927.htm
+nyse,LOW,60667,Common stock,560062893,2026-03-23,https://www.sec.gov/Archives/edgar/data/60667/000006066726000056/low-20260415.htm
+nyse,MA,1141391,Class A common stock,864657109,2026-10-26,https://www.sec.gov/Archives/edgar/data/1141391/000114139126000124/ma-20260930.htm
+nyse,MCD,63908,Common stock,710827631,2026-03-23,https://www.sec.gov/Archives/edgar/data/63908/000119312526145548/mcd-20260407.htm
+nyse,MCK,927653,Common stock,115456664,2026-10-30,https://www.sec.gov/Archives/edgar/data/927653/000092765326000281/mck-20260930.htm
+nyse,MET,1099219,Common stock,628442143,2026-10-30,https://www.sec.gov/Archives/edgar/data/1099219/000109921926000062/met-20260930.htm
+nyse,MMM,66740,Common stock,516729574,2026-09-30,https://www.sec.gov/Archives/edgar/data/66740/000006674026000311/mmm-20260930.htm
+nyse,MO,764180,Common stock,1663436915,2026-10-21,https://www.sec.gov/Archives/edgar/data/764180/000076418026000114/mo-20260930.htm
+nyse,MOH,1179929,Common stock,52091073,2026-03-09,https://www.sec.gov/Archives/edgar/data/1179929/000117992926000026/moh-20260506.htm
+nyse,MPC,1510295,Common stock,272282280,2026-10-29,https://www.sec.gov/Archives/edgar/data/1510295/000151029526000071/mpc-20260930.htm
+nyse,MRK,310158,Common stock,2465245688,2026-10-31,https://www.sec.gov/Archives/edgar/data/310158/000031015826000248/mrk-20260930.htm
+nyse,MS,895421,Common stock,1563043865,2026-10-30,https://www.sec.gov/Archives/edgar/data/895421/000089542126000293/ms-20260930.htm
+nyse,MSI,68505,Common stock,166212135,2026-03-17,https://www.sec.gov/Archives/edgar/data/68505/000119312526139004/d50373ddef14a.htm
+nyse,NEE,753308,Common stock,2097306049,2026-09-30,https://www.sec.gov/Archives/edgar/data/753308/000075330826000081/nee-20260930.htm
+nyse,NEM,1164727,Common stock,1039193185,2026-10-15,https://www.sec.gov/Archives/edgar/data/1164727/000116472726000043/nem-20260930.htm
+nyse,NKE,320187,Class B common stock,1203921077,2026-09-28,https://www.sec.gov/Archives/edgar/data/320187/000032018726000193/nke-20260831.htm
+nyse,ORCL,1341439,Common stock,3023736000,2026-09-07,https://www.sec.gov/Archives/edgar/data/1341439/000119312526389274/orcl-20260831.htm
+nyse,PFE,78003,Voting common stock,5699853733,2026-10-28,https://www.sec.gov/Archives/edgar/data/78003/000007800326000127/pfe-20260927.htm
+nyse,PFGC,1618673,Common stock,157784532,2026-10-28,https://www.sec.gov/Archives/edgar/data/1618673/000119312526447296/pfgc-20260926.htm
+nyse,PG,80424,Common stock,2324433060,2026-07-31,https://www.sec.gov/Archives/edgar/data/80424/000008042426000103/pg-20260630.htm
+nyse,PGR,80661,Common stock,579362175,2026-10-01,https://www.sec.gov/Archives/edgar/data/80661/000008066126000379/pgr-20260930.htm
+nyse,PH,76334,Common stock,126096795,2026-09-30,https://www.sec.gov/Archives/edgar/data/76334/000007633426000172/ph-20260930.htm
+nyse,PM,1413329,Common stock,1558530268,2026-03-13,https://www.sec.gov/Archives/edgar/data/1413329/000162828026021169/pmi-20260325.htm
+nyse,PRU,1137774,Common stock,347943691,2025-12-31,https://www.sec.gov/Archives/edgar/data/1137774/000110465926035162/tm2524217-6_def14a.htm
+nyse,PSX,1534701,Common stock,390072362,2026-09-30,https://www.sec.gov/Archives/edgar/data/1534701/000153470126000037/psx-20260930.htm
+nyse,PWR,1050915,Common stock,150677145,2026-10-26,https://www.sec.gov/Archives/edgar/data/1050915/000105091526000041/pwr-20260930.htm
+nyse,RTX,101829,Common stock,1349440548,2026-09-30,https://www.sec.gov/Archives/edgar/data/101829/000010182926000031/rtx-20260930.htm
+nyse,SCHW,316709,Common stock,1726007705,2026-10-30,https://www.sec.gov/Archives/edgar/data/316709/000031670926000038/schw-20260930.htm
+nyse,SNX,1177394,Common stock,79777511,2026-09-23,https://www.sec.gov/Archives/edgar/data/1177394/000162828026064256/snx-20260831.htm
+nyse,SO,92122,Common stock,1128319825,2026-03-23,https://www.sec.gov/Archives/edgar/data/92122/000009212226000028/so-20260402.htm
+nyse,SPGI,64040,Common stock,303462990,2026-03-02,https://www.sec.gov/Archives/edgar/data/64040/000110465926037380/tm261443-1_def14a.htm
+nyse,SYK,310764,Common stock,380691004,2026-09-30,https://www.sec.gov/Archives/edgar/data/310764/000031076426000061/syk-20260930.htm
+nyse,SYY,96021,Common stock,492270756,2026-10-16,https://www.sec.gov/Archives/edgar/data/96021/000009602126000050/syy-20260926.htm
+nyse,T,732717,Common stock,6736473433,2026-10-15,https://www.sec.gov/Archives/edgar/data/732717/000073271726000372/t-20260930.htm
+nyse,TGT,27419,Common stock,454296736,2026-08-21,https://www.sec.gov/Archives/edgar/data/27419/000002741926000042/tgt-20260801.htm
+nyse,TJX,109198,Common stock,1099974061,2026-08-21,https://www.sec.gov/Archives/edgar/data/109198/000010919826000048/tjx-20260801.htm
+nyse,TMO,97745,Common stock,370515868,2026-09-26,https://www.sec.gov/Archives/edgar/data/97745/000009774526000179/tmo-20260926.htm
+nyse,TRV,86312,Common stock,204946347,2026-10-09,https://www.sec.gov/Archives/edgar/data/86312/000008631226000181/trv-20260930.htm
+nyse,TSN,100493,Class A common stock,274521161,2026-10-31,https://www.sec.gov/Archives/edgar/data/100493/000010049326000079/tsn-20261003.htm
+nyse,UBER,1543151,Common stock,2042560121,2026-07-31,https://www.sec.gov/Archives/edgar/data/1543151/000154315126000032/uber-20260630.htm
+nyse,UNH,731766,Common stock,897594847,2026-07-31,https://www.sec.gov/Archives/edgar/data/731766/000073176626000197/unh-20260630.htm
+nyse,UNP,100885,Common stock,594250416,2026-10-16,https://www.sec.gov/Archives/edgar/data/100885/000010088526000321/unp-20260930.htm
+nyse,UPS,1090727,Class B common stock,751657335,2026-10-15,https://www.sec.gov/Archives/edgar/data/1090727/000162828026070246/ups-20260930.htm
+nyse,V,1403161,Class A common stock,1724473215,2026-10-29,https://www.sec.gov/Archives/edgar/data/1403161/000140316126000134/v-20260930.htm
+nyse,VLO,1035002,Common stock,278884400,2026-10-23,https://www.sec.gov/Archives/edgar/data/1035002/000162828026067679/vlo-20260930.htm
+nyse,VZ,732712,Common stock,4144598336,2026-09-30,https://www.sec.gov/Archives/edgar/data/732712/000073271226000052/vz-20260930.htm
+nyse,WFC,72971,Common stock,3001850317,2026-10-19,https://www.sec.gov/Archives/edgar/data/72971/000007297126000327/wfc-20260930.htm
+nyse,WM,823768,Common stock,397634916,2026-10-23,https://www.sec.gov/Archives/edgar/data/823768/000162828026067830/wm-20260930.htm
+nyse,XOM,2115436,Common stock,4079222444,2026-09-30,https://www.sec.gov/Archives/edgar/data/2115436/000211543626000020/xom-20260930.htm

@@ -1,5 +1,6 @@
 package ca.emilybelnavis.mcmods.economy.foundation;
 
+import ca.emilybelnavis.mcmods.economy.Economy;
 import ca.emilybelnavis.mcmods.economy.account.AccountCatalog;
 import ca.emilybelnavis.mcmods.economy.account.AccountRebasePlanner;
 import ca.emilybelnavis.mcmods.economy.api.AccountFunds;
@@ -11,6 +12,7 @@ import ca.emilybelnavis.mcmods.economy.api.Identifiers.OperationId;
 import ca.emilybelnavis.mcmods.economy.api.Identifiers.PlayerId;
 import ca.emilybelnavis.mcmods.economy.api.Identifiers.RequestId;
 import ca.emilybelnavis.mcmods.economy.api.Identifiers.WorldId;
+import ca.emilybelnavis.mcmods.economy.api.MarketRegistryIntegration;
 import ca.emilybelnavis.mcmods.economy.api.Money;
 import ca.emilybelnavis.mcmods.economy.api.PartyRef;
 import ca.emilybelnavis.mcmods.economy.fx.DenominationChange;
@@ -26,6 +28,8 @@ import ca.emilybelnavis.mcmods.economy.journal.MerchantPayments;
 import ca.emilybelnavis.mcmods.economy.journal.RegisterSaleSettlement;
 import ca.emilybelnavis.mcmods.economy.journal.RegisterSales;
 import ca.emilybelnavis.mcmods.economy.journal.Withdrawals;
+import ca.emilybelnavis.mcmods.economy.market.registry.MarketRegistryQueries;
+import ca.emilybelnavis.mcmods.economy.market.registry.MarketRelationshipQuery;
 import ca.emilybelnavis.mcmods.economy.recovery.FoundationRuntime;
 import ca.emilybelnavis.mcmods.economy.storage.FoundationStore;
 import ca.emilybelnavis.mcmods.economy.storage.StorageException;
@@ -40,11 +44,13 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 
 /** One instance per server. Minecraft objects must never be captured in worker suppliers. */
 public final class ServerServices {
@@ -331,6 +337,66 @@ public final class ServerServices {
     return storage instanceof FoundationRuntime r
         ? r.simulationConfig()
         : ca.emilybelnavis.mcmods.economy.simulation.SimulationConfig.defaults();
+  }
+
+  private final MarketRegistryQueries registryQueries = new MarketRegistryQueries();
+
+  public MarketRegistryIntegration marketRegistry() {
+    checkOwner();
+    return new MarketRegistryIntegration() {
+      public CompletionStage<MarketRegistryQueries.Page> page(
+          ServerPlayer sender, MarketRegistryQueries.Request request) {
+        return readRegistry(sender, (store, actor) -> registryQueries.query(store, actor, request));
+      }
+
+      public CompletionStage<Relationship> relationship(
+          ServerPlayer sender,
+          long generation,
+          long effectiveMillis,
+          String fromListing,
+          String toListing) {
+        return readRegistry(
+            sender,
+            (store, actor) ->
+                MarketRelationshipQuery.lookup(
+                    registryQueries,
+                    store,
+                    actor,
+                    generation,
+                    effectiveMillis,
+                    fromListing,
+                    toListing));
+      }
+    };
+  }
+
+  private <T> CompletionStage<T> readRegistry(
+      ServerPlayer sender, BiFunction<FoundationStore, PlayerId, T> read) {
+    checkOwner();
+    WorldId world = partyWorld();
+    var server = sender == null ? null : sender.getServer();
+    if (world == null || server == null || Economy.serverServices(server) != this)
+      return CompletableFuture.failedStage(new SecurityException("UNAUTHORIZED"));
+    var actor = new PlayerId(sender.getUUID());
+    var target = new PartyRef(world, new PartyRef.Player(actor));
+    var grant = PartyAuthorization.player(sender, Economy::serverServices, target);
+    if (grant.isEmpty())
+      return CompletableFuture.failedStage(new SecurityException("UNAUTHORIZED"));
+    return tradeStorage(
+            actor,
+            store -> {
+              if (!grant.get().allowsOwnership(store.snapshot().worldId(), sessionId))
+                throw new SecurityException("UNAUTHORIZED");
+              return read.apply(store, actor);
+            })
+        .handle(
+            (value, error) -> {
+              if (Economy.serverServices(server) != this
+                  || PartyAuthorization.player(sender, Economy::serverServices, target).isEmpty())
+                throw new SecurityException("UNAUTHORIZED");
+              if (error != null) throw new CompletionException(error);
+              return value;
+            });
   }
 
   /** Cursor-bearing API-owned history; legacy simulation() signatures remain supported. */
