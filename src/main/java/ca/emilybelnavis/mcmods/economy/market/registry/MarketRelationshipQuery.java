@@ -22,10 +22,14 @@ public final class MarketRelationshipQuery {
     var source = listing(queries, store, actor, generation, effectiveMillis, from);
     listing(queries, store, actor, generation, effectiveMillis, to);
     var route = queries.rules(store, generation).instruments().lookup(from, to, effectiveMillis);
-    if (route.status() == InstrumentRules.Status.ELIGIBLE
-        && !"ELIGIBLE".equals(queries.route(store, generation, from, to))) {
-      route =
-          new InstrumentRules.Route(InstrumentRules.Status.UNKNOWN_RELATIONSHIP, Optional.empty());
+    if (route.relationship().isPresent()) {
+      String required =
+          route.status() == InstrumentRules.Status.ELIGIBLE ? "ELIGIBLE" : "RESTRICTED";
+      if (!required.equals(queries.route(store, generation, from, to))) {
+        route =
+            new InstrumentRules.Route(
+                InstrumentRules.Status.UNKNOWN_RELATIONSHIP, Optional.empty());
+      }
     }
     var terms =
         route
@@ -39,7 +43,7 @@ public final class MarketRelationshipQuery {
                         r.restriction(),
                         r.source().startsWith("sha256:")
                             ? r.source()
-                            : "sha256:" + RegistryPublication.hash(r.source())));
+                            : "locator-sha256:" + RegistryPublication.hash(r.source())));
     return new Relationship(
         generation,
         source.digest(),

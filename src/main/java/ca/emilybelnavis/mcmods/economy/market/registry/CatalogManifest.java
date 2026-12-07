@@ -235,6 +235,10 @@ public final class CatalogManifest {
       if ("00005".equals(hk.symbol()))
         require(!hk.primary() && peer.primary(), "CATALOG_HSBC_PRIMARY");
     }
+    // The approved pairs are disjoint. Any additional merger reduces the issuer count further.
+    require(
+        new HashSet<>(classOwners.values()).size() == slots.size() - HK_PEERS.size(),
+        "CATALOG_ISSUER_GROUPING");
     return new CatalogManifest(header, ruleDigest, effective, listings);
   }
 
@@ -368,7 +372,7 @@ public final class CatalogManifest {
     for (Entry entry : entries.values()) {
       var listing =
           instruments
-              .listing(entry.id().listing(), effectiveMillis)
+              .datedListingForCatalog(entry.id().listing(), effectiveMillis)
               .orElseThrow(() -> new IllegalArgumentException("CATALOG_MISSING_LISTING_RULE"));
       require(
           listing.security().equals(entry.id().security())

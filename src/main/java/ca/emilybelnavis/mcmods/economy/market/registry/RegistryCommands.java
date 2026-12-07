@@ -21,6 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -206,25 +207,38 @@ public final class RegistryCommands {
 
   private static CompletionStage<String> review(CommandContext<CommandSourceStack> c, Access a) {
     String source = StringArgumentType.getString(c, "source");
+    var clock = a.services.financialClock();
     return load(a, source)
         .thenCompose(
             manifest ->
                 a.services.tradeStorage(
                     a.actor,
-                    store ->
-                        "Reviewed "
-                            + manifest.rows().size()
-                            + " rows for "
-                            + manifest.calendar().exchangeIds().size()
-                            + " venues. To publish: /economy market-rules publish "
-                            + source
-                            + " "
-                            + manifest.digest()
-                            + " "
-                            + RegistryPublication.latest(store)
-                            + " 0 "
-                            + UUID.randomUUID()
-                            + " <reason>"));
+                    store -> {
+                      var head = RegistryPublication.latestHead(store);
+                      String summary =
+                          "Reviewed "
+                              + manifest.rows().size()
+                              + " rows for "
+                              + manifest.calendar().exchangeIds().size()
+                              + " venues.";
+                      if (head.effectiveMillis() == Long.MAX_VALUE
+                          || head.generation() == Long.MAX_VALUE)
+                        return summary + " No later generation can be scheduled.";
+                      long effective =
+                          head.effectiveMillis() < clock.millis() ? 0 : head.effectiveMillis() + 1;
+                      return summary
+                          + " To publish: /economy market-rules publish "
+                          + source
+                          + " "
+                          + manifest.digest()
+                          + " "
+                          + head.generation()
+                          + " "
+                          + effective
+                          + " "
+                          + UUID.randomUUID()
+                          + " <reason>";
+                    }));
   }
 
   private static CompletionStage<String> publish(CommandContext<CommandSourceStack> c, Access a) {
@@ -240,31 +254,41 @@ public final class RegistryCommands {
       throw new IllegalArgumentException(
           "Supply an audit reason of 1 to 128 printable ASCII characters.");
     var now = a.services.financialClock();
-    return load(a, source)
+    return a.services
+        .tradeStorage(
+            a.actor,
+            store ->
+                RegistryPublication.probe(
+                    store, a.actor, operation, a.live::get, digest, previous, effective, reason))
         .thenCompose(
-            manifest -> {
-              if (!manifest.digest().equals(digest))
-                throw new IllegalArgumentException("MANIFEST_MISMATCH");
-              return stage(a, manifest, operation, 0)
+            first -> {
+              if (!first.result().code().equals("RULE_PUBLICATION_PENDING"))
+                return CompletableFuture.completedFuture(first);
+              return load(a, source)
                   .thenCompose(
-                      staged -> {
-                        if (staged.status() != Journal.Status.COMMITTED)
-                          return java.util.concurrent.CompletableFuture.completedFuture(staged);
-                        return a.services.tradeStorage(
-                            a.actor,
-                            store ->
-                                RegistryPublication.seal(
-                                    store,
-                                    a.actor,
-                                    child(operation, "seal"),
-                                    a.live::get,
-                                    manifest));
+                      manifest -> {
+                        if (!manifest.digest().equals(digest))
+                          throw new IllegalArgumentException("MANIFEST_MISMATCH");
+                        return stage(a, manifest, operation, 0)
+                            .thenCompose(
+                                staged -> {
+                                  if (staged.status() != Journal.Status.COMMITTED)
+                                    return CompletableFuture.completedFuture(staged);
+                                  return a.services.tradeStorage(
+                                      a.actor,
+                                      store ->
+                                          RegistryPublication.seal(
+                                              store,
+                                              a.actor,
+                                              child(operation, "seal"),
+                                              a.live::get,
+                                              manifest));
+                                });
                       })
                   .thenCompose(
                       sealOutcome -> {
                         if (sealOutcome.status() != Journal.Status.COMMITTED)
-                          return java.util.concurrent.CompletableFuture.completedFuture(
-                              sealOutcome);
+                          return CompletableFuture.completedFuture(sealOutcome);
                         return a.services.tradeStorage(
                             a.actor,
                             store ->
@@ -278,9 +302,9 @@ public final class RegistryCommands {
                                     effective,
                                     now::millis,
                                     reason));
-                      })
-                  .thenApply(RegistryCommands::describe);
-            });
+                      });
+            })
+        .thenApply(RegistryCommands::describe);
   }
 
   private static UUID child(UUID operation, String part) {
@@ -308,7 +332,7 @@ public final class RegistryCommands {
             outcome -> {
               if (outcome.status() == Journal.Status.COMMITTED && end < manifest.rows().size())
                 return stage(a, manifest, operation, end);
-              return java.util.concurrent.CompletableFuture.completedFuture(outcome);
+              return CompletableFuture.completedFuture(outcome);
             });
   }
 }

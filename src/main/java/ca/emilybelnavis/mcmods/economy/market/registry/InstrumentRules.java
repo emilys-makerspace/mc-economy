@@ -256,6 +256,19 @@ public final class InstrumentRules {
     return Optional.ofNullable(at(listings.get(key(id)), instant));
   }
 
+  /**
+   * Evidence for catalog identity and quoted terms, including a bounded rule outside its window.
+   */
+  Optional<Listing> datedListingForCatalog(String id, long instant) {
+    var versions = listings.get(key(id));
+    if (versions == null) return Optional.empty();
+    var prior = versions.floorEntry(instant);
+    var listing = (prior == null ? versions.firstEntry() : prior).getValue();
+    return listing.period().contains(instant) || listing.period().until() != null
+        ? Optional.of(listing)
+        : Optional.empty();
+  }
+
   /** A missing reverse row never inherits a forward conversion grant. */
   public Route lookup(String fromListing, String toListing, long instant) {
     if (at(listings.get(key(fromListing)), instant) == null

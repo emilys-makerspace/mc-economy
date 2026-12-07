@@ -7,6 +7,9 @@ import ca.emilybelnavis.mcmods.economy.journal.Journal;
 import ca.emilybelnavis.mcmods.economy.storage.SqliteStorage;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import java.io.BufferedReader;
+import java.io.FileNotFoundException;
+import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -21,7 +24,6 @@ class CatalogPublicationTest {
   @TempDir Path world;
   private final PlayerId actor = new PlayerId(UUID.randomUUID());
   private static final long TIME = Instant.parse("2026-12-10T00:00:00Z").toEpochMilli();
-  private static final Path INPUT = Path.of("docs/b1-candidates");
   private static final Pattern CSV_COMMA = Pattern.compile(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)");
 
   private record Fixture(RegistryManifest rules, CatalogManifest release) {}
@@ -36,9 +38,10 @@ class CatalogPublicationTest {
     var peers = new HashMap<String, String>();
     for (var r : csv("relationship-evidence.csv"))
       peers.put(slot(r), r.get("otherVenue") + "|" + r.get("otherSymbol"));
-    JsonObject seeds =
-        JsonParser.parseString(Files.readString(Path.of("docs/b1-seed-evidence.json")))
-            .getAsJsonObject();
+    JsonObject seeds;
+    try (var reader = fixtureReader("b1-seed-evidence.json")) {
+      seeds = JsonParser.parseReader(reader).getAsJsonObject();
+    }
     var rows = new ArrayList<String>();
     var rules = new ArrayList<>(VenueCalendar.bundledRows());
     var instruments = new ArrayList<>(csv("figi-evidence.csv"));
@@ -89,7 +92,7 @@ class CatalogPublicationTest {
               sec,
               r.get("venue"),
               "0",
-              "-",
+              !includeRelationship && slot.equals("hong_kong|00005") ? Long.toString(TIME) : "-",
               currency,
               numerator,
               denominator,
@@ -154,6 +157,20 @@ class CatalogPublicationTest {
               "-",
               "RESTRICTED",
               from[25]));
+      // The reverse rule exists, but the catalog grants no direction from the target.
+      rules.add(
+          String.join(
+              "|",
+              "REL",
+              to[3],
+              from[3],
+              "0",
+              "-",
+              "NONFUNGIBLE",
+              "-",
+              "-",
+              "RESTRICTED",
+              from[25]));
     }
     RegistryManifest manifest = RegistryManifest.compile(rules);
     rows.add(
@@ -179,8 +196,18 @@ class CatalogPublicationTest {
         .encodeToString(s.getBytes(StandardCharsets.UTF_8));
   }
 
+  private static BufferedReader fixtureReader(String filename) throws FileNotFoundException {
+    String path = "/market/registry/" + filename;
+    var stream = CatalogPublicationTest.class.getResourceAsStream(path);
+    if (stream == null) throw new FileNotFoundException(path);
+    return new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
+  }
+
   private static List<Map<String, String>> csv(String filename) throws Exception {
-    var lines = Files.readAllLines(INPUT.resolve(filename));
+    List<String> lines;
+    try (var reader = fixtureReader(filename)) {
+      lines = reader.lines().toList();
+    }
     String[] columns = lines.getFirst().split(",");
     var result = new ArrayList<Map<String, String>>();
     for (var line : lines.subList(1, lines.size())) {
@@ -329,7 +356,7 @@ class CatalogPublicationTest {
       String from = related[3], to = related[24].split("=")[0];
       var forward = MarketRelationshipQuery.lookup(queries, store, actor, 1, TIME, from, to);
       assertEquals(InstrumentRules.Status.NONFUNGIBLE, forward.status());
-      assertEquals("sha256:" + related[26], forward.terms().orElseThrow().evidenceRef());
+      assertEquals("locator-sha256:" + related[26], forward.terms().orElseThrow().evidenceRef());
       var reverse = MarketRelationshipQuery.lookup(queries, store, actor, 1, TIME, to, from);
       assertEquals(InstrumentRules.Status.UNKNOWN_RELATIONSHIP, reverse.status());
       assertTrue(reverse.terms().isEmpty());
@@ -414,6 +441,29 @@ class CatalogPublicationTest {
   }
 
   @Test
+  void unrelatedNewListingCannotJoinAnApprovedIssuerPair() throws Exception {
+    var rows = new ArrayList<>(fixture(false).release().rows());
+    String issuer =
+        rows.stream()
+            .filter(row -> row.startsWith("LIST|hong_kong|00005|"))
+            .findFirst()
+            .orElseThrow()
+            .split("\\|", -1)[6];
+    for (int i = 1; i < rows.size(); i++) {
+      String[] fields = rows.get(i).split("\\|", -1);
+      if (fields[1].equals("toronto") && fields[30].equals("NEW")) {
+        fields[6] = issuer;
+        rows.set(i, String.join("|", fields));
+        break;
+      }
+    }
+    assertEquals(
+        "CATALOG_ISSUER_GROUPING",
+        assertThrows(IllegalArgumentException.class, () -> CatalogManifest.compile(rows))
+            .getMessage());
+  }
+
+  @Test
   void partialReleaseSurvivesRestartAndCommitsAgainstTheExactRuleGeneration() throws Exception {
     var f = fixture(false);
     var release = f.release();
@@ -474,6 +524,18 @@ class CatalogPublicationTest {
           CatalogPublication.activate(
               reopened, actor, activation, () -> true, digest, 0, 2, () -> 3, "publish");
       assertEquals(Journal.Status.COMMITTED, result.status());
+      String expiredId =
+          release.rows().stream()
+              .filter(row -> row.startsWith("LIST|hong_kong|00005|"))
+              .findFirst()
+              .orElseThrow()
+              .split("\\|", -1)[3];
+      var expired =
+          new MarketRegistryQueries()
+              .query(reopened, actor, listings(expiredId, null, TIME, 1, null))
+              .rows()
+              .getFirst();
+      assertTrue(expired.statuses().contains(MarketRegistryQueries.Status.RULE_UNAVAILABLE));
       assertTrue(CatalogPublication.at(reopened, TIME - 1).isEmpty());
       assertEquals(digest, CatalogPublication.at(reopened, TIME).orElseThrow().manifest().digest());
       assertEquals(

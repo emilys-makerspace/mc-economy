@@ -3,8 +3,7 @@
 
 import argparse
 import base64
-from datetime import datetime, time, timedelta, timezone
-from decimal import Decimal
+from datetime import date, datetime, time, timedelta, timezone
 import hashlib
 import json
 from pathlib import Path
@@ -47,10 +46,10 @@ def millis(instant):
 def rule_terms(roster, effective):
     since = millis(effective)
     if evidence := roster.get("canadaLotEvidence"):
-        day = effective.astimezone(TORONTO).date()
-        require(day.isoformat() == evidence["effectiveSession"], "No Toronto lot for this session")
+        day = date.fromisoformat(evidence["effectiveSession"])
+        start = datetime.combine(day, time.min, TORONTO)
         end = datetime.combine(day + timedelta(days=1), time.min, TORONTO)
-        return evidence["tickRule"], evidence["observedLot"], since, millis(end)
+        return evidence["tickRule"], evidence["observedLot"], millis(start), millis(end)
     if evidence := roster.get("auctionRuleEvidence"):
         lot = evidence["buyIncrement"]
         if lot != evidence["buyMinimum"]:
@@ -60,10 +59,12 @@ def rule_terms(roster, effective):
         return evidence["tickRule"], evidence["venueLot"], since, "-"
     if evidence := roster.get("europeRuleEvidence"):
         zone = ZoneInfo("Europe/London" if roster["venue"] == "london" else VENUE_ZONES[roster["venue"]])
-        date = effective.astimezone(zone).date().isoformat()
-        start = evidence["regulatorEffectiveFrom"] or evidence.get("venueTableEffectiveDate") or evidence["venueTableObservedDate"]
+        start = max(evidence["regulatorEffectiveFrom"],
+                    evidence.get("venueTableEffectiveDate") or evidence["venueTableObservedDate"],
+                    evidence.get("lotEffectiveDate") or evidence["lotObservedDate"])
+        since = millis(datetime.combine(date.fromisoformat(start), time.min, zone))
         end = evidence["regulatorEffectiveThrough"]
-        require(start <= date and (not end or date <= end), "European determination outside its dated interval")
+        require(not end or start <= end, "European evidence intervals do not overlap")
         require(evidence.get("assignedVenueTable") and evidence.get("venueLot"), "Missing assigned venue terms")
         tick = evidence.get("venueTickRule")
         if not tick:
@@ -140,7 +141,13 @@ def export(review_path, source_use, effective, reviewer, output):
                     or r.get("additionalIndustryEvidence", {}).get("industry") or r["industry"])
         shares = r.get("outstandingSharesEvidence", {})
         seed = row["seed"]
-        price = format(Decimal(seed["price"]).normalize(), "f") if "price" in seed and seed["price"] else "-"
+        price = "-"
+        if seed.get("price"):
+            require([seed["currency"], str(seed["unitNumerator"]), str(seed["unitDenominator"])] == currency,
+                    f"{slot}: seed currency or quote-unit ratio differs from the listing")
+            price = seed["price"]
+            if "." in price:
+                price = price.rstrip("0").rstrip(".")
         listing_records.append((listing, "|".join([
             "LIST", *slot, listing, security, mapping["shareClassId"], mapping["companyId"], mapping["listingFigi"],
             mapping["shareClassFigi"], label(r["issuer"]), label(r["displayName"]), label(industry), role,

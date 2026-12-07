@@ -183,6 +183,47 @@ public final class RegistryPublication {
         });
   }
 
+  private static Map<String, String> activationFields(
+      String digest, long previous, long effectiveMillis, String reason) {
+    requireDigest(digest);
+    if (previous < 0
+        || effectiveMillis < 0
+        || reason == null
+        || reason.isBlank()
+        || reason.getBytes(StandardCharsets.UTF_8).length > 256
+        || reason.chars().anyMatch(Character::isISOControl))
+      throw new IllegalArgumentException("Invalid publication review");
+    return Map.of(
+        "digest",
+        digest,
+        "previous",
+        Long.toString(previous),
+        "effective",
+        Long.toString(effectiveMillis),
+        "reason",
+        reason);
+  }
+
+  static Journal.Outcome probe(
+      FoundationStore store,
+      PlayerId actor,
+      UUID operation,
+      BooleanSupplier current,
+      String digest,
+      long previous,
+      long effectiveMillis,
+      String reason) {
+    return submit(
+        store,
+        actor,
+        operation,
+        current,
+        ACTIVATE,
+        activationFields(digest, previous, effectiveMillis, reason),
+        (intent, reads) ->
+            new JournalEngine.Decline(new Journal.Result(1, "RULE_PUBLICATION_PENDING", "")));
+  }
+
   static Journal.Outcome activate(
       FoundationStore store,
       PlayerId actor,
@@ -193,24 +234,7 @@ public final class RegistryPublication {
       long effectiveMillis,
       LongSupplier now,
       String reason) {
-    requireDigest(digest);
-    if (previous < 0
-        || effectiveMillis < 0
-        || reason == null
-        || reason.isBlank()
-        || reason.getBytes(StandardCharsets.UTF_8).length > 256
-        || reason.chars().anyMatch(Character::isISOControl))
-      throw new IllegalArgumentException("Invalid publication review");
-    var fields =
-        Map.of(
-            "digest",
-            digest,
-            "previous",
-            Long.toString(previous),
-            "effective",
-            Long.toString(effectiveMillis),
-            "reason",
-            reason);
+    var fields = activationFields(digest, previous, effectiveMillis, reason);
     return submit(
         store,
         actor,
@@ -230,10 +254,15 @@ public final class RegistryPublication {
               || (!head.isEmpty()
                   && boundary <= Long.parseLong(head.getFirst().get("effective_ms"))))
             return reject("INVALID_EFFECTIVE_TIME");
-          if (reads
-              .query("SELECT digest FROM registry_rule_seals WHERE digest=?", List.of(digest), 1)
-              .isEmpty())
+          var seals =
+              reads.query(
+                  "SELECT digest,row_count,chunks FROM registry_rule_seals WHERE digest=?",
+                  List.of(digest),
+                  1);
+          if (seals.isEmpty())
             return new JournalEngine.Retry(new Journal.Result(1, "RULES_UNSEALED", ""));
+          if (prior > 0 && !preservesListingIdentities(reads, seals.getFirst()))
+            return reject("LISTING_ID_CONFLICT");
           String generation = Long.toString(prior + 1);
           String effective = Long.toString(boundary);
           return commit(
@@ -253,6 +282,43 @@ public final class RegistryPublication {
         });
   }
 
+  private record Binding(String security, String venue) {}
+
+  // Use only published seals, including generations that predate identity validation.
+  // Compare each distinct manifest once, even if it was published several times.
+  private static boolean preservesListingIdentities(
+      JournalEngine.ReadView reads, Map<String, String> candidate) {
+    var bindings = new HashMap<String, Binding>();
+    for (String row : sealedRows(reads, candidate)) {
+      if (!row.startsWith("LISTING|")) continue;
+      String[] fields = row.split("\\|", 5);
+      bindings.put(fields[1], new Binding(fields[2], fields[3]));
+    }
+    if (bindings.isEmpty()) return true;
+    String after = "";
+    while (true) {
+      var published =
+          reads.query(
+              "SELECT digest,row_count,chunks FROM registry_rule_seals WHERE digest>? AND digest<>?"
+                  + " AND digest IN (SELECT digest FROM registry_rule_generations)"
+                  + " ORDER BY digest LIMIT 32",
+              List.of(after, candidate.get("digest")),
+              32);
+      for (var seal : published) {
+        for (String row : sealedRows(reads, seal)) {
+          if (!row.startsWith("LISTING|")) continue;
+          String[] fields = row.split("\\|", 5);
+          var bound = bindings.get(fields[1]);
+          if (bound != null
+              && (!bound.security().equals(fields[2]) || !bound.venue().equals(fields[3])))
+            return false;
+        }
+      }
+      if (published.size() < 32) return true;
+      after = published.getLast().get("digest");
+    }
+  }
+
   private static List<Map<String, String>> head(JournalEngine.ReadView reads) {
     return reads.query(
         "SELECT generation,effective_ms FROM registry_rule_generations ORDER BY generation DESC"
@@ -261,13 +327,22 @@ public final class RegistryPublication {
         1);
   }
 
-  /** Includes a scheduled generation, even if its effective boundary is in the future. */
-  public static long latest(FoundationStore store) {
+  record Head(long generation, long effectiveMillis) {}
+
+  static Head latestHead(FoundationStore store) {
     return store.transaction(
         tx -> {
           var result = head(tx::query);
-          return result.isEmpty() ? 0 : Long.parseLong(result.getFirst().get("generation"));
+          if (result.isEmpty()) return new Head(0, -1);
+          var row = result.getFirst();
+          return new Head(
+              Long.parseLong(row.get("generation")), Long.parseLong(row.get("effective_ms")));
         });
+  }
+
+  /** Includes a scheduled generation, even if its effective boundary is in the future. */
+  public static long latest(FoundationStore store) {
+    return latestHead(store).generation();
   }
 
   public static Optional<Published> at(FoundationStore store, long utcMillis) {
@@ -298,6 +373,20 @@ public final class RegistryPublication {
     if (matches.isEmpty()) return Optional.empty();
     var release = matches.getFirst();
     String digest = release.get("digest");
+    var manifest = RegistryManifest.compile(sealedRows(reads, release));
+    if (!manifest.digest().equals(digest))
+      throw new IllegalStateException("Registry manifest digest mismatch");
+    return Optional.of(
+        new Published(
+            Long.parseLong(release.get("generation")),
+            Long.parseLong(release.get("effective_ms")),
+            digest,
+            manifest));
+  }
+
+  private static List<String> sealedRows(
+      JournalEngine.ReadView reads, Map<String, String> release) {
+    String digest = release.get("digest");
     int count = Integer.parseInt(release.get("row_count"));
     var hashes = release.get("chunks").split(",", -1);
     if (count < 1
@@ -320,15 +409,7 @@ public final class RegistryPublication {
         throw new IllegalStateException("Registry manifest size exceeded");
       Collections.addAll(rows, part);
     }
-    var manifest = RegistryManifest.compile(rows);
-    if (!manifest.digest().equals(digest))
-      throw new IllegalStateException("Registry manifest digest mismatch");
-    return Optional.of(
-        new Published(
-            Long.parseLong(release.get("generation")),
-            Long.parseLong(release.get("effective_ms")),
-            digest,
-            manifest));
+    return rows;
   }
 
   private static List<Map<String, String>> chunk(

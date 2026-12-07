@@ -52,6 +52,12 @@ class RegistryPublicationTest {
           Journal.Status.COMMITTED,
           RegistryPublication.seal(store, operator, UUID.randomUUID(), () -> true, bundled)
               .status());
+      assertEquals(
+          "RULE_PUBLICATION_PENDING",
+          RegistryPublication.probe(
+                  store, operator, operation, () -> true, digest, 0, 0, "initial rules")
+              .result()
+              .code());
       original =
           RegistryPublication.activate(
               store, operator, operation, () -> true, digest, 0, 0, () -> now, "initial rules");
@@ -65,6 +71,16 @@ class RegistryPublicationTest {
     var reopened = new SqliteStorage();
     reopened.initialize(world.toRealPath());
     try {
+      assertEquals(
+          original,
+          RegistryPublication.probe(
+              reopened, operator, operation, () -> true, digest, 0, 0, "initial rules"));
+      assertEquals(
+          "OPERATION_CONFLICT",
+          RegistryPublication.probe(
+                  reopened, operator, operation, () -> true, digest, 0, 0, "different reason")
+              .result()
+              .code());
       assertEquals(
           original,
           RegistryPublication.activate(
@@ -155,6 +171,62 @@ class RegistryPublicationTest {
     } finally {
       reopened.close();
     }
+  }
+
+  @Test
+  void omittedListingKeepsItsPublishedIdentity() throws Exception {
+    String calendar =
+        VenueCalendar.bundledRows().stream()
+            .filter(row -> row.startsWith("CAL|nyse|"))
+            .findFirst()
+            .orElseThrow();
+    String listing = "LISTING|example|original|nyse|0|-|USD|1|1|0.01|1|https://example.org";
+    var store = new SqliteStorage();
+    store.initialize(world.toRealPath());
+    try {
+      assertEquals("RULES_ACTIVATED", publish(store, List.of(calendar, listing), 0));
+      assertEquals("RULES_ACTIVATED", publish(store, List.of(calendar), 1));
+      assertEquals(
+          "LISTING_ID_CONFLICT",
+          publish(store, List.of(calendar, listing.replace("|original|", "|other|")), 2));
+      assertEquals(2, RegistryPublication.latest(store));
+      assertEquals(
+          "RULES_ACTIVATED",
+          publish(store, List.of(calendar, listing.replace("|0.01|", "|0.02|")), 2));
+    } finally {
+      store.close();
+    }
+  }
+
+  private String publish(SqliteStorage store, List<String> rows, long previous) {
+    var manifest = RegistryManifest.compile(rows);
+    assertEquals(
+        Journal.Status.COMMITTED,
+        RegistryPublication.stage(
+                store,
+                operator,
+                UUID.randomUUID(),
+                () -> true,
+                manifest.digest(),
+                0,
+                manifest.rows())
+            .status());
+    assertEquals(
+        Journal.Status.COMMITTED,
+        RegistryPublication.seal(store, operator, UUID.randomUUID(), () -> true, manifest)
+            .status());
+    return RegistryPublication.activate(
+            store,
+            operator,
+            UUID.randomUUID(),
+            () -> true,
+            manifest.digest(),
+            previous,
+            previous + 1,
+            () -> 0,
+            "identity test")
+        .result()
+        .code();
   }
 
   private static long time(String value) {

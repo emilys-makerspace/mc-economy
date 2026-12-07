@@ -158,6 +158,8 @@ def load_evidence(folder, roster, hashes):
                 minimum = minimum_ticks[row["minimumLiquidityBand"]]
                 row["regulatoryTickRule"] = minimum["tickRule"]
                 row["tickScheduleSource"] = minimum["source"]
+                if row.get("venueTickScheduleSource"):
+                    seeds.check_source(row["venueTickScheduleSource"])
                 for field, source in (("assignedVenueTable", "venueTableSource"), ("venueLot", "lotSource")):
                     if row[field]:
                         seeds.check_source(row[source])
@@ -414,7 +416,8 @@ def required_sources(row):
     for name, keys in (
         ("tieredRule", ("source", "lotSource")), ("auctionRule", ("source",)),
         ("canadaLot", ("source", "lotSource", "lotDefinition")),
-        ("europeRule", ("regulatorSource", "venueTableSource", "lotSource", "tickScheduleSource")),
+        ("europeRule", ("regulatorSource", "venueTableSource", "lotSource", "tickScheduleSource",
+                        "venueTickScheduleSource")),
     ):
         evidence = roster.get(name + "Evidence", {})
         urls.update(evidence[key] for key in keys if evidence.get(key))

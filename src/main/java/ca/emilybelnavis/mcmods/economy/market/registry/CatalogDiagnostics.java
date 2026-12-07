@@ -113,10 +113,15 @@ public final class CatalogDiagnostics {
               + " reviewer="
               + header[6];
     } else {
-      report = "UNKNOWN_ID" + context + " listing=" + listing;
-      for (String row : manifest.rows()) {
-        var fields = row.split("\\|", -1);
-        if (!fields[0].equals("LIST") || !fields[3].equals(listing)) continue;
+      var fields =
+          manifest.rows().stream()
+              .map(row -> row.split("\\|", -1))
+              .filter(row -> row[0].equals("LIST") && row[3].equals(listing))
+              .findFirst()
+              .orElse(null);
+      if (fields == null) {
+        report = "UNKNOWN_ID" + context + " listing=" + listing;
+      } else {
         var calendar = rules.manifest().calendar().lookup(fields[1], release.effectiveMillis());
         report =
             "CATALOG_LISTING"
@@ -145,7 +150,6 @@ public final class CatalogDiagnostics {
                 + fields[28]
                 + " rights="
                 + fields[29];
-        break;
       }
     }
     return current.getAsBoolean() ? report : "ACCESS_DENIED";

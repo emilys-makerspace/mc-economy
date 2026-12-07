@@ -32,6 +32,7 @@ public interface MarketRegistryIntegration {
       InstrumentRules.Status status,
       Optional<Terms> terms) {}
 
+  /** evidenceRef uses sha256: for a content digest and locator-sha256: for a hashed source URL. */
   record Terms(
       InstrumentRules.Period period,
       InstrumentRules.Kind kind,
