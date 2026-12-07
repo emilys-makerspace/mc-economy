@@ -4,5 +4,6 @@ languages:
     enabled: false
 
 exclude_paths:
-  - "**.py"
-  - "tools/**"
+  - "**"
+include_paths:
+  - "src/**"
