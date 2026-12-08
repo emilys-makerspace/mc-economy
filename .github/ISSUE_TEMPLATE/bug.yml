@@ -1,0 +1,66 @@
+name: Bug report
+description: Report an unexpected result in Economy.
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug description
+      description: Describe what you were doing and what actually happened. Include the exact error message if one appeared.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: List the steps in order, starting with any world settings, permissions or items needed.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What did you expect to happen after those steps?
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: "### Environment"
+  - type: input
+    id: java
+    attributes:
+      label: Java version
+      description: Enter the version used to run the affected client or server.
+    validations:
+      required: true
+  - type: input
+    id: economy
+    attributes:
+      label: Economy mod version
+      description: Enter the installed version or the commit for a development build.
+    validations:
+      required: true
+  - type: input
+    id: neoforge
+    attributes:
+      label: NeoForge version
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other installed mods
+      description: List the other mods and their versions, or enter “None”.
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots (if applicable)
+      description: Attach images that show the problem. Redact private server or player details.
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Include anything else that helps explain the problem, such as Minecraft version, singleplayer or dedicated server, or relevant log excerpts. Enter “None” if there is nothing to add.
+    validations:
+      required: true

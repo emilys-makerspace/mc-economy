@@ -34,7 +34,9 @@ For task-specific sessions, use Terra high for UI implementation, Terra medium f
 
 ## Commit messages
 
-Write commit messages on one line with a semantic prefix and an imperative summary, for example `docs: clarify server setup` or `fix(banking): preserve the original receipt`.
+Prefer a one-line commit message with a semantic prefix and an imperative summary, such as `docs: clarify server setup`. When a footer is needed, leave a blank line after the subject and add the footer, such as `Closes #123`.
+
+PR merge commits may include a multiline body. For a squash merge, write a fresh semantic subject that summarizes the combined change. Remove any auto-generated list of individual commit messages. Add a body or footer when it provides useful context.
 
 ## Code Review Rules
 

@@ -1,0 +1,31 @@
+name: Feature request
+description: Propose a change for players, server operators or integration authors.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Who encounters the problem, and what are they trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe how the feature should work in game, on the server or through the API.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternative solutions considered
+      description: Describe any other approaches or workarounds you considered, or enter “None”.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Include mockups, examples or references that help explain the request. Enter “None” if there is nothing to add.
+    validations:
+      required: true
