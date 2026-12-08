@@ -86,6 +86,8 @@ Placed agents stay where you put them and persist with the world. Right-click wi
 
 ## Guides
 
+[Browse all documentation](docs/README.md), including market catalog procedures, card rewards and the API reference.
+
 - [Player guide](docs/PLAYER_GUIDE.md): accounts, terminals, cash, shops, credit, loans and automatic payments.
 - [Server guide](docs/SERVER_GUIDE.md): configuration, diagnostics, upgrades, backups and restore.
 - [Server integration API](docs/INTEGRATION_API.md): versioned banking entry points and downstream contracts.
@@ -105,3 +107,7 @@ With Java 21 selected:
 ```
 
 The jar is written to `build/libs/` using the configured project version. Development client and server data are separate in `run/client` and `run/server`; use disposable development worlds.
+
+## License
+
+Economy is licensed under the [MIT License](LICENSE). Third-party assets and market data retain their respective terms. The [catalog release guide](docs/markets/publish-catalog.md) documents the private catalog’s use and redistribution restrictions.

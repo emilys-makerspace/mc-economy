@@ -1,6 +1,6 @@
 # Credit card cashback reference
 
-Research snapshot from November 30, 2026 for a future cashback improvement. Each row describes a real card in its home market and names its in-game bank counterpart. Product names, rewards and eligibility in this table describe the real issuer’s offering.
+This research snapshot compares real card reward programs as of November 30, 2026. Each row identifies the corresponding in-game bank for context. For cards you can apply for in Economy, see the [player guide](PLAYER_GUIDE.md#credit-cards-available-for-new-applications).
 
 Percentages apply to eligible purchases before annual fees. A **cash equivalent** is the amount earned when points are redeemed for cash or account credit at the stated rate. Travel credit, merchant rebates and points with unpublished cash values are identified separately. Spending caps use the issuer’s local currency. An unknown rate means the research did not establish one.
 

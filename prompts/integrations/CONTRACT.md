@@ -1,6 +1,10 @@
 # Separate integration-module contract
 
-Status: design requirements retained from the former A10 compatibility planning. The user moved all mod compatibility outside A10 into separately distributed opt-in modules to reduce component loading. No module implementation or package execution begins through this document. [Module boundaries](README.md#module-boundaries) and the detailed linked specifications define the remaining work.
+**Status: Draft**
+
+Implementation planning for the separate modules. [Module scope and outstanding decisions](README.md)
+
+Design requirements retained from the former A10 compatibility planning. The user moved all mod compatibility outside A10 into separately distributed opt-in modules to reduce component loading. No module implementation or package execution begins through this document. [Module boundaries](README.md#module-boundaries) and the detailed linked specifications define the remaining work.
 
 ## Loading and dependencies
 

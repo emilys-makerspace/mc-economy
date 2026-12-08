@@ -46,16 +46,16 @@ No persisted entities, schema migrations, journal decoders, money effects, servi
 
 ## A7-03 wide kiosk console
 
-Run `python3 tools/generate_wide_kiosk_assets.py` **after** the base banking-art generator. It writes the wide console models, issuer headers and explicit `wide=false` and `wide=true` kiosk blockstate variants. Item appearances use the wide console and the 23 custom-model-data brand mappings.
+Run `python3 tools/banking-assets/generate_wide_kiosk_assets.py` **after** the base banking-art generator. It writes the wide console models, issuer headers and explicit `wide=false` and `wide=true` kiosk blockstate variants. Item appearances use the wide console and the 23 custom-model-data brand mappings.
 
-The construction source is `../generate_wide_kiosk_assets.py`. The file `sources/hardware/wide-kiosk/geometry.json` records the assembled cuboids and cell origins. The [wide kiosk preview](previews/wide-kiosk-fronts.png) shows flat front elevations.
+The construction source is `generate_wide_kiosk_assets.py`. The file `sources/hardware/wide-kiosk/geometry.json` records the assembled cuboids and cell origins. The [wide kiosk preview](previews/wide-kiosk-fronts.png) shows flat front elevations.
 
 The console spans two blocks wide and two high, facing north before the normal horizontal rotation. Cell0 is the bottom anchor/right-hand world-model half; cell1 is the bottom left-hand half; cells2/3 are their upper partners. Its recessed foot, side cheeks, solid rear assembly, waist-height projecting counter, broad recessed screen and horizontal header remain within each cell's0..16 model bounds and overall north-facing Z1..15. Inventory geometry is uniformly half-sized to fit the standard0..16 item model envelope. Legacy narrow cells0/1 keep their exact old models; invalid narrow cells2/3 use a safe narrow appearance while Java integrity rejects them. Rendering never grants a bank binding or physical upgrade authority.
 
 
 ### Detailed mid-century console surfaces
 
-`python3 tools/generate_wide_kiosk_assets.py` also authors the console-specific
+`python3 tools/banking-assets/generate_wide_kiosk_assets.py` also authors the console-specific
 textures in `assets/economy/textures/block/banking/console/`. The shared surfaces
 include walnut grain, brushed metal, speckled ivory laminate, an inset green
 monitor, separate numbered keycaps, card-reader and cash-throat details, louvers,

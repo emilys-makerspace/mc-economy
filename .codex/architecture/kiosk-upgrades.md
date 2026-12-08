@@ -1,6 +1,6 @@
 # Wider kiosks and recoverable legacy upgrade — A7-03
 
-Current world schema 39 includes [generation](village-generation.md) and [staffing](banker-staffing.md). The existing `economy:branch_kiosk` block/item/entity IDs, bank bindings and native currencies remain unchanged. Production village generation and assigned bankers are installed. [Evidence](../A7/verification/A7-03.md) distinguishes actual integrated-client observations from remaining restart limits.
+Current world schema 39 includes [generation](village-generation.md) and [staffing](banker-staffing.md). The existing `economy:branch_kiosk` block/item/entity IDs, bank bindings and native currencies remain unchanged. Production village generation and assigned bankers are installed. [Evidence](../phases/A7/verification/A7-03.md) distinguishes actual integrated-client observations from remaining restart limits.
 
 ## Geometry and assets
 
@@ -38,4 +38,4 @@ On load, PREPARED+fullwide can COMPLETE, PREPARED+intactnarrow can ABORT, partia
 
 `BranchBootstrap` recognizes captured `narrow` and `wide` geometry; fresh initial activation requires the exact planned form. Existing ACTIVE branch generations can retain an explicit completed upgrade without rewriting their immutable initial capture. A7-04 uses `BranchKioskBlock.wideState(state,cell)` and `TerminalGeometry.cells/anchor`, preserves the original anchor generation and uses `generatedPlacement` before trusted activation. It must not use the no-state legacy two-cell helper to lay out wide kiosks.
 
-The exposed right vector is counterclockwise from FACING (north→west). [Current shared floor-plan table](../A7/architecture/a7-shared-contracts.md) now reserves kiosk anchors at compact local X=2 and larger local X=2/14, giving footprints X=1..2 and 13..14 under north-facing local coordinates. This is a technical floor-plan correction to fit the actual existing terminal direction convention, not a change to approved bank sizes/counts/terrain limits or movement of any existing anchor. Desk geometry reservations are unchanged. No dependent template/generator package is executed here.
+The exposed right vector is counterclockwise from FACING (north→west). [Current shared floor-plan table](../phases/A7/architecture/a7-shared-contracts.md) now reserves kiosk anchors at compact local X=2 and larger local X=2/14, giving footprints X=1..2 and 13..14 under north-facing local coordinates. This is a technical floor-plan correction to fit the actual existing terminal direction convention, not a change to approved bank sizes/counts/terrain limits or movement of any existing anchor. Desk geometry reservations are unchanged. No dependent template/generator package is executed here.

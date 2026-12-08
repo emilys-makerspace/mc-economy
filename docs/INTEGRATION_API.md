@@ -1,6 +1,6 @@
-# Server integration contracts
+# Writing a server integration
 
-Economy targets Minecraft 1.21.1, NeoForge 21.1.252 and Java 21. Separate integration mods can consume the authenticated server facades below. The [API reference](API_REFERENCE.md) inventories exact signatures, legacy type exposure, completion/cancellation, failure and retained-version contracts.
+Economy targets Minecraft 1.21.1, NeoForge 21.1.252 and Java 21. Separate integration mods can consume the authenticated server facades below. Use the [API reference](API_REFERENCE.md) for method signatures, failure codes and threading requirements.
 
 ## Corporation API version 1
 
@@ -10,6 +10,8 @@ On the server thread after Economy reaches READY, call `CorporationIntegration.r
 2. Request a separate founder approval with `requestPermissions`. Supply the company ID, current company revision and the current mandate revision for an active grant. Use zero for the first grant or to request access again after revocation. The founder reviews each new grant, and a later change invalidates that review. Name the requested capabilities and corporate accounts. A replacement specifies the whole new scope. The founder can remove access through **Connected mods → Manage access** even while another proposal is pending, or use `/economy corp revoke <provider> <external-key> <company> <company-revision> <mandate-revision>`. Quote an external key containing a colon in the command.
 3. Read effective scope through `permissions`. Use `find` for company details and `accounts` for the approved account balances and endpoint revisions. With payment scope, pass the source and target endpoints to `quote`, then submit the reviewed quote to `pay`. Amounts are native minor units. Keep the operation UUID and reviewed terms. On an unknown outcome use `lookup` with that UUID before issuing further payments. The lookup returns status and code.
 4. Call `disable()` when unloading and await completion asynchronously to fence earlier worker work. Register a fresh handle for a new session. Binding and mandate records are world-local. Entering wind-down invalidates grants even if wind-down is subsequently cancelled.
+
+Company identifiers remain stable across renames.
 
 ## Banking API version 3
 
@@ -44,7 +46,7 @@ Obtain owner grants from authenticated server context through `PartyAuthorizatio
 
 A quote is a captured observation. Settlement rechecks current ownership, expiry, revisions, eligibility and the required physical proof. Preserve original operation identity across uncertain outcomes and use the existing journal's outcome lookup before another submission. Existing custody handling governs physical cash, cards and goods.
 
-Fixed unsecured lending is available under current policies. Variable and secured lending report `UNSUPPORTED_B6_ADAPTER_REQUIRED`. Trading remains unavailable through the banking facade. Future adapters require their separately selected product and settlement contracts.
+Fixed unsecured lending is available under current policies. Variable and secured lending report `UNSUPPORTED_B6_ADAPTER_REQUIRED`. Trading remains unavailable through the banking facade.
 
 [BankingIntegration source](../src/main/java/ca/emilybelnavis/mcmods/economy/api/BankingIntegration.java), [server authorization](../src/main/java/ca/emilybelnavis/mcmods/economy/foundation/PartyAuthorization.java).
 
@@ -56,7 +58,7 @@ Credit callers can use `drawCredit(..., proof, true)` or `creditCheckout(..., pr
 
 `AccountFunds.VERSION` is 2. `availableMinorUnits` and `postedMinorUnits()` can be negative; reserved/restricted categories remain nonnegative. Do not treat unavailable funds as zero or add an overdraft allowance to assets. Negative BANK balances reduce net worth; frozen overdraft collections replace that balance with a separate reconciled liability.
 
-Banking transport 13 adds overdraft application/cancellation actions and signed account dashboard balances. Update both endpoints together. Storage schema 55 preserves existing accounts, holds, provider bindings and historical facts while allowing involuntary primary-account closure and overdraft collection cases.
+Update both endpoints together when upgrading clients and servers that use banking menus.
 
 ## Village banking boundaries
 
@@ -64,58 +66,25 @@ Generated branches expose ordinary authenticated kiosk services. Branches and st
 
 `BranchService`, generation publication, hardware bootstrap and staffing coordination are internal server adapters. Their physical leases are issued from current server observations. A branch ID, institution key, entity UUID or saved placement identity identifies a record and supplies no financial authority by itself.
 
-| Versioned surface | Current version | Scope |
-| --- | --- | --- |
-| `BankingIntegration` | 3 | Server financial integration interface. |
-| `CorporationIntegration` | 1 | Founder-approved company bindings, scoped account reads and payments. |
-| Banking menu transport | 18 | Offered actions bound to the current player, menu, session and revision. |
-| Banker dialogue transport | 1 | Explicit questions and fresh routing to physical banking access. |
-| Trader menu transport | 1 | Bounded server-offered actions; no client prices or financial authority. |
-| `EconomicSimulationIntegration` | 1 | Existing cached snapshots and legacy selected-plan history. |
-| `EconomicSimulationHistory` | 1 | Additive API-owned selected-plan pages with explicit financial-day cursors. |
-| `ItemValuationIntegration` | 1 | Authenticated immutable item-reference reads, history and typed provider contributions. |
-| `BranchPlans` serialization | 1 | Internal captured source, provider, geometry and placement provenance. |
-| World storage schema | 61 | Internal projections, migration validation and journal recovery. |
+## Economic simulation reads (version 1)
 
-Schema 62 adds immutable catalog generations and records the exact rule generation used for publication. Schema 61 retains reviewed venue and instrument rule generations. Banking transport 18 carries the company account, payment review, recent activity and receipt controls. Update client and server together. Schema 60 adds public corporation identifiers, share capital and corporate cards to the existing integration records. Existing integration party references remain stable across renames. Native founder and kiosk actions use the existing corporate journal operations. Organization payment authority covers the approved account scope. Brokerage, trading, and borrowing each require separate authority.
+On the authenticated server thread, obtain `Economy.serverServices(server).simulation()`, returning `EconomicSimulationIntegration`. Its `snapshot(grant)` returns an immutable cached optional snapshot (sample time, availability/reason, mode, window coverage, baseline days, FX age, activation, first effective time, handover, revisions, currency policies and source/limit manifest). `history(grant, beforeFinancialDay, limit)` asynchronously returns up to 16 immutable saved selected outcomes using an exclusive financial-day cursor. Obtain a fresh ownership grant through `PartyAuthorization.player`; stale sessions, inspection grants and mismatched worlds do not gain ownership reads. These reads neither observe/advance financial time nor authorize money, items or a trade. A missing cache/sample is unavailable rather than zero coverage.
 
-## Downstream consumers
+Operators schedule future policies with the commands in the server guide; clients never send policies, prices, bank authority or SQL callbacks. Trader transport accepts only the currently offered action/value with matching menu/session/revision. Backend `tradeStorage` is trusted maintenance, not public monetary admission. Live monetary work uses the separate economic-current gate and captured revocable server proofs.
 
-A8 delivers the activity observer, immutable windows, future shared prime/FX activation and stage-0 provider. Ordinary loans capture their explicit currency policy; historical fixed terms and subprime pricing retain their existing meanings.
+`TradePriceSource.EmeraldV1` remains the supported legacy captured source, using original emerald quantities, pinned standard quantities and exact effective FX. Operators can activate reference pricing for individual traders. Reading an item reference value leaves the active source unchanged. Original source epochs, quotes, carry and trade history keep their captured interpretation.
 
-A9-02 installs internal base/override evaluation and immutable snapshots; A9-03-01 adds detached ordinary recipes, canonical sticks and calibrated processing under a new manifest version while retaining base-only history. A9-03-02 adds version-three vanilla brewing snapshots with exact typed potion identity and shared material costs, preserving earlier encodings. A9-04 exposes the grant-authenticated item-reference API/SPI. A9-03-03 adds version-four supported component/container evaluation with retained typed identities and bounded recursive publication. A9-06 delivers prospective reference-source activation and native checkout in its recorded scope. A reference cost is distinct from an accepted financial valuation source. Financial qualification continues to use the current authoritative valuation contracts.
+### Cursor-bearing simulation history (version 1)
 
-A10 delivers the covered player experience and authenticated local multiplayer/recovery using the existing offered-action, authorization, quote and original-outcome rules. Its [qualified acceptance matrix](../.codex/A10/architecture/a10-acceptance.md) distinguishes actual socket clients, synthetic service owners and accelerated fixtures. External-machine evidence remains pending/manual; no20-client or universal performance claim follows. Securities, market trading and expanded lending retain their [separate B-series handoff](../.codex/A10/architecture/a10-downstream.md); monetary NPC commerce is the delivered core feature. No B-series or third-party module is enabled by this handoff.
+Use `services.simulationHistory().page(grant, Long.MAX_VALUE, limit)` for API-owned immutable historical entries and an explicit next cursor. Limits are 1–16. An empty Optional means denied ownership/session/world; a present page with no entries means an authorized empty history. Follow `nextBeforeDay()` only when present. Day indices are the original zero-based financial windows, not calendar dates. Entries preserve exact selected amounts, numerator/denominator, original hashes, record version and policy/world/window identities. A selected plan can appear before its basket finishes; history is not publication readiness or monetary authority. Existing `simulation()` signatures remain supported.
 
-[Server guide](SERVER_GUIDE.md), [A7 downstream handoff](../.codex/A7/architecture/a7-downstream.md).
-
-## Economic simulation reads (version1)
-
-On the authenticated server thread, obtain `Economy.serverServices(server).simulation()`, returning `EconomicSimulationIntegration`. Its `snapshot(grant)` returns an immutable cached optional snapshot (sample time, availability/reason, mode, W/B coverage, FX age, A/F/H, revisions, currency policies and source/limit manifest). `history(grant, beforeFinancialDay, limit)` asynchronously returns up to16 immutable saved selected outcomes using an exclusive financial-day cursor. Obtain a fresh ownership grant through `PartyAuthorization.player`; stale sessions, inspection grants and mismatched worlds do not gain ownership reads. These reads neither observe/advance financial time nor authorize money, items or a trade. A missing cache/sample is unavailable rather than zero coverage.
-
-Public operators use the authenticated future-policy commands described in the server guide; clients never send policies, prices, bank authority or SQL callbacks. Trader transport accepts only the currently offered action/value with matching menu/session/revision. Backend `tradeStorage` is trusted maintenance, not public monetary admission. Live monetary work uses the separate economic-current gate and captured revocable server proofs.
-
-`TradePriceSource.EmeraldV1` remains the supported legacy captured source, using original emerald quantities, pinned standard quantities and exact effective FX. A9-05/06 add the source-neutral prospective reference path described below; the item-reference read API alone never activates that path. Original source epochs, quotes, carry and trade history keep their captured interpretation.
-
-### Cursor-bearing simulation history (version1)
-
-Use `services.simulationHistory().page(grant, Long.MAX_VALUE, limit)` for API-owned immutable historical entries and an explicit next cursor. Limits are1–16. An empty Optional means denied ownership/session/world; a present page with no entries means an authorized empty history. Follow `nextBeforeDay()` only when present. Day indices are the original zero-based financial windows, not calendar dates. Entries preserve exact selected amounts, numerator/denominator, original hashes, record version and policy/world/window identities. A selected plan can appear before its basket finishes; history is not publication readiness or monetary authority. Existing `simulation()` signatures remain supported.
-
-The [complete authenticated consumer example](../src/test/java/ca/emilybelnavis/mcmods/economy/examples/SimulationHistoryExample.java) is compiled with the focused checks and excluded from the release jar. Copy it into the consuming server mod and call `page` from an already authenticated action. Pass a server-thread `stillViewing` predicate for the caller's current menu/session/revision, keep the returned display-abandon action, and call it when that view ends. For another page, reacquire a grant through the example with the returned day cursor. The example routes completion through the server executor and refuses stale player instances, service sessions or worlds. It installs no packet, command, event or compatibility module.
+The [complete authenticated consumer example](../src/test/java/ca/emilybelnavis/mcmods/economy/examples/SimulationHistoryExample.java) shows how to call `page` from an already authenticated action. Pass a server-thread `stillViewing` predicate for the caller's current menu/session/revision, keep the returned display-abandon action, and call it when that view ends. For another page, reacquire a grant through the example with the returned day cursor. The example routes completion through the server executor and refuses stale player instances, service sessions or worlds.
 
 Never block the server thread. Handle synchronous admission rejection as well as failed stages and typed unavailable values. Abandoning display or canceling a consumer future is not a command rollback or provider-publication cancellation. Read the [completion and failure contract](API_REFERENCE.md#authentication-completion-and-cancellation) before writing a consumer.
 
-## Legacy A8 price-source compatibility
+<a id="item-reference-reads-version1"></a>
 
-The historical A8 source is the captured immutable `TradePriceSource.EmeraldV1`. Its generic `Basis` exposes source UUID/revision, FX UUID, currency and exact minor principal per standard quantity; it grants no settlement authority. Its legacy durable account/cash Terms retain EmeraldV1 types. A8 alone supplied no live source switch; A9-05/06 deliver the separately versioned transition and activation described below. Implementing another `TradePriceSource` alone cannot safely enable it.
-
-A separately selected A9 adapter must add source-neutral, versioned durable quote/fact terms and an authoritative prospective active source/epoch. BOOK captures that identity and SETTLE checks it again for uncommitted quotes; a source UUID/revision/epoch switch invalidates old uncommitted quotes without consuming money, items or stock. Resolve a committed original operation before those freshness checks: it must still return its captured outcome after a source change, without another trade or delivery.
-
-A source transition must journal its boundary and fractional-carry/residual treatment. Existing carry epochs cannot be silently reset or reused with different content. Preserve recorded trades, balances, stock/restock progress, exact components/ingredients and historical activity principals; a new reference price does not revalue old observations or rate windows. Demand/recovery anchors change only under their explicit transition contract. Missing A9 inputs must report unavailable rather than silently falling back to the old price. A9 reference prices do not automatically become accepted bank qualification/wealth sources.
-
-[Detailed downstream contract](../.codex/A8/architecture/a8-downstream.md) lists the required migration and acceptance boundaries. A9 reference reads and the A9-05 durable source-transition foundation are implemented. A9-06 delivers explicit production activation and controller/native admission as described below. The preceding A8 contract describes the historical migration boundary.
-
-## Item reference reads (version1)
+## Item reference reads (version 1)
 
 On the authenticated server thread, obtain `Economy.serverServices(server).itemValuation(server)`. Every read requires a fresh current-session ownership grant from `PartyAuthorization.player`. The returned `ItemValuationIntegration` exposes immutable data; it cannot mint money, qualify assets, select a trade-price source or authorize settlement. Callers retain the separate offer, custody, funding, financial-qualification and settlement checks.
 
@@ -123,7 +92,7 @@ A request supplies `Identity(itemId, canonicalComponents, adapterVersion)`, quan
 
 READY returns reduced exact unit minor cost for provenance plus published unit/quantity `Money`, captured time, manifest effective time, bounded structured explanation and snapshot/configuration/recipe/provider/algorithm/FX identities. Exact values are not fractional spendable balances. Other statuses retain typed reasons and expose no partial money. Explanation truncation does not change numeric completeness. Invalid or unauthenticated requests reject at admission. Lifecycle readiness, session/thread checks and bounded queues can refuse work.
 
-`history(grant, Optional<UUID> beforeSnapshot, limit)` returns at most 16 immutable publication metadata rows. Its cursor is exclusive and resolved from the retained snapshot's durable publication sequence. Keep returned snapshot and FX IDs with any downstream read-only record that needs reproducibility. A value alone gives A10 no quote, listing, financial or settlement authority.
+`history(grant, Optional<UUID> beforeSnapshot, limit)` returns at most 16 immutable publication metadata rows. Its cursor is exclusive and resolved from the retained snapshot's durable publication sequence. Keep returned snapshot and FX IDs with any downstream read-only record that needs reproducibility.
 
 Provider contributions are explicit immutable lifecycle data with authenticated provider identity/revision and registry claims. They may supply bases, exact supported component selectors and opt into supported detached derivation/variant data. Conflicting claims reject the entire candidate even if prices match; a server override remains highest value precedence without concealing conflicts. Registration/removal publishes a new immutable snapshot. No arbitrary callback runs on journal/storage workers. Mod items without a registered contribution remain unavailable even when crafting recipes exist.
 
@@ -156,19 +125,17 @@ provider.register(data).thenAccept(saved -> {
 
 The ordinary adapter opt-in declares plain consumed material semantics for the provider's claimed items. It enables those IDs as inputs to reviewed vanilla serializer classes without invoking item remainder methods. Do not opt in a returned-container or custom-consumption item. Mod equipment/container behavior is not inferred from its Java class: use a supported exact selector for component-bearing mod states. A plain override cannot strip unknown component state; such a state remains unavailable when its exact selector is suppressed by a server override. Re-register providers each server session after foundation readiness; accepted registrations survive resource reloads in that session, while original durable manifests remain readable after restart/removal. A revision cannot be reused with different data while that provider is registered.
 
-## Prospective trader-source foundation
+## Trader pricing and source changes
 
-A9-05 adds internal source-neutral account/cash services alongside unchanged EmeraldV1 facts and pricing. `SourceRef` binds the exact world/market/item scope, source revision/epoch, valuation/input versions and activation identity. New quotes retain exact component identity, the complete selected valuation result/proof, catalog/comparison/reputation witnesses, FX and rounded terms. New settlement preparation compares authoritative source identity before any effect; the journal returns committed originals before current source, expiry or admission checks.
+Traders use the original emerald quantities, standard quantities and effective FX until an operator activates reference pricing. A price basis identifies the source UUID, revision, FX publication, currency and exact principal in minor units per standard quantity.
 
-Reference pricing uses HALF_UP per goods unit with a one-minor-unit floor, then multiplies that published unit by goods count. It has no accumulating carry. Old residuals stay in their original epochs with immutable retirement records and no payout. A conservative rounded-cohort proof can refuse even a priced item; it never changes rounding or silently widens spread. Existing financial/foreign-FX rounding remains separate.
+For an activated trader, quotes bind the world, market, item, component identity, source epoch, valuation inputs and FX publication. Reference pricing rounds each goods unit using HALF_UP with a one-minor-unit floor, then multiplies by quantity. It has no accumulating carry. Retired fractional balances remain recorded in their original epochs.
 
-Valid valuation publication advances only previously enabled source scopes in the same transaction. The current implementation limits one atomic refresh to63 scopes, a retirement boundary to64 old carry keys, and a complete cohort scan to64 bindings/32 equivalent offers. Oversized16KiB quote/fact envelopes refuse. The public read API grants no activation authority. A9-06 operator controls authenticate initial activation and validate live runtime recipe/provider generation while reloads are pending, in addition to durable source checks. Reference values still confer no asset qualification or settlement authority. [Transition contract](../.codex/architecture/trade-source-transition.md).
+Activation uses `economy:reference-unit/v2` to check the rounded spread for equivalent offers under the captured demand and reputation. Older V1 quotes keep their original interpretation. A resource reload can advance the source for an enabled trader. An uncommitted quote must pass the current source and session checks before settlement. A committed operation keeps its original receipt across a source change. Retain the operation ID for recovery.
 
-## Reference trader activation
+The server can refresh up to 63 source scopes at once, retire up to 64 carry keys at a boundary, and scan up to 64 bindings and 32 equivalent offers. The quote and fact size limit is 16 KiB. A complete valuation can still yield an unavailable trade if the offer, component match or spread fails these checks. Native custody retains its original component data. The native adapter supports exact component predicates and omits unreviewed offers, including required-component buybacks. Registering an item value leaves trader activation and financial qualification under their respective authorities.
 
-A9-06 wires explicit operator review/publication and the source-neutral account/cash controller under schema52, with accepted native checkout/presentation and read-only history validation in its documented scope. New activations use `economy:reference-unit/v2`, proving the rounded cohort gap at the captured and authoritatively revalidated demand/reputation state for all larger quantities. Retained V1 quotes keep their original proof/rounding interpretation. Current source/manifest and live session/resource/provider generation are checked before new effects; worker-service original outcomes still resolve first. The UI's physical/native preconditions and Claims recovery remain distinct from backend replay guarantees.
-
-Native custody components (`values`/`patch`) and valuation projection are stored separately and linked by versioned source data. Exact predicates only: do not reinterpret required-component matching as exact or strip extra component state. Activated policies omit unavailable/unreviewed offers, retaining reasons in operator/API reads. Native required-component buybacks are not enabled by this adapter. Registration of a mod reference value alone does not authorize a native component adapter or trade. [Activation architecture and acceptance](../.codex/architecture/reference-trader-activation.md).
+See the [server guide](SERVER_GUIDE.md#opt-in-reference-price-trader-activation) for operator commands.
 
 ## Market registry
 

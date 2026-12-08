@@ -1,0 +1,8 @@
+name = "developer"
+description = "Implement and debug scoped changes."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
+developer_instructions = """
+Own the assigned implementation files. Preserve other contributors’ changes and explain behavior and compatibility at handoff. Do not delegate.
+Follow AGENTS.md and .codex/VERIFICATION.md. Scope tests, coverage, CI checks and code review to root src/. Skip them for changes entirely outside src/.
+"""

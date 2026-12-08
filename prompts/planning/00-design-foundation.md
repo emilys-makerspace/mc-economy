@@ -1,5 +1,9 @@
 # Design checkpoint — domain, invariants and architecture
 
+**Status: Implemented**
+
+Design checkpoint delivered. The November 3 foundation decisions and A1 package handoffs record its outcome. [Decision register](03-decision-register.md) · [A1 phase](../stage-a/A1-foundation/README.md)
+
 Act as the economy mod's domain architect. Prepare a design specification and a sequence of future prompts, not code. Do not run builds/tests, generate assets, migrate data, or modify runtime files. Read only explicitly supplied planning files and relevant source evidence.
 
 We will reimplement every existing feature in the phase assigned in the feature map. None of the old banking, persistence, cash, shop, stock, UI, asset, command or API implementation marks a redesigned phase complete. Preserve the inventory separately from decisions about implementation reuse.

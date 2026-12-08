@@ -26,4 +26,4 @@ Keep the icon's transparent margin, proportions, rim and E intact. Use the icon 
 
 ## Provenance
 
-Created for Economy with the built-in imagegen tool; no third-party artwork or font files were supplied. The banner uses the generated icon as its identity reference. [Exact prompts](PROMPTS.md) are retained for future revisions. These assets follow the project's existing All Rights Reserved declaration; this does not change the separate licensing of in-world banking art.
+Created for Economy with the built-in imagegen tool; no third-party artwork or font files were supplied. The banner uses the generated icon as its identity reference. [Exact prompts](PROMPTS.md) are retained for future revisions. See the [project license](../../LICENSE).

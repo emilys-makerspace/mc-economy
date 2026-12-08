@@ -1,5 +1,9 @@
 # Optional integration modules
 
+**Status: Draft**
+
+The module implementation plan is under development. The approved feature requirements below will inform future package prompts.
+
 The user removed all mod compatibility from A10 and selected separately distributed, opt-in modules to reduce component loading. The previously selected Sophisticated/AE2 functionality, extensions, Wallet Upgrade and complete item-value coverage are retained here. None is an A10 implementation task, dependency or acceptance gate. No integration module has been implemented or selected for execution by this planning extraction.
 
 Core Economy exposes its existing integration APIs and runs without these modules or their target mods. Installing an integration module should load only its relevant compatibility code/data and actual dependencies. Do not ship one mandatory compatibility bundle or make installing one integration require every extension.

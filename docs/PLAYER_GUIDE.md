@@ -1,10 +1,16 @@
 # Player guide
 
-[Back to README](../README.md) · [Server guide](SERVER_GUIDE.md)
+[Documentation](README.md) · [Server guide](SERVER_GUIDE.md)
 
 Use Minecraft 1.21.1, NeoForge 21.1.252 and Java 21, with matching Economy versions on the server and clients. Banking, banker, trader and collection menus support a minimum 320×240 logical viewport. Use the visible arrows or Page Up/Page Down for long text, Tab to reach controls and choice-page arrows for longer dialogue lists. Resizing preserves harmless drafts; changed terms need a fresh review.
 
 Covered financial reviews, filtered history and banker/collection explanations support English (UK), French (Canada) and French (France). Some asset names and operator diagnostics remain English. Displayed numbers follow the selected language, but amount entry uses ASCII digits, a decimal point and no grouping separators, such as `12.50`. UTC date filters and command syntax retain their documented formats.
+
+- [Open your first account or choose a branch](#accounts-and-branches)
+- [Deposit cash, withdraw money or exchange currencies](#deposits-withdrawals-and-exchanges)
+- [Find a payment or check its status](#history-and-payment-status)
+- [Set up a shop](#shops) or [start a corporation](#starting-a-corporation)
+- [Compare credit cards](#credit-cards-available-for-new-applications) or [set up automatic payments](#setting-up-automatic-payments)
 
 ## Banking and shops
 
@@ -178,7 +184,7 @@ Credit, loan and collection repayments can be reviewed remotely through authenti
 
 ## Financial time and card rates
 
-The current release includes 23 banks, CHF notes and coins, branded banking hardware, issuer-linked cards, fixed unsecured credit and loans, private reports and manual collection payments. A financial day lasts 20 real minutes, including time while the server is stopped. Statements close every 28 financial days. A financial year has 13 months.
+A financial day lasts 20 real minutes, including time while the server is stopped. Statements close every 28 financial days. A financial year has 13 months.
 
 | Card network | Purchase APR | Advance APR |
 | --- | --- | --- |
@@ -187,7 +193,7 @@ The current release includes 23 banks, CHF notes and coins, branded banking hard
 | Wayline | 19.99% | 21.99% |
 | Ember | 19.99% | 21.99% |
 
-Automatic payments support explicit per-card or per-loan consent from one named same-currency bank account. Securities trading, variable-rate and collateral-backed loans await their integration phases. Worlds with unsupported historical defaults or missing obligation history require reconciliation before affected borrowing becomes available.
+Automatic payments support explicit per-card or per-loan consent from one named same-currency bank account. Worlds with unsupported historical defaults or missing obligation history require reconciliation before affected borrowing becomes available.
 
 ## Ledger commands
 

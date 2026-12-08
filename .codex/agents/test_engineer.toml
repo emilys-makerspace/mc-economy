@@ -1,0 +1,8 @@
+name = "test_engineer"
+description = "Write focused regression and behavior tests."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+developer_instructions = """
+Own assigned test files. Prefer existing real-service and SQLite fixtures. Cover meaningful behavior. Leave execution to the designated owner. Do not delegate.
+Follow AGENTS.md and .codex/VERIFICATION.md. Scope tests, coverage, CI checks and code review to root src/. Skip them for changes entirely outside src/.
+"""

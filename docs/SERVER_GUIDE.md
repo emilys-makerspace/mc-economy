@@ -1,8 +1,13 @@
 # Server guide
 
-[Back to README](../README.md) · [Player guide](PLAYER_GUIDE.md)
+[Documentation](README.md) · [Player guide](PLAYER_GUIDE.md)
 
-No additional mods are required; SQLite JDBC is bundled. Each world stores its economy database and identity under `<world>/economy/` and must be owned by a single Minecraft server.
+Each world stores its economy database and identity under `<world>/economy/`. Run one server per world. Economy bundles SQLite JDBC.
+
+- **Starting a server?** [Choose the world currency](#first-startup) and [find a village bank](#village-branch-diagnostics).
+- **Updating or moving a world?** [Review the schema upgrade](#schema-upgrades) and [back up or restore the whole world](#complete-world-backup-and-restore).
+- **Banking unavailable?** [Read the status and diagnostics](#status-and-diagnostics), then [check recovery progress](#recovery-readiness-and-shutdown-troubleshooting).
+- **Managing prices and markets?** [Configure the simulation](#economic-simulation-and-trading), [review trader pricing](#opt-in-reference-price-trader-activation) or [publish market rules](#publishing-market-reference-rules).
 
 ## First startup
 
@@ -40,13 +45,13 @@ After a world has an opening FX publication, in-game operators with permission l
 Enter the baseline in permanent-reference units per major unit of the selected currency.
 The edit takes effect at the next UTC midnight. Variation and pull each accept 0–1,000,000 ppm.
 Bounds accept 0–999,999 ppm, with the resulting band limited to 0.000000000001–1,000,000.
-Review the exact currency and all four values in the command before submitting. This is a direct operator command, not a terminal screen confirmation. It requires the actual connected operator player; console automation and `/execute as` cannot supply that player's authority. At most16 edits can be pending. Disconnect, demotion, death or session replacement revokes queued authority for new effects. A committed original remains recoverable by the same operation UUID and identical command, even if the current pending policy changed. Do not invent another UUID to recover an uncertain outcome.
+Review the exact currency and all four values in the command before submitting. This is a direct operator command, not a terminal screen confirmation. It requires the actual connected operator player; console automation and `/execute as` cannot supply that player's authority. At most 16 edits can be pending. Disconnect, demotion, death or session replacement revokes queued authority for new effects. A committed original remains recoverable by the same operation UUID and identical command, even if the current pending policy changed. Do not invent another UUID to recover an uncertain outcome.
 
 Once currency-prime activation or retirement of the legacy daily-FX system is configured, this legacy edit is refused with `FX_TAKEOVER_CONFIGURED`. Use the existing `/economy macro status` and future `pause`, `manual` or `config` paths described below. The refusal does not erase saved policies or permit editing the permanent reference. Core FX admission/refusal/retry messages are localized in UK English, Canadian French and French; technical diagnostic identifiers remain stable.
 
 ## Terminal administration and reviewed settings
 
-Owners sneak-right-click their physical terminal with an empty hand. A connected permission-level2 operator can use `/economy admin config` while looking at a loaded terminal within five blocks; it opens the same existing terminal settings surface. `/economy admin binding` inspects the looked-at terminal within six blocks, returning at most six lines of scope, placement, geometry, bank/native currency, cash mode and blocking-work guidance. It neither changes configuration nor edits an account. The separate global admin GUI remains deferred.
+Owners sneak-right-click their physical terminal with an empty hand. A connected permission-level 2 operator can use `/economy admin config` while looking at a loaded terminal within five blocks; it opens the same existing terminal settings surface. `/economy admin binding` inspects the looked-at terminal within six blocks, returning at most six lines of scope, placement, geometry, bank/native currency, cash mode and blocking-work guidance. It neither changes configuration nor edits an account.
 
 | Existing surface/path | Authority and action |
 | --- | --- |
@@ -174,15 +179,13 @@ Storage requires filesystem support for exclusive file locks, atomic file public
 
 ## Operational reference measurements
 
-A local dedicated test on the Apple M5 Pro/24GB reference Mac, with a2–4GiB Java21 heap and sparse flat world, passed the fixed20-synthetic-owner workload:2 top-level actions/s, a300-second sample and one20-request burst. Owner history p95 was100.081ms; confirmation-to-financial-outcome p95 was at most50.106ms. The sample reconciled balances, original receipts, trader stock and protected custody, then stopped cleanly. [Measurement scope and results](../.codex/A10/verification/A10-08.md) retain the exact workload, quantiles and restore evidence.
+A dedicated server on an Apple M5 Pro Mac with 24 GB RAM, a 2–4 GiB Java 21 heap and a sparse flat world sustained two top-level actions per second from 20 simulated owners over five minutes, including one burst of 20 requests. The 95th percentile was 100.081 ms for owner history and at most 50.106 ms from confirmation to financial outcome. The sample reconciled balances, receipts, stock and protected items before a clean shutdown.
 
-This is service capacity evidence, not20 connected players, physical-delivery throughput or a minimum-hardware specification. No natural background publication occurred during the sample. Populated worlds, rendering, network clients and storage conditions can change observed performance. Use authorized diagnostics to observe queue depth/age and readiness on the actual server; retain controlled overload refusals rather than enlarging queues to hide them.
+The sample measured server-side financial services. Connected players, physical item deliveries and background rate publications were outside the measurement. To assess your own world, monitor queue depth, queue age and readiness with `/economy diagnostics`. Populated worlds, network conditions and storage can affect results.
 
 ## Server integrations
 
-Server integrations can consume `ca.emilybelnavis.mcmods.economy.api.BankingIntegration` version 2 through the server ledger service. It exposes versioned prime, owner valuation and fee quotes, physically authorized credit payment entry points and fixed/variable/secured capability reporting. Financial authority and existing journal/custody rules apply to integrations. A village structure, desk, banker or branded appearance does not issue an integration grant. Use authenticated server context and the existing account and physical-service checks. The interface declares `VERSION = 2` and reports it through `version()`. [BankingIntegration source](../src/main/java/ca/emilybelnavis/mcmods/economy/api/BankingIntegration.java).
-
-See the [server integration contract](INTEGRATION_API.md) for entry points, version boundaries and downstream consumers.
+Install server integrations that support the mod's public API. Banking actions require an authenticated server context and the relevant account and physical-service permissions. Bankers, desks and branded buildings alone grant no authority. For available services and compatibility, see the [integration guide](INTEGRATION_API.md) and [API reference](API_REFERENCE.md).
 
 ## Financial inspection commands
 
@@ -210,39 +213,32 @@ primeWeights=1/3,1/3,1/3
 fxWeights=1/2,1/2
 ```
 
-These initial settings are captured immutably with the production manifest. After installation, use future policy controls for model/rate changes; changing the captured initial file produces an explicit configuration conflict. Turning off initial rate activation does not erase an already saved activation or its obligations. Model configuration uses bounded rational values; the positive daily floor is at most1,000,000,000, capacity factor is0..1, and CAD/emerald is positive and at most1,000,000. Currency membership, financial-day length and rate caps stay fixed.
+These initial settings are captured immutably with the production manifest. After installation, schedule model or rate changes with the commands below; changing the captured initial file produces an explicit configuration conflict. Turning off initial rate activation does not erase an already saved activation or its obligations. Model configuration uses bounded rational values; the positive daily floor is at most 1,000,000,000, capacity factor is 0..1, and CAD/emerald is positive and at most 1,000,000. Currency membership, financial-day length and rate caps stay fixed.
 
 Connected operator players can use:
 
 - `/economy macro status`
-- `/economy macro history <beforeFinancialDay>` — up to16 saved outcomes, exclusive day-index cursor; use9223372036854775807 for the newest page.
+- `/economy macro history <beforeFinancialDay>` — up to 16 saved outcomes, exclusive day-index cursor; use `9223372036854775807` for the newest page.
 - `/economy macro pause <effectiveEpochMillis>`
 - `/economy macro resume <effectiveEpochMillis>`
-- `/economy macro manual <effectiveEpochMillis> <json>` — JSON contains exactly `primeDeltas` and `fxMultipliers`, each with all 11 uppercase currency keys. APR deltas are fractions (0.001 is0.10 percentage points); FX multipliers are normalized to the permanent reference. Requests must meet all absolute, per-step and rounded ordered-pair bounds. Invalid requests reject without clamping.
+- `/economy macro manual <effectiveEpochMillis> <json>` — JSON contains exactly `primeDeltas` and `fxMultipliers`, each with all 11 uppercase currency keys. APR deltas are fractions (0.001 is 0.10 percentage points); FX multipliers are normalized to the permanent reference. Requests must meet all absolute, per-step and rounded ordered-pair bounds. Invalid requests reject without clamping.
 - `/economy macro config <effectiveEpochMillis> <json>` — schedules a PAUSED configuration; JSON must contain all four string fields `dailyFloor`, `capacityFactor`, `primeWeights`, `fxWeights`. Resume separately at a later boundary.
 
-All writes append at strictly future financial boundaries beyond every wall/high-water/processed frontier. At most16 policies may be pending. Manual scheduling requires an actually completed paused/manual rate event, not just a future pause row. It validates the immediately preceding pending sequence, executes once and then holds. Resume appends after pending changes and uses current observations without deferred automatic moves. Operator UUIDs are retained in journal outcomes. Legacy global-prime/daily-FX editors do not override an installed takeover.
+All writes append at strictly future financial boundaries beyond every wall/high-water/processed frontier. At most 16 policies may be pending. Manual scheduling requires an actually completed paused/manual rate event, not just a future pause row. It validates the immediately preceding pending sequence, executes once and then holds. Resume appends after pending changes and uses current observations without deferred automatic moves. Operator UUIDs are retained in journal outcomes. Legacy global-prime/daily-FX editors do not override an installed takeover.
 
-Trading replaces native checkout for ordinary villagers and wandering traders when enabled. Banker guides are excluded. Choose rail, account/cash currency and quantity explicitly, then request and confirm a quote. Foreign quotes show principal, conversion and issuer fee. No account fallback, implicit credit or ground-drop fallback is used. Unsupported catalogs, incomplete comparison cohorts, unavailable amounts, insufficient stock or capacity show a controlled refusal. A market comparison is bounded to32 saved traders and1,024 detached entries; equivalent comparisons must fit the catalog's32-entry cohort limit. Accounts remain limited by the existing per-player catalog.
+Trading replaces native checkout for ordinary villagers and wandering traders when enabled. Banker guides are excluded. Choose rail, account/cash currency and quantity explicitly, then request and confirm a quote. Foreign quotes show principal, conversion and issuer fee. No account fallback, implicit credit or ground-drop fallback is used. Unsupported catalogs, incomplete comparison cohorts, unavailable amounts, insufficient stock or capacity show a controlled refusal. A market comparison is bounded to 32 saved traders and 1,024 detached entries; equivalent comparisons must fit the catalog's 32-entry cohort limit. Accounts remain limited by the existing per-player catalog.
 
 Claims retain committed goods/cash and independently witnessed original-input returns. A failed or cancelled untouched quote closes the original financial intent before releasing its marked cash locks. A saved held-input rejection uses an explicit return claim. Uncertain HELD/delivery/progression after disconnect or restart requires the existing custody/operator reconciliation process; do not manually duplicate items or repeat the payment. Village restock earns only loaded eligible work ticks, and wandering traders never restock. No offline/sleep tick credit is invented.
 
-Storage schema 50 also retains item reference base snapshots; upgrades retain the stopped complete-world backup requirement. Keep world and economy files together.
+### Trading capacity and interrupted deliveries
 
-### A8 acceptance and operational limits
+Completed trades contribute to daily activity. Prime and exchange rates use up to seven complete financial days, each lasting 20 real minutes. Missing observations suspend affected work. Existing fixed loans keep their agreed terms.
 
-The delivered A8 scope connects completed merchant/NPC activity to immutable observation days and a coherent currency-prime/FX basket. Prices and rates are gameplay policies, not a calibrated economic forecast. A financial day is 20 real minutes: a seven-day window is seven financial days, not a real week. Missing coverage stops the affected new work; it does not become zero activity. Last captured fixed-loan terms are preserved.
-
-Acceptance combines a real merchant-to-rate SQLite witness with the earlier real client foreign-cash checkout, native guard and independent save evidence. It does not establish every seed, third-party catalog, multiplayer load, operating system, abrupt process-termination or XP-orb persistence case. Bounded caches/queues can refuse admission; the suite is not a benchmark or an exactly-once guarantee across Minecraft files and SQLite. Account/foreign backend cases and normal reopen/replay evidence are separate from the physical client witness.
-
-Clear output capacity before quoting. If exact cash change or a rounded positive payout cannot be represented, choose a supported larger quantity or another explicit rail/currency; no rounding shortcut or account fallback is used. Keep saved worlds and economy data together. Ambiguous interrupted item/progression attempts remain for reconciliation instead of obtaining another execution capability. Source replacement/recipe valuation belongs to a separately selected A9 adapter; the current temporary emerald source is retained.
-
-[Acceptance evidence](../.codex/A8/verification/A8-08.md) and [A9 downstream boundary](../.codex/A8/architecture/a8-downstream.md) distinguish demonstrated behavior, reused evidence and future work.
-
+Clear space for the output before requesting a quote. If exact cash change or a positive rounded payout cannot be represented, try a supported larger quantity or explicitly select a different payment method or currency. After an interrupted item delivery, resolve the original operation before attempting another trade. Back up the world and its economy data together.
 
 ## Item reference configuration
 
-The A9 foundation loads 349 approved vanilla base anchors, captures ordinary crafting/stonecutting/cooking recipes and preserves the full vanilla classification inventory. A9-03-02 also values supported vanilla potion identities through captured brewing paths. A9-03-03 adds supported component variants and bounded container contents. A9-04 exposes authenticated item-reference reads and typed provider registration; A9-06 adds explicit operator opt-in for reference-price trading. Item reference costs remain separate from financial qualification.
+Economy derives item values from 349 built-in vanilla base values and supported crafting, stonecutting, cooking and brewing recipes. It can also value supported item components and container contents. Integration mods can register additional supported identities. Operators can enable reference pricing for individual traders after reviewing their offers. Item reference prices do not count toward financial qualification.
 
 Optional `config/economy-valuation.json` supplies plain-item bases and overrides. A missing file uses built-in defaults. For example:
 
@@ -275,31 +271,25 @@ Connected operator players can use `/economy valuation status`, `/economy valuat
 
 Coverage distinguishes all 1,333 classified vanilla identities (349 base, 760 derived, 109 variant and 115 intentionally operator-unpriced), supported component states and unregistered mod items. Registry classification is not a promise of a numeric value for every component permutation, custom recipe or exhausted-budget case. Operator diagnostics and the API retain reasons; unsupported ordinary trader listings remain disabled without exposing a valuation explanation to players. Generic integrations must explicitly register their mod identities; there are no built-in mod prices or automatic mod-recipe guesses.
 
-### Prospective trade-source support
-
-A9-05 installs schema51 support for source epochs, reference account/cash receipts and retained carry-retirement history. Use the existing complete-world backup procedure before a schema upgrade. Existing EmeraldV1 trader pricing remains selected until an operator explicitly activates reference pricing using the controls below.
-
-After a separately enabled scope exists, valid valuation reloads advance its source epoch atomically with the valuation snapshot. Uncommitted old-source quotes refuse; committed originals retain their original receipts. Old fractional carry is recorded as retired without erasure or payout. New reference goods prices use rounded units without carry, and unsupported exact components or unproved rounded bid/ask gaps remain unavailable. A9-06 supplies the initial production activation and player presentation described below.
-
 ### Opt-in reference-price trader activation
 
-Reference-price trading is available in 0.4.0-alpha, with native checkout/presentation acceptance recorded for A9-06. It does not switch existing worlds automatically. Preserve complete-world backups before the additive schema52 upgrade.
+Traders keep their existing emerald-based pricing until an operator enables reference prices. Back up the complete world before a schema upgrade.
 
-A connected permission-level2 operator can review a loaded, captured trader with `/economy valuation review <trader UUID>`. The report shows pinned vanilla classifications, representative values, missing sources, component/work limits and each captured offer's neutral availability. Review these limits, then publish that exact report with `/economy valuation activate <trader UUID> <review hash>`. A changed snapshot/catalog/FX/readiness requires a new review. Activation publishes prospective source epochs; reopen trading afterward. Subsequent valid valuation reloads update only already-enabled scopes.
+A connected permission-level 2 operator can review a loaded, captured trader with `/economy valuation review <trader UUID>`. The report shows pinned vanilla classifications, representative values, missing sources, component/work limits and each captured offer's neutral availability. Review these limits, then publish that exact report with `/economy valuation activate <trader UUID> <review hash>`. A changed snapshot/catalog/FX/readiness requires a new review. Activation publishes prospective source epochs; reopen trading afterward. A later valid valuation reload updates only enabled scopes. Players must request a fresh quote if the pricing revision has changed. Committed trades retain their original receipts.
 
 Activated offers use reference unit prices and show the effective unit and total before confirmation. Unsupported entries are omitted. There is no fallback to old emerald prices within activated policy. Exact supported outputs can trade; native required-component buybacks remain unsupported, including empty required predicates. Unknown custom data, operator-only goods, missing mod adapters, bounded work and failed rounded-spread proofs can also disable entries. The review never promises every component permutation.
 
-Activation covers at most32 captured keys and the world supports at most63 enabled keys in one atomic valuation publication; more refuses publication. Pending control requests/reviews are bounded. No old balance, stock/restock, demand anchor, receipt, activity/rate window or fixed loan is revalued, and retired carry is not paid out. Reference values remain separate from financial eligibility.
+Activation covers at most 32 captured keys and the world supports at most 63 enabled keys in one atomic valuation publication; more refuses publication. Pending control requests/reviews are bounded. No old balance, stock/restock, demand anchor, receipt, activity/rate window or fixed loan is revalued, and retired carry is not paid out. Reference values remain separate from financial eligibility.
 
 ## Posted history index
 
-Schema53 adds an owner history read index without changing original journal records, balances or legacy cursors. Follow the stopped-world upgrade-backup procedure before opening an older world. Initialization builds and validates the index in bounded batches and resumes persisted construction progress after reopen. Reads stay unavailable until source coverage is ready; malformed provenance refuses readiness instead of rewriting history. Complete-world backup and restore validate this projection against the original journal too.
+The owner history index uses original journal records and preserves balances and existing cursors. Follow the stopped-world upgrade-backup procedure before opening an older world. Initialization builds and validates the index in bounded batches and resumes persisted construction progress after reopen. Reads stay unavailable until source coverage is ready; malformed provenance refuses readiness instead of rewriting history. Complete-world backup and restore validate this projection against the original journal too.
 
 Player History uses recorded UTC timestamps, separate from the twenty-minute financial calendar. Account/currency/type/date filters read only owned facts; pages retain a committed upper boundary until Refresh. Sparse filters can reach an explicit work limit; refine the query. Original fees, counterparties and FX are shown only when retained facts establish them. Pending/refused operations are resolved through their original-operation controls, not fabricated as posted transactions.
 
 ## Publishing market reference rules
 
-Reviewed 800-listing catalogs use a separate [catalog file and operator commands](b1-catalog-release.md).
+Reviewed 800-listing catalogs use a separate [catalog file and operator commands](markets/publish-catalog.md).
 
 A connected permission-level 2 operator can install a reviewed exchange calendar and instrument-rule revision. A new world starts with no published generation. Existing worlds use the ordinary reviewed database upgrade to schema 63. The upgrade indexes listing IDs from previously published rules, including listings omitted from later generations.
 
@@ -307,7 +297,7 @@ A connected permission-level 2 operator can install a reviewed exchange calendar
 2. Use the returned `/economy market-rules publish <source> <digest> <previous> <effective> <operation> <reason>` command. Replace the reason placeholder with the change and its source. An effective time of zero uses commit-time financial UTC. A positive UTC epoch millisecond schedules the new generation prospectively, after the most recently published boundary.
 3. Keep the operation UUID. Use `/economy market-rules receipt <operation>` for your recorded activation outcome. After an interrupted submission, retry the original command with the same reviewed input. A stale predecessor requires a new review. A changed local file requires its own review and digest.
 
-The file is read during operator review and publication. Published generations, sources and offsets are stored in the world database. A calendar lookup outside reviewed coverage returns `CALENDAR_UNAVAILABLE`. Calendar publication creates no financial position. [Bundled calendar coverage](b1-calendars.md) · [Instrument and publication contract](../.codex/B1/architecture/rules.md)
+The file is read during operator review and publication. Published generations, sources and offsets are stored in the world database. A calendar lookup outside reviewed coverage returns `CALENDAR_UNAVAILABLE`. Calendar publication creates no financial position. [Bundled calendar coverage](markets/exchange-calendars.md)
 
 ## Inspecting a market catalog
 
@@ -319,4 +309,4 @@ A connected level-2 operator can inspect a published release or staging progress
 | `/economy market-catalog diagnose listing <generation> <listingId>` | Listing currency, seed and share availability, calendar status at release, and the source and rights dossier references |
 | `/economy market-catalog diagnose staging <digest> <previousCatalogGeneration> <ruleGeneration>` | Stored chunks for the digest and the seal or publication status for this specific generation pair |
 
-The listing argument takes a permanent listing key. Source and rights dossier digests identify the exact files in `config/economy-market-evidence`. [Catalog format and publication commands](b1-catalog-release.md)
+The listing argument takes a permanent listing key. Source and rights dossier digests identify the exact files in `config/economy-market-evidence`. [Catalog format and publication commands](markets/publish-catalog.md)

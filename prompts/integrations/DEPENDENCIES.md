@@ -1,5 +1,7 @@
 # Integration dependency targets
 
+Reference for the [draft module implementation plan](README.md). This file records the dependency targets.
+
 Use the explicit artifact versions below as integration targets. Do not name or depend on a modpack in dependency declarations/contracts, resolve a moving modpack branch during builds, use dynamic versions, or silently substitute upstream latest. Changes to these targets must be explicit and reflected in affected adapter contracts and evidence. The standing project baseline is Minecraft 1.21.1, NeoForge 21.1.252 and Java 21.
 
 Core integrations and the extension inventory below are selected for separately planned integration modules, outside A10. Exact API feasibility, transitive libraries, compatible dependency combinations and runtime behavior remain to be verified before claiming support. No JAR was downloaded or checked by this metadata inventory. Separate integration mods remain the architecture; optional adapters must not make core Economy require the entire extension set.

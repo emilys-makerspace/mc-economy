@@ -1,8 +1,8 @@
 # Public server API reference
 
-Minecraft1.21.1, NeoForge21.1.252, Java21. These are trusted server-mod contracts. Client packets, UUIDs and copied DTOs grant no financial authority. See the [integration guide](INTEGRATION_API.md) for product and provider rules.
+Minecraft 1.21.1 · NeoForge 21.1.252 · Java 21
 
-The [qualified core acceptance matrix](../.codex/A10/architecture/a10-acceptance.md) records reused checks and runtime limits. [Downstream handoff](../.codex/A10/architecture/a10-downstream.md) keeps B-series products and optional third-party modules separate; core acceptance changes no signature, capability or financial authority.
+Use these contracts from a trusted server mod. Authenticate requests using the connected player and the current server session. The [integration guide](INTEGRATION_API.md) includes calling examples and provider registration.
 
 ## Acquisition and compatibility
 
@@ -10,17 +10,18 @@ Call `Economy.serverServices(server)` on the server thread. It can return `null`
 
 | Accessor on current `ServerServices` | Interface / version |
 | --- | --- |
-| `ledger()` | `api.BankingIntegration`,3 |
-| `simulation()` | `api.EconomicSimulationIntegration`,1 |
-| `simulationHistory()` | `api.EconomicSimulationHistory`,1, additive cursor-bearing projection |
-| `itemValuation(server)` | `api.ItemValuationIntegration`,1; identity adapter1 |
+| `ledger()` | `api.BankingIntegration`, version 3 |
+| `simulation()` | `api.EconomicSimulationIntegration`, version 1 |
+| `simulationHistory()` | `api.EconomicSimulationHistory`, version 1, additive cursor-bearing projection |
+| `itemValuation(server)` | `api.ItemValuationIntegration`, version 1; identity adapter 1 |
+| `marketRegistry()` | `api.MarketRegistryIntegration`, version 1 |
 | `itemValuationProvider(server)` | `ItemValuationIntegration.Provider`, same session and loaded-module authentication |
 
 Register a corporation provider on the server thread through `CorporationIntegration.register` (API version 1). The [corporation integration contract](INTEGRATION_API.md#corporation-api-version-1) describes approval, account scopes, payments and receipt recovery.
 
-Existing facade methods remain available. BankingIntegration3 adds trusted debit authority and flagged credit overloads. No legacy domain class is moved, removed or deprecated. Existing consumers can keep their compiled calls; consumers needing cursor-bearing rate history can adopt `simulationHistory()` independently. There is no unavoidable break or migration of saved data in A10-06. Interface version, current banking wire 18, storage schema 62, item identity adapter version and retained record/manifest versions are separate identifiers.
+Banking API version 3 includes trusted debit authority and credit overloads for over-limit draws. Existing consumers can keep their original calls. Use `simulationHistory()` independently for cursor-based history. API versions, menu transport versions, storage schemas and retained record versions are independent.
 
-Legacy exposure is deliberate and remains supported: BankingIntegration uses `foundation.PartyAuthorization.Grant`, `pricing.PricingPolicy/WealthValuation/ServicePricing`, `institution.InstitutionCatalog`, `foundation.LedgerService.CreditDrawQuote`, `credit.CreditFacilities/CreditDrawAdmission`, `journal.TerminalPolicy/JournalService/RegisterSales`, and `loan.Loans.Capabilities`. EconomicSimulationIntegration uses `simulation.SimulationDiagnostics.Snapshot` and `simulation.macro.MacroPlans.Outcome`, transitively currency-prime policies, effective FX snapshots, model ratios and mode enums. Do not serialize these Java implementation names as an independent persistence format. Retain their explicit identities/versions with durable consumer data.
+The banking signatures expose types from several packages. `BankingIntegration` uses `foundation.PartyAuthorization.Grant`, `pricing.PricingPolicy/WealthValuation/ServicePricing`, `institution.InstitutionCatalog`, `foundation.LedgerService.CreditDrawQuote`, `credit.CreditFacilities/CreditDrawAdmission`, `journal.TerminalPolicy/JournalService/RegisterSales`, and `loan.Loans.Capabilities`. EconomicSimulationIntegration uses `simulation.SimulationDiagnostics.Snapshot` and `simulation.macro.MacroPlans.Outcome`, transitively currency-prime policies, effective FX snapshots, model ratios and mode enums. Do not serialize these Java implementation names as an independent persistence format. Retain their explicit identities/versions with durable consumer data.
 
 ItemValuationIntegration already owns its value records in `api`; its constructors currently use internal validation helpers. Its ownership grant still lives in foundation. New EconomicSimulationHistory DTO components use only Java and `api` value types, with defensive collection copies; its admission parameter intentionally reuses that same sealed grant. This is an additive value projection, not a replacement authority model.
 
@@ -42,13 +43,13 @@ No facade has a cancellation/rollback endpoint. Canceling a consumer's future or
 | New simulation history denied session/world/inspection | `Optional.empty()`; an authorized empty history is `Optional.of(Page(empty, emptyCursor))`. |
 | Queue/actor admission limit | Stage can fail with `storage.StorageException.Kind.OVERLOAD`; live monetary catch-up uses `ECONOMIC_CATCH_UP`. These legacy exception types remain exposed; do not parse translated text. |
 | Valuation unauthenticated/expired session | Admission rejection, including `SecurityException`. |
-| Valuation evaluation unavailable/backpressure | API-owned `Result.status()`/`reasonCode()`; `NOT_READY/BACKPRESSURE` at its32-read bound. No partial money in an unavailable result. |
-| Valuation history backpressure | Exceptional stage, including `RejectedExecutionException("BACKPRESSURE")` at its32-read bound. |
+| Valuation evaluation unavailable/backpressure | API-owned `Result.status()`/`reasonCode()`; `NOT_READY/BACKPRESSURE` at its 32-read bound. No partial money in an unavailable result. |
+| Valuation history backpressure | Exceptional stage, including `RejectedExecutionException("BACKPRESSURE")` at its 32-read bound. |
 | Mutation uncertain/declined | Inspect the original journal outcome/status/result. An exceptional callback or disconnection is not proof that a write did not commit. |
 
-Storage/worker failure and shutdown can fail pending stages. Do not silently turn failures into zero balances, empty portfolios, current FX or another payment. This package adds no universal error envelope over existing signatures.
+Storage/worker failure and shutdown can fail pending stages. Do not silently turn failures into zero balances, empty portfolios, current FX or another payment. Use the failure contract for the specific method.
 
-## BankingIntegration3 signature inventory
+## Banking methods (version 3)
 
 Types below are the existing Java types; `Grant` means `PartyAuthorization.Grant` and identifiers are `api.Identifiers` records.
 
@@ -71,35 +72,33 @@ Global prime does not infer currency. `primeAt` requires a trusted past/current 
 
 ## Simulation signatures and exact history
 
-Legacy `EconomicSimulationIntegration.snapshot(Grant)` returns cached `Optional<SimulationDiagnostics.Snapshot>`; `history(Grant, long beforeDay, int limit)` returns `CompletionStage<List<MacroPlans.Outcome>>`; `version()` returns1. Snapshot fields preserve sampled time, availability/reason, mode, coverage/baseline, FX age, A/F/H boundaries, config/policy revisions, prime/FX identities and source/limit manifests. Reads do not activate sources or observe/advance financial time. Legacy history returns selected plans, not proof that their whole basket or dispatcher event completed. Its outcomes have no day field, so new paginating consumers should use the additive interface.
+Legacy `EconomicSimulationIntegration.snapshot(Grant)` returns cached `Optional<SimulationDiagnostics.Snapshot>`; `history(Grant, long beforeDay, int limit)` returns `CompletionStage<List<MacroPlans.Outcome>>`; `version()` returns 1. Snapshot fields preserve sampled time, availability/reason, mode, coverage/baseline, FX age, activation, first effective time and handover, config/policy revisions, prime/FX identities and source/limit manifests. Reads do not activate sources or observe/advance financial time. Legacy history returns selected plans, not proof that their whole basket or dispatcher event completed. Its outcomes have no day field, so new paginating consumers should use the additive interface.
 
-`EconomicSimulationHistory.page(Grant, long beforeDay, int limit)` returns `CompletionStage<Optional<Page>>`. Start with `Long.MAX_VALUE`; limit is1–16 and the cursor must be nonnegative. Results descend by captured zero-based financial-day index, strictly less than `beforeDay`. This is the recorded window index, not a UTC calendar date; a completed window boundary is origin+(day+1)×1,200,000ms. Follow `page.nextBeforeDay()` only when present. It equals the last emitted day when a bounded lookahead proves more rows; empty means terminal. Newer appends cannot repeat above an already consumed cursor. No frozen-query token or server-held cursor is promised.
+`EconomicSimulationHistory.page(Grant, long beforeDay, int limit)` returns `CompletionStage<Optional<Page>>`. Start with `Long.MAX_VALUE`; limit is 1–16 and the cursor must be nonnegative. Results descend by captured zero-based financial-day index, strictly less than `beforeDay`. This is the recorded window index, not a UTC calendar date; a completed window boundary is `origin + (day + 1) × 1,200,000` milliseconds. Follow `page.nextBeforeDay()` only when present. It equals the last emitted day when a bounded lookahead proves more rows; empty means terminal. Newer appends cannot repeat above an already consumed cursor. No frozen-query token or server-held cursor is promised.
 
-`Page` contains immutable `List<Entry>` and `OptionalLong nextBeforeDay`. `Entry` contains `recordVersion`, `financialDay`, `effectiveMillis`, window/world/policy identity and revision, API-owned `Mode`, input/automatic hashes, exact prime and FX maps, API-owned numerator/denominator `Ratio`, explanations and original hash. There are at most16 entries,11 currencies per map and32 explanations. Persisted selected-plan record version1 is supported and explicitly returned; maps/ratios/hashes are copied without rounding, normalization or recomputation. A selected-only plan can appear before publication completes; history presence is not financial readiness or settlement authority. No read repairs projections, advances a clock or registers a provider.
+`Page` contains immutable `List<Entry>` and `OptionalLong nextBeforeDay`. `Entry` contains `recordVersion`, `financialDay`, `effectiveMillis`, window/world/policy identity and revision, API-owned `Mode`, input/automatic hashes, exact prime and FX maps, API-owned numerator/denominator `Ratio`, explanations and original hash. There are at most 16 entries, 11 currencies per map and 32 explanations. Persisted selected-plan record version 1 is supported and explicitly returned; maps/ratios/hashes are copied without rounding, normalization or recomputation. A selected-only plan can appear before publication completes; history presence is not financial readiness or settlement authority. No read repairs projections, advances a clock or registers a provider.
 
-## ItemValuationIntegration1 signature inventory
+## Item valuation methods (version 1)
 
 | Method | Return type |
 | --- | --- |
 | `currentCached(Grant, Request)` | `Result` |
 | `evaluate(Grant, Request)` | `CompletionStage<Result>` |
 | `history(Grant, Optional<UUID> beforeSnapshot, int limit)` | `CompletionStage<List<SnapshotMetadata>>` |
-| `version()` | `int`,1 |
+| `version()` | `int`, version 1 |
 | `Provider.register(Contribution)` / `Provider.remove(String providerId)` | `CompletionStage<SnapshotMetadata>` |
 
-API-owned request/value types are `Identity`, `SnapshotSelector` (`Current`/`Retained`), `Request`, `Exact`, `SnapshotRef`, `Step`, `Explanation`, `Result`, `SnapshotMetadata`, `Status` and `Coverage`. Contribution types are `Base`, `ExactSelector`, `Material`, `MaterialRule` and `Contribution`. Requests allow quantity1–1,000,000 and adapter1; canonical components are bounded to64KiB. Explanations have at most256 steps. Snapshot history has limit1–16 and resolves the exclusive snapshot UUID to its retained publication revision; an unknown cursor rejects.
+API-owned request/value types are `Identity`, `SnapshotSelector` (`Current`/`Retained`), `Request`, `Exact`, `SnapshotRef`, `Step`, `Explanation`, `Result`, `SnapshotMetadata`, `Status` and `Coverage`. Contribution types are `Base`, `ExactSelector`, `Material`, `MaterialRule` and `Contribution`. Requests allow quantity 1–1,000,000 and adapter 1; canonical components are bounded to 64 KiB. Explanations have at most 256 steps. Snapshot history has limit 1–16 and resolves the exclusive snapshot UUID to its retained publication revision; an unknown cursor rejects.
 
 `currentCached` accepts only Current. A cache miss starts bounded asynchronous evaluation and returns `NOT_READY/PENDING`; it is not a promise of a ready value or an entirely passive lookup. Current reads bind their effective FX/epoch horizon. Retained reads require both original valuation and FX UUIDs and preserve manifest/algorithm/identity-adapter/config/recipe/provider versions; they never substitute today's FX. Money/reference values confer no qualification, collateral, trade or redemption rights.
 
 Provider acquisition must originate in the contributing loaded mod's own module/namespace. One candidate mutation is pending per session; busy/reloading candidates can reject with `VALUATION_BUSY`, superseded reload work with `RELOAD_SUPERSEDED_PROVIDER_CHANGE`, and session shutdown with `SESSION_ENDED`. A changed revision is a complete replacement contribution; conflicting claims reject atomically. Await successful publication, not handle construction. Removal/restart preserves retained snapshots; accepted contributions survive reload in the session but must be registered again next session. Detailed contribution limits and examples remain in the [guide](INTEGRATION_API.md#generic-provider-registration).
 
-## Existing hooks and event decision
+## Observing completion
 
-The concrete history consumer uses its completion stage. Provider contributors use publication completion. Existing core financial consumers compose effects through the journal/register COMMIT path, whose preparation must preserve original request identity and transactional retry semantics. None requires a new broadcast event, so A10-06 adds no event bus or event type.
+Use the returned completion stage for simulation reads and provider publication. For money movement, use the journal submission or the register COMMIT composer, retain the original operation ID and look up its outcome after an interruption.
 
-NeoForge server lifecycle and resource-reload hooks install/stop services and trigger valuation capture/publication internally; they are not financial success events. `SqliteStorage.commitObserver`, projection definitions, `storage`/`tradeStorage` callbacks and scheduler/provider registries are implementation hooks, not public external mutation APIs. Replacing the single commit observer would interfere with core activity/projection handling. Do not attach arbitrary I/O or game access on the storage worker.
-
-No exactly-once notification, durable subscription, callback retry, event queue/backpressure policy or global cross-facade snapshot is promised. Preserve original operation IDs and use transactional composition/outcome lookup for money. Any future event needs its own concrete consumer and explicit thread, order, failure, backpressure and idempotency contract. Third-party adapters, wallets and compatibility catalogs remain separate modules outside A10.
+The public API has no financial event stream or cross-service snapshot. Server lifecycle and resource-reload events tell you when to acquire or refresh services. Use the operation receipt to determine whether money moved. Economy owns the storage commit observer and internal scheduler callbacks.
 
 ## Market registry v1
 

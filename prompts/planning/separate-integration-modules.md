@@ -1,6 +1,10 @@
 # Separate optional integration modules
 
-Status: planned outside A10. The user removed all third-party mod compatibility from A10 and requested separately installable modules to reduce core component loading. This note preserves the requirements and does not select implementation or establish verified compatibility.
+**Status: Draft**
+
+Implementation planning for the separate modules. [Module scope and outstanding decisions](../integrations/README.md)
+
+Planned outside A10. The user removed all third-party mod compatibility from A10 and requested separately installable modules to reduce core component loading. This note preserves the requirements and does not select implementation or establish verified compatibility.
 
 Core Economy retains generic public API/SPI support and runs without any compatibility modules or their target mods. Integration code, registrations, item catalogs, assets and third-party dependencies belong in the relevant separately distributed JAR; do not bundle one mandatory compatibility package or load absent integration components through core.
 

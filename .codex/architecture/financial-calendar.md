@@ -1,6 +1,6 @@
 # Financial calendar and arbitrary deadlines
 
-A6-02-01 extends [clock/recovery](recovery-clock.md) under the [shared A6 contract](../../prompts/A6-credit-debt/CONTRACT.md) and [approved servicing rules](../../prompts/A6-credit-debt/POLICIES-SERVICING.md).
+A6-02-01 extends [clock/recovery](recovery-clock.md) under the [shared A6 contract](../../prompts/stage-a/A6-credit-debt/CONTRACT.md) and [approved servicing rules](../../prompts/stage-a/A6-credit-debt/POLICIES-SERVICING.md).
 
 `FinancialCalendar` v1: day=1,200,000ms, week=8,400,000ms, month=33,600,000ms, year=436,800,000ms (13 months). Checked anchored boundaries retain exact origin/origination milliseconds; UUIDs bind world, subject, anchor, period, index and version. Positive indices, nonnegative UTC and overflow are checked. Helpers provide +14-day minimums, +2-day reporting, +84-day default, +7-year reporting expiry and +2-year collection expiry. Game time never enters this API.
 
@@ -44,7 +44,7 @@ Displays include exact origin/version; sampled current, observed and retained UT
 
 ## Foundation acceptance
 
-[A6-02-03](../A6/A6-02-03.md) accepts the shared dispatch/readiness boundary for later score, interest, payment, reporting and collection adapters. [Evidence](../A6/verification/A6-02-03.md) adds exact month/restart identity and cursor preservation, three-month stopped-target/rewind recovery, all nine same-time stages after fixed publication, historical policies, +777ms anchors,65-target paging, and actual worker FIFO/admission witnesses.
+[A6-02-03](../phases/A6/A6-02-03.md) accepts the shared dispatch/readiness boundary for later score, interest, payment, reporting and collection adapters. [Evidence](../phases/A6/verification/A6-02-03.md) adds exact month/restart identity and cursor preservation, three-month stopped-target/rewind recovery, all nine same-time stages after fixed publication, historical policies, +777ms anchors,65-target paging, and actual worker FIFO/admission witnesses.
 
 Standalone disposable JVMs are terminated before a child commit, after a child commit and after event completion; recovery preserves only committed effects and original completion IDs. All bank 1–5-year and subprime 1–8-year terms map to 13 payments/year and13–65/13–104 monthly periods. No production code, schema, fact encoding, API, packet, lifecycle authority or physical effect changes in acceptance.
 

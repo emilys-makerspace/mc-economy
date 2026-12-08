@@ -26,26 +26,24 @@ Versioned reference values combine configured base values and item overrides wit
 
 Core integration delivered localized banking navigation, transaction history and review screens, with layouts down to a 320×240 logical GUI viewport. Acceptance covered two authenticated local clients, reconnect recovery, a linked debt lifecycle and a complete-world backup restore. External-client verification remains pending. See the [server guide](docs/SERVER_GUIDE.md#operational-reference-measurements) for the scope of the reference workload.
 
-## Stage B — Planned features
+## Stage B — Corporations and markets
 
-### B2 — Securities and portfolio valuation
+### Delivered in the private alpha
 
-- Add securities holdings and current market valuations.
-- Include supported investments in net worth and banking qualification, alongside existing assets and debts.
+- **B0 · Player corporations.** Founders can register companies, appoint managers, open corporate accounts, make payments and authorize integration mods. The corporation office and bound kiosks expose these workflows.
+- **B1 · Market registries.** Operators can publish versioned venue calendars, trading rules and listing catalogs. Integrations can look up published listings and revisions. The private reference catalog covers 800 listings across 18 venues. Verified starting prices cover 25 listings, and cross-venue routes are still pending. [Registry handoff](docs/markets/catalog-coverage.md)
 
-### B4 — Trading
+### Planned work
 
-- Add order execution and trading interfaces beyond the current decorative Stock Trading Computer.
-- Settle trades, holdings, cash and banking fees together.
-- Apply the planned account-tier trading fees: 0.25% for Tier 1 and zero for Tier 2.
+| Phase | Scope |
+| --- | --- |
+| B2 · Brokerage and custody | Track securities holdings and value portfolios for net worth and banking qualification. |
+| B3 · Prices and liquidity | Establish market prices and liquidity for trading. |
+| B4 · Orders and settlement | Accept orders and settle holdings, cash and trading fees together. |
+| B5 · International arbitrage | Connect eligible listings across venues once trading and route data are available. |
+| B6 · Margin and risk | Support borrowing against eligible assets and account for changing collateral values. |
+| B7 · Short selling and securities lending | Add stock borrowing and short positions on top of the margin system. |
+| B8 · Advanced markets | Expand issuer actions, indices, market news, stops and trading halts. |
+| B9 · Release hardening | Verify the integrated market workflows and prepare operator guidance for release. |
 
-Trading depends on the securities and valuation foundations.
-
-### B6 — Expanded lending
-
-- Add variable-rate loans with clear rate-reset rules.
-- Add collateral-backed products with ownership checks, valuation and collateral handling on repayment or default.
-
-These products need their supporting rate and asset systems before they can become available.
-
-Playtesting and polish can accompany other work. Phase labels describe scope, and release dates are open.
+Brokerage custody and pricing come before order execution. Release dates remain open.

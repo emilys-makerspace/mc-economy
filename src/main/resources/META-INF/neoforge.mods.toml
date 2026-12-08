@@ -1,6 +1,6 @@
 modLoader="javafml"
 loaderVersion="[4,)"
-license="All Rights Reserved"
+license="MIT"
 [[mixins]]
 config="economy.mixins.json"
 [[mixins]]

@@ -1,5 +1,7 @@
 # Sophisticated and AE2 extension support — separate module contract
 
+Reference for the [draft module implementation plan](README.md). This file records product requirements already approved for the modules.
+
 The user selected separate optional integration-module support for the extensions accompanying Sophisticated Core, Storage, Backpacks and AE2. [Explicit target artifacts](DEPENDENCIES.md) cover four core mods and 33 extension entries. This expands design scope; no adapter implementation or runtime compatibility is established yet.
 
 ## Responsibilities

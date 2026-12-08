@@ -2,6 +2,10 @@
 
 You are preparing a future implementation prompt for [phase/subtask]. This is planning only. Do not write application code, run commands that build/test/start the mod, generate assets, migrate data, or edit files outside explicitly requested planning documents.
 
+## Header for the new prompt
+
+Put the package ID and title on the first line. Immediately below the title, on its own paragraph, write `**Status: Draft**`. On the next paragraph record the scope and any decision or evidence link. Use the same header when drafting a phase overview. Follow the [status workflow](../../.codex/WORKFLOW.md#prompt-status) when the prompt is approved, selected for execution or implemented.
+
 ## Context supplied explicitly
 
 - Relevant approved decisions and upstream contracts: [include actual text/versions].
@@ -26,6 +30,6 @@ Return a self-contained draft implementation prompt, dependency list, feature co
 
 ## Verification scope
 
-Follow [the project verification policy](../../.codex/VERIFICATION.md) for every package and sub-task. Planning uses diff/link review only; run no Gradle, tests or game processes now. Routine implementation uses at most one focused test invocation when useful, selecting named classes for meaningful changed behavior and reusing existing real-service/SQLite fixtures and unchanged evidence. Package/phase completion does not automatically require tests or a full suite. A full-suite run requires an explicit request or a stated concrete concern narrower checks cannot address.
+Follow [the project verification policy](../../.codex/VERIFICATION.md) for every package and sub-task. Scope tests, coverage and CI to repository-root `src/` changes. Skip them for changes confined to scripts, tools, documentation or configuration. Planning uses diff/link review only; run no Gradle, tests or game processes now. Routine implementation uses at most one focused test invocation when useful, selecting named classes for meaningful changed behavior and reusing existing real-service/SQLite fixtures and unchanged evidence. Package/phase completion does not automatically require tests or a full suite. A full-suite run requires an explicit request or a stated concrete concern narrower checks cannot address.
 
 For an ordinary runnable delivery, run `./gradlew build -x test`, `./gradlew help --task runClient` and `./gradlew runClient --dry-run` once. Keep working `runClient`/`runServer`, registered main source set and required development runtime dependencies. One owner runs Gradle/game checks sequentially. Use disposable worlds for necessary runtime/generation checks; preserve player worlds and backups.

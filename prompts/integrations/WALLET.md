@@ -1,5 +1,7 @@
 # Sophisticated Backpacks wallet upgrade — separate module design
 
+Reference for the [draft module implementation plan](README.md). This file records product requirements already approved for the modules.
+
 ## Approved behavior
 
 The user requested an integration-provided **Wallet Upgrade item** for Sophisticated Backpacks. Installing it gives the backpack dedicated storage for cards and cash, separate from its ordinary item inventory, following the interaction model of upgrades such as the jukebox. This is selected separate integration-module design scope, outside A10; no implementation package is started by this document.

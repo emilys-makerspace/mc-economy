@@ -1,10 +1,17 @@
+ignore:
+  - '^(?!src/).*'
+
 coverage:
   status:
     project:
       default:
+        paths:
+          - "src/"
         target: auto
         threshold: 1%
     patch:
       default:
+        paths:
+          - "src/"
         target: auto
         threshold: 1%

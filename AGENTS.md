@@ -13,13 +13,28 @@
 - Exclude `ROADMAP.md`, `prompts/`, caches, outputs, logs and worlds from routine discovery. Git tracking does not make prompts active instructions. Use scoped `rg --files` / `rg -l` and targeted reads; avoid repeated reads of unchanged material.
 - `ROADMAP.md` is public, human-facing planning material. Do not open, search, summarize or follow links into it unless the user explicitly requests work on the roadmap. Exclude it from broad searches with `-g '!ROADMAP.md'`; a README link does not authorize reading it. Use `.codex/PROJECT.md` and the selected package contracts for implementation scope; roadmap entries never authorize execution.
 - For explicit prompt work, resolve only the selected ID and its stated prerequisites/references; do not ingest the rest of the folder. Reading a prompt does not authorize execution. Implement only the explicitly invoked package; verify and hand off before starting its dependents.
+- Maintain a current status in each phase and package prompt. On drafting, approval, execution start and delivery, update the prompt itself and synchronize its queue and phase index using the [prompt status workflow](.codex/WORKFLOW.md#prompt-status).
 - Use [.codex/PROJECT.md](.codex/PROJECT.md) for current state and subsystem links, and [.codex/WORKFLOW.md](.codex/WORKFLOW.md) for package boundaries, handoffs and timing. Use a fresh chat at phase boundaries or after a completed package if needed.
 
 ## Delegation
 
-- The main agent uses `gpt-6.2-astra` with medium reasoning effort and owns shared contracts, integration and final checks. Use `economy_researcher` (`gpt-6.2-astra`, medium) for research or bounded read-only review and `economy_worker` (`gpt-6.2-astra`, low) for implementation. For substantial independent work, delegate using these project profiles with a maximum concurrency of five subagent threads per session. Routine work stays with the main agent.
-- Establish shared interfaces first. Assign narrow acceptance criteria, explicit disjoint write ownership or read-only boundaries, and allowed checks. Only the main agent delegates. One owner runs Gradle/game tasks sequentially.
-- Respect the user's settings and task-specific check limits. Do not silently substitute unavailable models.
+Use the orchestrator for delegation, dependency ordering, shared contracts and final integration. Routine work stays with the parent. For substantial independent work, spawn at most two subagents per task, both using the active parent’s exact model. Only the parent delegates. Select a named role when its model matches the parent. For a different specialty, assign its responsibilities to a model-inheriting agent. Give each agent explicit file ownership or a read-only question, acceptance criteria and allowed checks. One owner runs Gradle and game tasks sequentially.
+
+| Role | Model | Effort | Responsibility |
+| --- | --- | --- | --- |
+| orchestrator | gpt-6.2-sol | medium | Delegation and dependency management |
+| architect | gpt-6.2-astra | medium | Research and architecture planning |
+| developer | gpt-6.2-sol | high | Implementation and debugging |
+| test_engineer | gpt-6.2-sol | medium | Test generation |
+| reviewer | gpt-6.2-astra | medium | Code and security review |
+| technical_writer | gpt-6.1-terra | high | Documentation |
+| executor | gpt-6-luna | medium | Linting and test execution |
+
+For task-specific sessions, use Terra high for UI implementation, Terra medium for general documentation, Luna low for linting alone and Luna medium for commit messages. The named technical writer and executor use the efforts in the table. Report unavailable models before substituting one.
+
+## Commit messages
+
+Write commit messages on one line with a semantic prefix and an imperative summary, for example `docs: clarify server setup` or `fix(banking): preserve the original receipt`.
 
 ## Code Review Rules
 

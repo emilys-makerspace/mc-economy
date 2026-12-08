@@ -1,5 +1,7 @@
 # Complete integration item values — separate module requirement
 
+Reference for the [draft module implementation plan](README.md). This file records product requirements already approved for the modules.
+
 ## Approved scope
 
 The user requested item values for **all items in the selected Sophisticated and AE2 core mods and extensions**. This includes the four core mod artifacts and 33 extension artifact entries in [DEPENDENCIES.md](DEPENDENCIES.md), plus the new Economy integration Wallet Upgrade. Include registered item forms of blocks, crafting components/materials, tools, equipment, cards, upgrades, tier variants, storage/cells, terminals, machines, bridges and decorative items. An extension with no item registrations should be explicitly recorded as such after inspection, not assigned invented entries.
